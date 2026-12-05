@@ -3,16 +3,16 @@
   "description": "Hash check and coverage of the raw files",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-05T16:08:39.709774-05:00",
-  "seconds": 0.05,
+  "started": "2026-12-05T17:16:14.194384-05:00",
+  "seconds": 0.04,
   "command": "00_verify_raw.py",
   "git": {
-    "commit": "e91d7fe",
+    "commit": "3eebb40",
     "uncommitted_changes": true
   },
-  "config_sha256": "a3c44362f43cd34c0b6526940142975febf86d1521c731b57b0860d08e5121b7",
+  "config_sha256": "9b166a395407f6d52c87c84a94c7ac1b54e705d20642ffe53961663baff5f644",
   "versions": {
-    "python": "3.12.4",
+    "python": "3.12.9",
     "numpy": "2.4.6",
     "scipy": "1.17.1",
     "pandas": "3.0.3",
@@ -50,6 +50,30 @@
       "last_date": "2026-11-19",
       "rows": 19014,
       "note": "4 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/VTI dividends.csv",
+      "sha256": "8accbd67b65c5101219d5c4d97a2c1ac642f6cafcec6b260be80a1ee031dd070",
+      "first_date": "2001-06-25",
+      "last_date": "2026-09-28",
+      "rows": 102,
+      "note": "0 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/XLK dividends.csv",
+      "sha256": "a7d9df860534cea08b2725bad6b1834af150f4865b3bba990cee35b527fd5a68",
+      "first_date": "1999-12-17",
+      "last_date": "2026-09-21",
+      "rows": 85,
+      "note": "0 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/second_source_closes.csv",
+      "sha256": "2438cfa949ae81d2ae9481feb4b179db6808029249c69f68a90b086cee6d02ff",
+      "first_date": "2025-10-10",
+      "last_date": "2026-11-19",
+      "rows": 19,
+      "note": "0 rows after 2026-11-19 dropped"
     }
   ],
   "params": {
@@ -64,7 +88,10 @@
     "data.VTI_prices.rows_used",
     "data.GLD_prices.rows_used",
     "data.XLK_prices.rows_used",
-    "data.DTB3.rows_used"
+    "data.DTB3.rows_used",
+    "data.VTI_dividends.rows_used",
+    "data.XLK_dividends.rows_used",
+    "data.second_source_closes.rows_used"
   ],
   "notes": []
 }

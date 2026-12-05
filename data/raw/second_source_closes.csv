@@ -1,0 +1,20 @@
+fund,date,close,split_factor,source,url,note
+VTI,2025-10-10,321.80,1,FinancialContent,https://www.financialcontent.com/quote/NY:VTI/historical,close as printed
+VTI,2025-11-20,320.10,1,FinancialContent,https://www.financialcontent.com/quote/NY:VTI/historical,close as printed
+VTI,2025-12-22,337.60,1,FinancialContent,https://www.financialcontent.com/quote/NY:VTI/historical,close as printed
+VTI,2026-11-04,376.92,1,StockAnalysis,https://stockanalysis.com/etf/vti/history/,page states past prices are adjusted for splits; Adj. Close equals Close in the rows read
+VTI,2026-11-18,359.48,1,StockAnalysis,https://stockanalysis.com/etf/vti/history/,page states past prices are adjusted for splits; Adj. Close equals Close in the rows read
+VTI,2026-11-19,352.41,1,StockAnalysis,https://stockanalysis.com/etf/vti/history/,page states past prices are adjusted for splits; Adj. Close equals Close in the rows read
+GLD,2025-12-05,386.44,1,FinancialContent,https://www.financialcontent.com/quote/NY:GLD/historical,close as printed
+GLD,2026-01-30,444.95,1,FinancialContent,https://www.financialcontent.com/quote/NY:GLD/historical,close as printed
+GLD,2026-02-13,462.62,1,FinancialContent,https://www.financialcontent.com/quote/NY:GLD/historical,close as printed
+GLD,2026-11-05,375.49,1,StockAnalysis,https://stockanalysis.com/etf/gld/history,page states past prices are adjusted for splits; Adj. Close equals Close in the rows read
+GLD,2026-11-18,341.19,1,StockAnalysis,https://stockanalysis.com/etf/gld/history,page states past prices are adjusted for splits; Adj. Close equals Close in the rows read
+GLD,2026-11-19,335.18,1,StockAnalysis,https://stockanalysis.com/etf/gld/history,page states past prices are adjusted for splits; Adj. Close equals Close in the rows read
+XLK,2025-11-20,272.15,2,FinancialContent,https://www.financialcontent.com/quote/NY:XLK/historical,close as traded before the 2-for-1 split of Dec 2025; divide by 2 for Yahoo's basis
+XLK,2025-12-04,291.07,2,FinancialContent,https://www.financialcontent.com/quote/NY:XLK/historical,close as traded before the 2-for-1 split of Dec 2025; divide by 2 for Yahoo's basis
+XLK,2025-12-05,146.60,1,FinancialContent,https://www.financialcontent.com/quote/NY:XLK/historical,close as printed
+XLK,2025-12-22,145.16,1,FinancialContent,https://www.financialcontent.com/quote/NY:XLK/historical,close as printed
+XLK,2026-11-04,176.50,1,StockAnalysis,https://stockanalysis.com/etf/xlk/history,page states past prices are adjusted for splits; Adj. Close equals Close in the rows read
+XLK,2026-11-18,163.81,1,StockAnalysis,https://stockanalysis.com/etf/xlk/history,page states past prices are adjusted for splits; Adj. Close equals Close in the rows read
+XLK,2026-11-19,160.69,1,StockAnalysis,https://stockanalysis.com/etf/xlk/history,page states past prices are adjusted for splits; Adj. Close equals Close in the rows read

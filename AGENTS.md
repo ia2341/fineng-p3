@@ -4,17 +4,18 @@ Context for AI agents and team members working on 15.456 Project 3, "Hedge the P
 
 ## Status
 
-Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), second agent session.
+Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), fourth agent session (T3 and T4, run by Wonjun Jo).
 
 - Team: Wonjun Jo, Shaurik Deshpande, Ishaan Agrawal. Language: Python 3.12 (DECISIONS.md, 2026-12-05).
 - Done (session 1): this file, from the handout and the syllabus. Calendar for the contract window checked by script (N = 251, u_N = 1). Split history checked for VTI and XLK against cited sources.
 - Done (session 2): repository scaffold. `config.toml`, `requirements.txt`, `run_all.py`, `src/config.py`, `src/runlog.py`, `src/data_io.py`, `scripts/00_verify_raw.py`, `scripts/99_collect_numbers.py`, `scripts/_template.py`, `tests/`, `DECISIONS.md`, `ai_notebook/`. Raw price files (Yahoo, 5 Dec) and DTB3 (FRED, 28 Nov) moved unchanged into `data/raw/` with hashes. The close on 19 Nov 2026 matches S_0 for all three funds.
 - Scaffold committed as c5be31d and rebuilt on Ishaan's Mac with the pinned versions (Python 3.12.4, numpy 2.4.6); all checks passed.
 - Parallel work: `TASKS.md` is the task board (owners, files each task owns, done criteria, merge order). `src/interfaces.py` fixes the shared shapes, units and sign conventions. Read both before writing code.
-- Dividend files for VTI and XLK added to `data/raw/` by Wonjun Jo (commit 94709aa); not yet hashed into `config.toml` (T3).
+- Dividend files for VTI and XLK added to `data/raw/` by Wonjun Jo (commit 94709aa), hashed into `config.toml` in T3.
 - T1 done in branch `t1-engine` (session 3, pending pull-request review): `src/trading_calendar.py`, `src/engine.py`, with tests. The API is listed under T1 in `TASKS.md`.
-- Next: the rest of wave 1 of `TASKS.md` (T3 data, T4 return models, T5 simulator first; then T2 lattice, T7 exercise, T6 policies; T8 report skeleton and T9 lecture decks any time).
-- Not started: return models, exercise rule, hedges, book, past-contract test, report, slides.
+- T3 and T4 done in branch `T3-T4` (session 4, pending pull-request review): `src/data.py`, `src/models.py`, `scripts/01_check_data.py`, `scripts/03_fit_returns.py`, with tests. All 54 data checks pass or are notes. Return model proposed: GJR-GARCH-t on full history for each fund, filtered historical simulation as the alternative; starting volatility at 19 Nov 2026 is 28% (VTI), 25% (GLD) and 47% (XLK) a year. The team still has to confirm the model choice (`DECISIONS.md`).
+- Next: the rest of wave 1 of `TASKS.md` (T5 simulator; then T2 lattice, T7 exercise, T6 policies; T8 report skeleton and T9 lecture decks any time). T10 can start now that the dividend files are in.
+- Not started: exercise rule, hedges, book, past-contract test, report, slides.
 - Lecture decks and `course_kit/` (lecture code) are now available but no agent has read the decks yet. Read the relevant deck before each modelling step and refine the course-topics table below.
 - Due: Wed 9 Dec 2026, 9:00 am. One Canvas upload, by any member, naming every team member. Some teams are called to present that afternoon.
 - Waiting on the team: answers to the open questions near the end of this file.
@@ -267,13 +268,14 @@ Proposals only. Nothing below is decided until a team member logs it in DECISION
 - GLD: no split found so far. It holds gold bullion and is expected to pay no distributions. In the download, `Close` equals `Adj Close` on every row, consistent with that.
 - Downloaded (see `data/raw/SOURCES.md`): Yahoo daily CSVs retrieved 5 Dec 2026, VTI from 2001-06-15, GLD from 2004-11-18, XLK from 1998-12-22; FRED DTB3 retrieved 28 Nov 2026, from 1954-01-04, with 802 blank rows on bond-market holidays.
 - Checked: Yahoo's close on 19 Nov 2026 equals the handout's S_0 for each fund (352.41, 335.18, 160.69), so no later split has rescaled the history (`tests/test_data_io.py`).
-- Missing: the Yahoo price CSVs have no distribution column. Each fund needs a dividend file (Yahoo historical data, "Dividends only"), hashed into `config.toml`.
-- Still to check:
-  - Missing or duplicated dates against the NYSE calendar, zero or repeated prices, outlier returns.
-  - Each ex-date shows a price drop consistent with the distribution.
-  - Yahoo's close against a second source on a few dates, since the contract uses the official closing price.
-  - Each fund's first trading day in the data (it sets the start of each history).
-- Historical short rate for the past-contract test: not chosen. Candidates are FRED DTB3 (3-month T-bill, discount basis, convert to continuously compounded) and FRED DGS3MO. Cite whichever is used.
+- Dividend files (Yahoo "Dividends only") for VTI and XLK are in `data/raw/` and `config.toml`. Every ex-date matches the step in Yahoo's Adj Close / Close ratio within 0.06%, so they are on Close's split basis.
+- Checked in T3 (`scripts/01_check_data.py`, `outputs/tables/data_checks.csv`, DECISIONS.md 2026-12-05):
+  - No missing trading days against NYSE holiday rules, no duplicates, no zero prices.
+  - Outlier returns are listed and kept.
+  - Prices drop by about the dividend on ex-dates, in aggregate.
+  - Yahoo's close matches FinancialContent and StockAnalysis to the cent on 19 dates, including XLK's raw pre-split closes divided by 2.
+  - First trading days: VTI 15 Jun 2001, GLD 18 Nov 2004, XLK 22 Dec 1998.
+- Historical short rate for the past-contract test: `src/data.short_rate_cc` converts FRED DTB3 from discount basis to continuous compounding, act/365 (DECISIONS.md 2026-12-05), pending the team's confirmation of DTB3 (open question 6). DGS3MO was the alternative.
 
 ## Trading calendar, 19 Nov 2026 to 19 Nov 2027
 
@@ -304,8 +306,11 @@ fineng-p3/
   src/data_io.py      hash-checked loaders that apply the information cutoff
   src/interfaces.py   shared dataclasses and protocols: ContractCalendar, Paths, Ending,
                       AccountResult, GarchParams, HedgeTarget, Policy, ExerciseRule
-  src/...             to come (owners in TASKS.md): trading_calendar, engine, data, models,
-                      simulate, lattice, exercise, policies, distributions, backtest
+  src/trading_calendar.py, src/engine.py   T1: calendars, account recursion, summaries
+  src/data.py         T3: load_fund, short_rate_cc, NYSE holiday rules, data checks
+  src/models.py       T4: GJR-GARCH fitting, filtering, holdout scores, load_garch_params
+  src/...             to come (owners in TASKS.md): simulate, lattice, exercise, policies,
+                      distributions, backtest
   scripts/            00_verify_raw.py, 99_collect_numbers.py, _template.py; steps 01 to 98 to come
   tests/              test_config.py, test_data_io.py, test_runlog.py; engine and identity tests to come
   outputs/tables/     CSV behind every number in the report and deck
@@ -360,7 +365,7 @@ Dead ends get entries too.
 
 - Keep `ai_notebook/` with one dated file per session: tool and model, who ran it, the prompts (or a summary with a link to the full transcript), what came back, how it was checked, errors found and decisions overruled.
 - The syllabus asks to keep drafts, version history and agent session records until grades are posted.
-- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file) and `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
+- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1) and `2026-12-05_claude_04_t3_t4.md` (T3 and T4). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
 
 ## Writing style
 
@@ -377,8 +382,8 @@ Record each answer in DECISIONS.md and update this list.
 3. Book hedge: may the combined book trade all three funds, or does each contract keep trading only its own fund? Section 3 describes "the fund and a cash account". Assumed own fund only; worth asking the TA.
 4. Exercise rule: is the value-maximizing LSMC rule acceptable as the base case, with European exercise as the sensitivity?
 5. E[C]: undiscounted sum as the handout literally defines it, with the discounted sum shown alongside?
-6. Historical short rate for the past-contract test: 3-month T-bill from FRED (DTB3)? The team has downloaded DTB3; confirm it as the choice and the conversion from discount basis.
-7. Estimation windows: full history or a recent window per fund; for XLK, include or exclude 1999 to 2002?
+6. Historical short rate for the past-contract test: 3-month T-bill from FRED (DTB3)? The team has downloaded DTB3; confirm it as the choice and the conversion from discount basis. Implemented in T3 as -ln(1 - d * 91/360) * 365/91 (DECISIONS.md); still to confirm.
+7. Partly answered 5 Dec (T4): full history for all three funds, XLK's 1999 to 2002 included, because it beat the last 10 years (and XLK from 2003) on the 2021 to 2026 holdout (DECISIONS.md). Pending Wonjun Jo's confirmation.
 8. Partly answered 5 Dec: members are Wonjun Jo, Shaurik Deshpande and Ishaan Agrawal; the repository is github.com/ia2341/fineng-p3, with the AI notebook in `ai_notebook/`. Still open: who owns which part.
 9. Settings file: `config.toml` (standard-library `tomllib`) instead of the `config.yaml` first proposed. Confirm.
 10. Who downloaded each raw file, for `data/raw/SOURCES.md` and DECISIONS.md.

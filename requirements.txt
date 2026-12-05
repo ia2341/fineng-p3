@@ -6,4 +6,6 @@ pandas==3.0.3
 matplotlib==3.10.9
 pytest>=8
 # Added when a step needs it, with a DECISIONS.md entry:
-#   arch (GARCH fitting) is a candidate for step 6.
+#   arch was considered for GARCH fitting and not added: src/models.py fits by maximum
+#   likelihood with scipy (DECISIONS.md 2026-12-05). tests/test_models.py cross-checks
+#   against arch only where it is installed.

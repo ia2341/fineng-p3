@@ -1,0 +1,16 @@
+key,value,se,unit,fmt,description,script,source_file
+data.checks.n,54.0,,checks,.0f,Data checks run on the raw files,01_check_data,outputs/tables/data_checks.csv
+data.checks.n_fail,0.0,,checks,.0f,Data checks that failed,01_check_data,outputs/tables/data_checks.csv
+data.VTI.first_date_year,2001.0,,year,.0f,First year of VTI's price history,01_check_data,outputs/tables/data_checks.csv
+data.VTI.n_returns,6395.0,,days,.0f,Daily total returns for VTI through 2026-11-19,01_check_data,outputs/tables/data_checks.csv
+data.VTI.n_distributions,102.0,,ex-dates,.0f,Distributions paid by VTI through 2026-11-19,01_check_data,outputs/tables/data_dividends.csv
+data.VTI.n_outliers,8.0,,days,.0f,Flagged (and kept) outlier returns for VTI,01_check_data,outputs/tables/data_outliers.csv
+data.GLD.first_date_year,2004.0,,year,.0f,First year of GLD's price history,01_check_data,outputs/tables/data_checks.csv
+data.GLD.n_returns,5535.0,,days,.0f,Daily total returns for GLD through 2026-11-19,01_check_data,outputs/tables/data_checks.csv
+data.GLD.n_distributions,0.0,,ex-dates,.0f,Distributions paid by GLD through 2026-11-19,01_check_data,outputs/tables/data_dividends.csv
+data.GLD.n_outliers,5.0,,days,.0f,Flagged (and kept) outlier returns for GLD,01_check_data,outputs/tables/data_outliers.csv
+data.XLK.first_date_year,1998.0,,year,.0f,First year of XLK's price history,01_check_data,outputs/tables/data_checks.csv
+data.XLK.n_returns,7020.0,,days,.0f,Daily total returns for XLK through 2026-11-19,01_check_data,outputs/tables/data_checks.csv
+data.XLK.n_distributions,85.0,,ex-dates,.0f,Distributions paid by XLK through 2026-11-19,01_check_data,outputs/tables/data_dividends.csv
+data.XLK.n_outliers,10.0,,days,.0f,Flagged (and kept) outlier returns for XLK,01_check_data,outputs/tables/data_outliers.csv
+data.DTB3.r_cc_at_cutoff,4.24011061548201,,percent,.2f,DTB3 at 2026-11-19 as a continuously compounded rate,01_check_data,outputs/tables/data_checks.csv
