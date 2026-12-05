@@ -4,7 +4,7 @@ Context for AI agents and team members working on 15.456 Project 3, "Hedge the P
 
 ## Status
 
-Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), fourth agent session (T3 and T4, run by Wonjun Jo).
+Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), sixth agent session (T3 and T4, run by Wonjun Jo).
 
 - Team: Wonjun Jo, Shaurik Deshpande, Ishaan Agrawal. Language: Python 3.12 (DECISIONS.md, 2026-12-05).
 - Done (session 1): this file, from the handout and the syllabus. Calendar for the contract window checked by script (N = 251, u_N = 1). Split history checked for VTI and XLK against cited sources.
@@ -13,7 +13,7 @@ Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), fourth agent session (T3 and
 - Parallel work: `TASKS.md` is the task board (owners, files each task owns, done criteria, merge order). `src/interfaces.py` fixes the shared shapes, units and sign conventions. Read both before writing code.
 - Dividend files for VTI and XLK added to `data/raw/` by Wonjun Jo (commit 94709aa), hashed into `config.toml` in T3.
 - T1 done in branch `t1-engine` (session 3, pending pull-request review): `src/trading_calendar.py`, `src/engine.py`, with tests. The API is listed under T1 in `TASKS.md`.
-- T3 and T4 done in branch `T3-T4` (session 4, pending pull-request review): `src/data.py`, `src/models.py`, `scripts/01_check_data.py`, `scripts/03_fit_returns.py`, with tests. All 54 data checks pass or are notes. Return model proposed: GJR-GARCH-t on full history for each fund, filtered historical simulation as the alternative; starting volatility at 19 Nov 2026 is 28% (VTI), 25% (GLD) and 47% (XLK) a year. The team still has to confirm the model choice (`DECISIONS.md`).
+- T3 and T4 done in branch `T3-T4` (session 6, pending pull-request review): `src/data.py`, `src/models.py`, `scripts/01_check_data.py`, `scripts/03_fit_returns.py`, with tests. All 54 data checks pass or are notes. Return model proposed: GJR-GARCH-t on full history for each fund, filtered historical simulation as the alternative; starting volatility at 19 Nov 2026 is 28% (VTI), 25% (GLD) and 47% (XLK) a year. The team still has to confirm the model choice (`DECISIONS.md`).
 - Next: the rest of wave 1 of `TASKS.md` (T5 simulator; then T2 lattice, T7 exercise, T6 policies; T8 report skeleton and T9 lecture decks any time). T10 can start now that the dividend files are in.
 - Not started: exercise rule, hedges, book, past-contract test, report, slides.
 - Lecture decks and `course_kit/` (lecture code) are now available but no agent has read the decks yet. Read the relevant deck before each modelling step and refine the course-topics table below.
@@ -365,7 +365,7 @@ Dead ends get entries too.
 
 - Keep `ai_notebook/` with one dated file per session: tool and model, who ran it, the prompts (or a summary with a link to the full transcript), what came back, how it was checked, errors found and decisions overruled.
 - The syllabus asks to keep drafts, version history and agent session records until grades are posted.
-- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1) and `2026-12-05_claude_04_t3_t4.md` (T3 and T4). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
+- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1), `2026-12-05_claude_04_t5_simulator.md` (T5), `2026-12-05_claude_05_t2_lattice.md` (T2) and `2026-12-05_claude_06_t3_t4.md` (T3 and T4). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
 
 ## Writing style
 

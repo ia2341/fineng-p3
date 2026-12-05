@@ -1,0 +1,21 @@
+# 2026-12-05, Claude (Opus 5.5), session 4: T5 path simulator
+
+- Run by: Shaurik Deshpande, in Claude Code (desktop app) on branch `shaurik-branch`. Claude ran a workflow of sub-agents: one implemented T5, a second reviewed it independently. T2 ran in parallel in the same workflow (session 5).
+- Prompt (summary): address T2 and T5 from `TASKS.md` with a workflow of sub-agents, in separate commits on `shaurik-branch`.
+- Environment: Python 3.12.16 (Homebrew) in a venv with the pinned `requirements.txt`.
+- Output:
+  - `src/simulate.py`: `simulate_paths`, `simulate_paths_with_info`, `SimInfo`, `standardized_t`, `garch_next_variance`. Gross-return form from AGENTS.md, constant volatility and GJR-GARCH-t.
+  - `tests/test_simulate.py`: 18 tests.
+  - Entries in `DECISIONS.md` and `TASKS.md`.
+- Checks:
+  - Drift condition at every close t = 1..251 for both models with a nonzero distribution schedule, 20000 paths, within 5 standard errors; pooled innovations have unit variance.
+  - Reproducibility under the same `rng(...)` call; common innovations across constant vols.
+  - GARCH recursion against hand-computed values and a scalar replay.
+  - Bad-draw counts against the binomial rate at high volatility.
+  - Mutation check by the reviewer: five deliberate bugs, each caught by the tests.
+  - Full suite and `run_all.py --quick` pass in Python 3.12.
+- Errors found during the session:
+  - The implementer's first test assumed realistic GJR-GARCH-t parameters give no bad draws; one in 5.02 million occurred after a volatility cascade (sigma about 0.27 a day). The test now requires bad draws to be rare, not absent.
+  - Review: the drift test's comment claimed a unit-variance check that was not there (added); I_0 was hard-coded (now read from config); the test calendar helper hard-coded dates (now T1's `contract_calendar()`, switched by Claude after T1 merged).
+- Decisions proposed (pending review): see `DECISIONS.md`, 2026-12-05, "Path simulator".
+- Open for the team: GARCH shock convention to agree with T4; one GARCH update per close regardless of calendar gap; constant volatility uses normal innovations only; `q_sched[0]` must be 0 with values in [0, 1) (T10).
