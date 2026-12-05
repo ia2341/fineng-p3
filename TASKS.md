@@ -19,7 +19,7 @@ Priority 1 is on the critical path. Take those first.
 
 | Task | Priority | Owner | Files it owns | Inputs it needs |
 |---|---|---|---|---|
-| T1 Calendar and account engine | 1 | | `src/trading_calendar.py`, `src/engine.py`, `tests/test_trading_calendar.py`, `tests/test_engine.py` | None |
+| T1 Calendar and account engine | 1 | Ishaan Agrawal (Claude); done, PR `t1-engine` | `src/trading_calendar.py`, `src/engine.py`, `tests/test_trading_calendar.py`, `tests/test_engine.py` | None |
 | T3 Data checks and cleaned series | 1 | | `src/data.py`, `scripts/01_check_data.py`, `tests/test_data.py` | Dividend files for the dividend checks (price and DTB3 checks can start now) |
 | T4 Return model fitting | 1 | | `src/models.py`, `scripts/03_fit_returns.py`, `tests/test_models.py` | None for GLD (no distributions); VTI and XLK total returns need T3 |
 | T5 Path simulator | 1 | | `src/simulate.py`, `tests/test_simulate.py` | None (`GarchParams` is in `src/interfaces.py`) |
@@ -35,6 +35,10 @@ Priority 1 is on the critical path. Take those first.
 - `run_account(paths, H, ending, P, K, c) -> AccountResult`: the handout's recursion, vectorized across paths. It raises if `H[t]` is non-zero for `t >= tau`.
 - `summarize(result, P, gamma) -> dict` with E[C], SD(W), E[W], L and P*, each with a Monte Carlo standard error.
 - Done when: N = 251, u_N = 1 and the step lengths are 198 of 1 day, 1 of 2, 43 of 3 and 9 of 4; a hand-worked five-day example (an ex-date while short, a knock-out on one path, an early exercise on another) matches to 1e-12; the unhedged result equals P minus the discounted payoff; L = P* - P holds exactly.
+- Status: done in branch `t1-engine`. What other tasks can call:
+  - `src.trading_calendar`: `contract_calendar()`, `calendar_from_dates(dates)`, `cash_growth(cal, r=None)`, `trading_days(start, end, holidays)`, `step_days(cal)`.
+  - `src.engine`: `run_account(paths, H, ending, P, K, c)`, `summarize(result, P, gamma)`, `compare(a, b, gamma)`, `influence_L(W, gamma)`.
+  - `run_account` raises `AccountError` if H is non-zero from tau on, if an option ends before N without exercise or knock-out, or if an option alive and in the money at N is not marked exercised. Memory is O(n) beyond the inputs; split very large path sets into batches.
 
 ### T3 Data checks and cleaned series
 
