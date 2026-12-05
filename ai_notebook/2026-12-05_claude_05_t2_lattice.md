@@ -1,0 +1,21 @@
+# 2026-12-05, Claude (Opus 5.5), session 5: T2 lattice value and delta
+
+- Run by: Shaurik Deshpande, in Claude Code (desktop app) on branch `shaurik-branch`. Same workflow as session 4 (T5): one sub-agent implemented T2, a second reviewed it independently.
+- Prompt (summary): address T2 and T5 from `TASKS.md` with a workflow of sub-agents, in separate commits on `shaurik-branch`. Each agent could edit only its task's files and made no git changes; Claude committed.
+- Environment: Python 3.12.16 (Homebrew) in a venv with the pinned `requirements.txt`.
+- Output:
+  - `src/lattice.py`: QUAD-style exact-Gaussian backward induction on a log-I grid with the barrier on a node; `LatticeTarget` (implements `HedgeTarget`), `build_target`, `load_target`, `solve_lattice`, `lattice_value`.
+  - `scripts/02_lattice_grid.py`: per-fund grids cached in `outputs/cache/`, values table, registered numbers.
+  - `tests/test_lattice.py`: 35 tests.
+  - Entries in `DECISIONS.md` and `TASKS.md`.
+- Checks:
+  - European without barrier against Black-Scholes at t = 0 (about 1e-5) and, added in review, value, delta and gamma at closes 60, 125 and 200, which verifies calendar-day interest.
+  - European with distributions against forward-adjusted Black-Scholes; European knock-out with distributions against exact Monte Carlo (40,000 paths, 4.5 SE), with a power check.
+  - American knock-out with distributions against exact Monte Carlo using the lattice's exercise region (60,000 paths), added in review.
+  - American >= European, zero at and above B, grid refinement below 1e-4, table delta and gamma against finite differences, cache round trip, q_sched validation.
+  - Full suite (112 tests) and `run_all.py --quick` pass in Python 3.12.
+- Errors found by the implementer: linear-interpolation bias of 0.003 to 0.012 against Black-Scholes (fixed by an h^2/6 variance correction); a deep in-the-money tail that assumed immediate exercise, wrong on the close before an ex-date (replaced by the best deterministic stopping date); values slightly below intrinsic between nodes (floored at K - I); 48 MB cache files (now float32, about 11 MB per fund); one wrong test expectation.
+- Problems found by the reviewer: no test of calendar-day interest (the t = 0 check passes for a trading-day solver since u_N = 1); no independent check of the American value; tests that reused `forward_factor` and so would mirror a bug in it; q_sched not validated; a dead fallback calendar after T1 merged; hard-coded I = 100 in the script. All fixed.
+- After the workflow, Claude removed `src.lattice.contract_calendar` (a wrapper repeating T1's checks) so the script and tests import T1's `contract_calendar()` directly.
+- Decisions proposed (pending review): see `DECISIONS.md`, 2026-12-05, "Lattice for the knock-out put's value and delta (T2)".
+- Not done here: the full-mode outputs of `scripts/02_lattice_grid.py` are not committed; they should come from a run on a clean checkout once T4 and T10 replace the placeholder vol grid and distributions.
