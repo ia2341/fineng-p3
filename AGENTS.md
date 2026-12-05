@@ -14,9 +14,10 @@ Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), sixth agent session (T3 and 
 - Dividend files for VTI and XLK added to `data/raw/` by Wonjun Jo (commit 94709aa), hashed into `config.toml` in T3.
 - T1 done in branch `t1-engine` (session 3, pending pull-request review): `src/trading_calendar.py`, `src/engine.py`, with tests. The API is listed under T1 in `TASKS.md`.
 - T3 and T4 done in branch `T3-T4` (session 6, pending pull-request review): `src/data.py`, `src/models.py`, `scripts/01_check_data.py`, `scripts/03_fit_returns.py`, with tests. All 54 data checks pass or are notes. Return model proposed: GJR-GARCH-t on full history for each fund, filtered historical simulation as the alternative; starting volatility at 19 Nov 2026 is 28% (VTI), 25% (GLD) and 47% (XLK) a year. The team still has to confirm the model choice (`DECISIONS.md`).
-- Next: the rest of wave 1 of `TASKS.md` (T5 simulator; then T2 lattice, T7 exercise, T6 policies; T8 report skeleton and T9 lecture decks any time). T10 can start now that the dividend files are in.
-- Not started: exercise rule, hedges, book, past-contract test, report, slides.
-- Lecture decks and `course_kit/` (lecture code) are now available but no agent has read the decks yet. Read the relevant deck before each modelling step and refine the course-topics table below.
+- T6 done in branch `t6-policies` (session 7, pending pull-request review): `src/policies.py`, `tests/test_policies.py`. API and follow-ups under T6 in `TASKS.md`. Two follow-ups: T2's volatility grid (0.5% to 3% a day) is clamped on 15% of live XLK GARCH states and should be extended; the Whalley-Wilmott multiplier k must be fitted over values well below 1.
+- Next: T7 exercise rules (in progress on another branch), T10 distributions; then T11 and T12; T8 report skeleton and T9 lecture decks any time.
+- Not started: book, past-contract test, report, slides. In progress elsewhere: T7 exercise rule.
+- Lecture decks and `course_kit/` (lecture code) are now available. Read so far: `1116 Lecture_DP_Numerical`, frames on the no-trade band (for T6). The rest is unread. Read the relevant deck before each modelling step and refine the course-topics table below.
 - Due: Wed 9 Dec 2026, 9:00 am. One Canvas upload, by any member, naming every team member. Some teams are called to present that afternoon.
 - Waiting on the team: answers to the open questions near the end of this file.
 
