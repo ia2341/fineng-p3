@@ -1,0 +1,30 @@
+# 2026-12-05, Claude (Opus 5.5), session 8: T7 exercise rules
+
+- Run by: Wonjun Jo, in the team's Claude project, with the repository folder on his computer connected (branch `T7`, from `main` after pull request #3). Same chat as session 6; full transcript in the project's chat history.
+- Prompt (summary): do T7 from `TASKS.md`; first give a plan and ask questions. Claude proposed a plan and four questions. Wonjun Jo answered: Owner cell "Wonjun Jo", and the defaults for the rest:
+  - value-maximizing LSMC as the base-case holder, European exercise as the sensitivity, the lattice rule as the check;
+  - implement both an I-only basis and an I-and-volatility basis, with T13 choosing by out-of-sample value;
+  - add a `LatticeRule`.
+- Sources read before coding: `TASKS.md` (T7), `AGENTS.md` ("Holder's exercise rule"), `src/interfaces.py`, `src/engine.py`, `src/simulate.py`, `src/lattice.py`, `course_kit/lsm/` (`lsm_american_put.py`, `lsm_worked_example.py`, the notebook), and the numerical DP lecture's LSMC frames (main idea, the regression step, the exercise decision, out-of-sample pricing).
+- Output, on branch `T7`:
+  - `src/exercise.py`: `knockout_time`, `option_value`, `EuropeanRule`, `LSMCRule` (fit, end, continuation, boundary, save, load; bases `x2`, `x3`, `x3_sigma`), `LatticeRule`.
+  - `tests/test_exercise.py`: 14 tests.
+  - Entries in `DECISIONS.md` (three), `TASKS.md` and `AGENTS.md` (open question 4 answered).
+- Checks:
+  - The lecture's 8-path Longstaff-Schwartz example: same stopping rule and value 0.1144.
+  - Look-ahead: changing everything after close t changes no decision at t for any rule. A deliberately peeking rule fails the same check.
+  - Constant volatility with GLD's barrier and quarterly distributions: LSMC out of sample 2.5258 (SE 0.0172) against the lattice's 2.5440; within 0.0001 (paired SE 0.0035) of the lattice's exact rule on the same paths; above European by 7.4 paired SE.
+  - Endings pass the engine's checks.
+  - On GARCH paths the volatility basis beats the price-only one.
+  - Full suite in Claude's workspace (Python 3.13.18, numpy 2.5.3, newer than the pins): 180 passed, 1 skipped; `run_all.py` completes. A team member should rerun `python -m pytest -q` in the pinned Python 3.12 environment before merging.
+- Errors found: none in the delivered code; all 14 tests passed on their first run.
+- Process note: the file bridge would not stage files written by the shell on the user's computer ("hardlinked"), so Claude compared SHA-256 hashes of the branch's files with its own copy instead (all code identical) and wrote the documentation directly in the user's folder.
+- Findings for later tasks:
+  - With T4's fitted parameters and zero distributions, the price-only rule `x3` is worth less than European exercise for GLD and XLK, because it exercises in high-volatility states where holding is worth more. `x3_sigma` is worth more than both, and more than the lattice rule at the starting volatility. T13 should confirm with T10's distributions.
+  - LSMC's boundary is unreliable deep in the money early in the contract and on the last close; the value lost there is small (at most 0.4% against the exact rule at constant volatility).
+  - T12 and T15 must give past-contract paths a volatility state (`src.models.filter_variance`) to use `x3_sigma`.
+- Decisions recorded: DECISIONS.md 2026-12-05, "The holder's exercise rule: value-maximizing LSMC as the base case", "LSMC implementation (T7)", "Volatility in the LSMC basis: implement both bases, T13 picks by out-of-sample value".
+- Merge with `main` for pull request #5 (same session, asked by Wonjun Jo): `main` had gained T6 from `t6-policies` (pull request #4).
+  - Conflicts were only in the shared files `TASKS.md`, `DECISIONS.md` and `AGENTS.md`. T6's rows, status block and decision entries were kept, and T6's entries were placed before T7's.
+  - `AGENTS.md`'s status block was merged by hand: both T6 and T7 are listed as done, and "Next" and "Not started" were updated.
+  - This notebook was renumbered from `_07_` to `_08_`, since T6's notebook already used `_07_`; references in `DECISIONS.md` and `AGENTS.md` were updated.
