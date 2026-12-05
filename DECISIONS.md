@@ -244,3 +244,42 @@ Format: decision, alternatives considered, test and result (script, output file,
 - Why GJR-t over filtered historical simulation as the base: the likelihood gain of filtered historical simulation is within two SE for each fund, and GJR-t is a closed-form model that T2's lattice, T7's regression and the book's correlation model can use directly. Its left-tail shortfall is the reason to report P* under filtered historical simulation too, since the put pays in that tail.
 - Status: proposed, for the team to confirm before T5 and T13 freeze the paths.
 - Decided by: proposed by Claude from the holdout results; Wonjun Jo to confirm. AI involvement: `ai_notebook/2026-12-05_claude_06_t3_t4.md`.
+
+### 2026-12-05 - The holder's exercise rule: value-maximizing LSMC as the base case
+- Decision: the base-case holder exercises by a Least Squares Monte Carlo rule (Longstaff and Schwartz, 2001), fitted under the same no-risk-premia model as the evaluation paths, on a separate path set, then frozen and applied unchanged to every hedge and to the unhedged book. European exercise (only at N) is the sensitivity. The lattice's exercise region at constant volatility (`LatticeRule`) is the check on LSMC and a further sensitivity. This answers open question 4 in `AGENTS.md`.
+- Alternatives considered: European exercise as the base case (understates what a sophisticated holder can take from the desk); the lattice rule as the base case (exact only at constant volatility; on GARCH paths it ignores the volatility state and is worth less than LSMC, below).
+- Test and result: see the next two entries.
+- Status: kept.
+- Decided by: Wonjun Jo (T7 owner); AI involvement: proposed by Claude (`ai_notebook/2026-12-05_claude_07_t7_exercise.md`).
+
+### 2026-12-05 - LSMC implementation (T7)
+- Decision: `src/exercise.py`.
+  - `LSMCRule.fit(paths, B, K, basis)` runs backward from N - 1 to 1. The sample at close t is the paths alive (no knock-out at closes 1..t) and in the money. The response is each path's realized payoff under the rule already fitted for later closes, discounted to t with the paths' own cash index (calendar-day interest), and zero if the path is knocked out first.
+  - The basis is in x = I/K, as in the lecture and `course_kit/lsm/lsm_american_put.py`: `"x3"` is {1, x, x^2, x^3}; `"x3_sigma"` adds s, s^2 and x s with s = sigma_t / median sigma of the fitting paths; `"x2"` (quadratic) exists to reproduce the lecture's 8-path example.
+  - Volatility columns are dropped at any close where sigma is the same on every path in the sample.
+  - The holder exercises where K - I_t is greater than the fitted continuation value.
+  - A close with fewer than 10 sample paths per basis function gets no regression, and the holder holds there (the lecture skips below 4 paths for a 4-function basis).
+  - Coefficients, columns used, sample sizes and condition numbers are stored per close; `save` and `load` keep them with their metadata.
+  - `EuropeanRule`, `LSMCRule` and `LatticeRule` all walk the closes forward through one function that checks the knock-out from t = 1 and exercises automatically at N if in the money. The decision at close t sees only I_t, sigma_t and whether the option is alive.
+- Alternatives considered: raw-price or weighted-Laguerre bases (badly scaled, as the lecture notebook shows); regressing on all alive paths rather than the in-the-money ones (Longstaff and Schwartz restrict to in-the-money paths, where the decision is made); valuing the rule on its fitting paths (biased up, lecture frame "Results: out-of-sample pricing").
+- Test and result: `tests/test_exercise.py`, 14 tests in about 7 s.
+  - The lecture's 8-path example (Longstaff and Schwartz, 2001, Tables 1 to 4) is reproduced exactly: the same stopping rule and the value 0.1144.
+  - Look-ahead: changing every price, volatility and distribution after close t changes no decision at or before t, for every rule, at five closes. A deliberately wrong rule that looks one close ahead fails the same check.
+  - Lattice agreement, the T7 done criterion: constant volatility 1.5% a day, GLD's barrier (114), quarterly distributions of 0.6%. Fitted on 50,000 paths and valued on 100,000 others, the LSMC rule is worth 2.5258 (SE 0.0172), against the lattice's American value of 2.5440, 1.06 SE apart.
+  - On the same 100,000 paths, LSMC is worth 0.0001 less than the lattice's exact rule (paired SE 0.0035) and 0.064 more than European exercise (7.4 paired SE). In five exploratory configurations (barrier 112 to 118, 1% to 2.5% a day, distributions 0 to 0.6% a quarter), LSMC gave up between 0.0001 and 0.010 against the exact rule, at most 0.4% of the value. The in-sample value (2.5688) sits above the out-of-sample one, as the lecture says it should.
+  - LSMC's exercise boundary is within 1.6 index points of the lattice's at closes 200 and 230. It is less accurate deep in the money early in the contract (few sample paths) and on the last close, where a cubic cannot follow the payoff's kink; both decisions are worth little.
+  - Every ending passes the engine's checks, and unhedged W equals P minus the discounted payoff.
+  - On 50,000 GARCH paths a fit takes 0.4 s and applying the rule 0.1 s.
+- Status: kept.
+- Decided by: Wonjun Jo (T7 owner); AI involvement: coded and tested by Claude (`ai_notebook/2026-12-05_claude_07_t7_exercise.md`).
+
+### 2026-12-05 - Volatility in the LSMC basis: implement both bases, T13 picks by out-of-sample value
+- Decision: implement `"x3"` (I only) and `"x3_sigma"` (I and the model's volatility sigma_t). T13 fits both on its `lsmc` path set and keeps the one worth more on independent paths, since a feasible rule's value is a lower bound on the optimal value and the better rule is the one worth more.
+- Alternatives considered: fixing `"x3"` now (the lecture's basis, but it ignores the volatility state a GARCH holder can see); fixing `"x3_sigma"` now (likely the winner, see below, but T13 should confirm with the final distribution schedule).
+- Test and result: on GJR-GARCH paths, `x3_sigma` beats `x3` on the same evaluation paths (`tests/test_exercise.py::test_volatility_in_the_basis_pays_on_garch_paths`: +0.082, 3.5 paired SE, with illustrative XLK-like parameters).
+  - An exploratory run used T4's fitted parameters for each fund, zero distributions, 50,000 fitting and 100,000 evaluation paths. `x3_sigma` was worth more than `x3` by 0.068 (VTI, 7.0 SE), 0.046 (GLD, 8.0 SE) and 0.164 (XLK, 9.6 SE).
+  - In that run `x3` was worth less than European exercise for GLD (-0.005) and XLK (-0.021): a rule that ignores volatility exercises in high-volatility states where holding is worth more. `x3_sigma` was also worth more than the lattice rule at the starting volatility, by 0.050, 0.018 and 0.107.
+  - These are not final numbers: T13 reruns them with T10's distributions.
+  - The condition number of the `x3_sigma` design matrix has median about 5,000 across closes and reaches 2 million only at closes 2 to 6, where fewer than 1,200 paths are in the money. Least squares via SVD handles this.
+- Status: kept; final choice in T13.
+- Decided by: Wonjun Jo (chose this option from Claude's plan); AI involvement: `ai_notebook/2026-12-05_claude_07_t7_exercise.md`.

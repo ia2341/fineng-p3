@@ -24,7 +24,7 @@ Priority 1 is on the critical path. Take those first.
 | T4 Return model fitting | 1 | Wonjun Jo (Claude); done, branch `T3-T4` | `src/models.py`, `scripts/03_fit_returns.py`, `tests/test_models.py` | None for GLD (no distributions); VTI and XLK total returns need T3 |
 | T5 Path simulator | 1 | Shaurik Deshpande (Claude); done, branch `shaurik-branch` | `src/simulate.py`, `tests/test_simulate.py` | None (`GarchParams` is in `src/interfaces.py`) |
 | T2 Lattice value and delta | 2 | Shaurik Deshpande (Claude); done, branch `shaurik-branch` | `src/lattice.py`, `scripts/02_lattice_grid.py`, `tests/test_lattice.py` | None (build a `ContractCalendar` with `np.busday_offset` until T1 merges) |
-| T7 Exercise rules | 2 | | `src/exercise.py`, `tests/test_exercise.py` | None (`course_kit/lsm/` has the lecture's LSMC code) |
+| T7 Exercise rules | 2 | Wonjun Jo (Claude); done, branch `T7` | `src/exercise.py`, `tests/test_exercise.py` | None (`course_kit/lsm/` has the lecture's LSMC code) |
 | T6 Hedge policies | 2 | | `src/policies.py`, `tests/test_policies.py` | None |
 | T8 Report and deck skeletons | 3 | | `report/main.tex`, `report/sections/`, `slides/deck.tex` | None |
 | T9 Lecture decks into AGENTS.md | 3 | | `AGENTS.md`, sections "Course topics" and "Source documents" | None |
@@ -82,6 +82,10 @@ Priority 1 is on the critical path. Take those first.
 - `EuropeanRule` (exercise only at N) and `LSMCRule` (fit on separate paths, regress on functions of I and sigma over alive, in-the-money paths, then frozen). Both check knock-out from t = 1.
 - Start from `course_kit/lsm/lsm_american_put.py` (basis 1, x, x^2, x^3 with x = I/K, in-the-money paths only).
 - Done when: a test shows that changing prices after close t does not change any decision at t; on constant-volatility paths the LSMC value falls within two standard errors of T2's American lattice value (add this check once T2 merges).
+- Status: done in branch `T7`. Both done criteria are tests in `tests/test_exercise.py`: no look-ahead, and LSMC within 1.06 SE of the lattice's American value (GLD barrier, 1.5% a day, quarterly distributions). What other tasks can call:
+  - `src.exercise`: `EuropeanRule()`, `LSMCRule.fit(paths, B, K, basis="x3" | "x3_sigma")` then `rule.end(paths, B, K)`, `rule.save(path)` / `LSMCRule.load(path)`, `rule.boundary(t, sigma)` for figures, `LatticeRule(solve_lattice(...))` (the exact rule at constant volatility), `option_value(paths, ending, K)` (mean discounted payoff, SE, per-path values for paired comparisons), `knockout_time(I, B)`.
+  - T13: fit both bases on the `lsmc` path set and keep the one worth more on independent paths (`DECISIONS.md`); a 50,000-path fit takes about 0.4 s. A rule is tied to its B, K and N and refuses other contracts.
+  - T12 and T15: `"x3_sigma"` needs `paths.sigma`. Past-contract paths must carry the model's volatility at each close (`src.models.filter_variance` with the refit parameters), or use `"x3"`.
 
 ### T6 Hedge policies
 

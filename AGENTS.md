@@ -4,7 +4,7 @@ Context for AI agents and team members working on 15.456 Project 3, "Hedge the P
 
 ## Status
 
-Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), sixth agent session (T3 and T4, run by Wonjun Jo).
+Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), seventh agent session (T7, run by Wonjun Jo).
 
 - Team: Wonjun Jo, Shaurik Deshpande, Ishaan Agrawal. Language: Python 3.12 (DECISIONS.md, 2026-12-05).
 - Done (session 1): this file, from the handout and the syllabus. Calendar for the contract window checked by script (N = 251, u_N = 1). Split history checked for VTI and XLK against cited sources.
@@ -15,7 +15,8 @@ Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), sixth agent session (T3 and 
 - T1 done in branch `t1-engine` (session 3, pending pull-request review): `src/trading_calendar.py`, `src/engine.py`, with tests. The API is listed under T1 in `TASKS.md`.
 - T3 and T4 done in branch `T3-T4` (session 6, pending pull-request review): `src/data.py`, `src/models.py`, `scripts/01_check_data.py`, `scripts/03_fit_returns.py`, with tests. All 54 data checks pass or are notes. Return model proposed: GJR-GARCH-t on full history for each fund, filtered historical simulation as the alternative; starting volatility at 19 Nov 2026 is 28% (VTI), 25% (GLD) and 47% (XLK) a year. The team still has to confirm the model choice (`DECISIONS.md`).
 - Next: the rest of wave 1 of `TASKS.md` (T5 simulator; then T2 lattice, T7 exercise, T6 policies; T8 report skeleton and T9 lecture decks any time). T10 can start now that the dividend files are in.
-- Not started: exercise rule, hedges, book, past-contract test, report, slides.
+- T7 done in branch `T7` (session 7, pending pull-request review): `src/exercise.py` with `EuropeanRule`, `LSMCRule` and `LatticeRule`, tested against the lattice and the lecture's 8-path example. Base-case holder: value-maximizing LSMC (open question 4, answered). On GARCH paths the rule that sees volatility (`x3_sigma`) is worth clearly more than the price-only rule; T13 makes the final choice.
+- Not started: hedges, book, past-contract test, report, slides.
 - Lecture decks and `course_kit/` (lecture code) are now available but no agent has read the decks yet. Read the relevant deck before each modelling step and refine the course-topics table below.
 - Due: Wed 9 Dec 2026, 9:00 am. One Canvas upload, by any member, naming every team member. Some teams are called to present that afternoon.
 - Waiting on the team: answers to the open questions near the end of this file.
@@ -309,8 +310,9 @@ fineng-p3/
   src/trading_calendar.py, src/engine.py   T1: calendars, account recursion, summaries
   src/data.py         T3: load_fund, short_rate_cc, NYSE holiday rules, data checks
   src/models.py       T4: GJR-GARCH fitting, filtering, holdout scores, load_garch_params
-  src/...             to come (owners in TASKS.md): simulate, lattice, exercise, policies,
-                      distributions, backtest
+  src/simulate.py, src/lattice.py   T5 and T2: path simulator; lattice value, delta and gamma
+  src/exercise.py     T7: European, LSMC and lattice exercise rules
+  src/...             to come (owners in TASKS.md): policies, distributions, backtest
   scripts/            00_verify_raw.py, 99_collect_numbers.py, _template.py; steps 01 to 98 to come
   tests/              test_config.py, test_data_io.py, test_runlog.py; engine and identity tests to come
   outputs/tables/     CSV behind every number in the report and deck
@@ -365,7 +367,7 @@ Dead ends get entries too.
 
 - Keep `ai_notebook/` with one dated file per session: tool and model, who ran it, the prompts (or a summary with a link to the full transcript), what came back, how it was checked, errors found and decisions overruled.
 - The syllabus asks to keep drafts, version history and agent session records until grades are posted.
-- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1), `2026-12-05_claude_04_t5_simulator.md` (T5), `2026-12-05_claude_05_t2_lattice.md` (T2) and `2026-12-05_claude_06_t3_t4.md` (T3 and T4). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
+- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1), `2026-12-05_claude_04_t5_simulator.md` (T5), `2026-12-05_claude_05_t2_lattice.md` (T2), `2026-12-05_claude_06_t3_t4.md` (T3 and T4) and `2026-12-05_claude_07_t7_exercise.md` (T7). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
 
 ## Writing style
 
@@ -380,7 +382,7 @@ Record each answer in DECISIONS.md and update this list.
 1. Answered 5 Dec: lecture decks and `course_kit/` added. Still welcome: code or reports from Projects 1 and 2 worth reusing.
 2. Answered 5 Dec: Python 3.12.
 3. Book hedge: may the combined book trade all three funds, or does each contract keep trading only its own fund? Section 3 describes "the fund and a cash account". Assumed own fund only; worth asking the TA.
-4. Exercise rule: is the value-maximizing LSMC rule acceptable as the base case, with European exercise as the sensitivity?
+4. Answered 5 Dec (T7, Wonjun Jo): the value-maximizing LSMC rule is the base case, European exercise the sensitivity, and the lattice rule the constant-volatility check (DECISIONS.md).
 5. E[C]: undiscounted sum as the handout literally defines it, with the discounted sum shown alongside?
 6. Historical short rate for the past-contract test: 3-month T-bill from FRED (DTB3)? The team has downloaded DTB3; confirm it as the choice and the conversion from discount basis. Implemented in T3 as -ln(1 - d * 91/360) * 365/91 (DECISIONS.md); still to confirm.
 7. Partly answered 5 Dec (T4): full history for all three funds, XLK's 1999 to 2002 included, because it beat the last 10 years (and XLK from 2003) on the 2021 to 2026 holdout (DECISIONS.md). Pending Wonjun Jo's confirmation.
