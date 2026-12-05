@@ -9,7 +9,9 @@ Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), second agent session.
 - Team: Wonjun Jo, Shaurik Deshpande, Ishaan Agrawal. Language: Python 3.12 (DECISIONS.md, 2026-12-05).
 - Done (session 1): this file, from the handout and the syllabus. Calendar for the contract window checked by script (N = 251, u_N = 1). Split history checked for VTI and XLK against cited sources.
 - Done (session 2): repository scaffold. `config.toml`, `requirements.txt`, `run_all.py`, `src/config.py`, `src/runlog.py`, `src/data_io.py`, `scripts/00_verify_raw.py`, `scripts/99_collect_numbers.py`, `scripts/_template.py`, `tests/`, `DECISIONS.md`, `ai_notebook/`. Raw price files (Yahoo, 5 Dec) and DTB3 (FRED, 28 Nov) moved unchanged into `data/raw/` with hashes. The close on 19 Nov 2026 matches S_0 for all three funds.
-- Next: step 3, data checks and distribution files (the Yahoo price CSVs carry no distributions); step 4, trading calendar module and account engine with a hand-worked test. Both can run in parallel.
+- Scaffold committed as c5be31d and rebuilt on Ishaan's Mac with the pinned versions (Python 3.12.4, numpy 2.4.6); all checks passed.
+- Parallel work: `TASKS.md` is the task board (owners, files each task owns, done criteria, merge order). `src/interfaces.py` fixes the shared shapes, units and sign conventions. Read both before writing code.
+- Next: wave 1 of `TASKS.md` (T1 engine, T3 data, T4 return models, T5 simulator first; then T2 lattice, T7 exercise, T6 policies; T8 report skeleton and T9 lecture decks any time).
 - Not started: return models, exercise rule, hedges, book, past-contract test, report, slides.
 - Lecture decks and `course_kit/` (lecture code) are now available but no agent has read the decks yet. Read the relevant deck before each modelling step and refine the course-topics table below.
 - Due: Wed 9 Dec 2026, 9:00 am. One Canvas upload, by any member, naming every team member. Some teams are called to present that afternoon.
@@ -288,6 +290,7 @@ fineng-p3/
   AGENTS.md           this file
   DECISIONS.md        required by the handout; run instructions, generated number-to-script map, decision log
   README.md           short orientation
+  TASKS.md            task board for parallel work: owners, files per task, done criteria, merge order
   config.toml         contract terms, data files with hashes, cutoff, calendar, seeds, path counts
   requirements.txt    Python 3.12, versions pinned to course_kit/ENVIRONMENT.md
   run_all.py          tests, then scripts/NN_*.py in order; --quick, --only, --from, --clean, --list
@@ -297,8 +300,10 @@ fineng-p3/
   src/config.py       settings, PATHS, fund(), rng(purpose, fund), n_paths(purpose), quick_mode()
   src/runlog.py       RunRecord: run records and the number registry
   src/data_io.py      hash-checked loaders that apply the information cutoff
-  src/...             to come: trading_calendar, data, models, distributions, exercise, deltas,
-                      policies, engine, simulate, book, backtest
+  src/interfaces.py   shared dataclasses and protocols: ContractCalendar, Paths, Ending,
+                      AccountResult, GarchParams, HedgeTarget, Policy, ExerciseRule
+  src/...             to come (owners in TASKS.md): trading_calendar, engine, data, models,
+                      simulate, lattice, exercise, policies, distributions, backtest
   scripts/            00_verify_raw.py, 99_collect_numbers.py, _template.py; steps 01 to 98 to come
   tests/              test_config.py, test_data_io.py, test_runlog.py; engine and identity tests to come
   outputs/tables/     CSV behind every number in the report and deck
@@ -321,6 +326,7 @@ fineng-p3/
 - Each script is `scripts/NN_<name>.py`, copied from `_template.py`, and runs inside one `RunRecord`. Save tables and figures with `run.save_table` and `run.save_figure`; register every number the report or deck may quote with `run.number(key, value, se=..., unit=..., desc=..., source=...)`. Keys look like `VTI.hedged.Pstar`.
 - `scripts/99_collect_numbers.py` runs last. It merges the registry into `outputs/numbers.csv`, writes `report/numbers.tex` (`\pnum{key}`, `\pse{key}`), and rewrites the number map in DECISIONS.md.
 - `--quick` runs (small path counts) write `*_quick` files that never reach the report.
+- Shapes, units and signs follow `src/interfaces.py`: time-indexed arrays are `(N+1, n)` with time first, as in `course_kit/lsm`; volatility is per trading day; `dist` is the distribution; `opt_delta` is the long put's delta (<= 0), so the desk's delta hedge is `H = opt_delta`; `gamma` is only the risk aversion and the GARCH asymmetry is `asym`.
 - Vectorize across paths and loop over the 251 days.
 - One account-engine function implements the handout recursion. Every policy, the unhedged book and the past-contract test call it.
 

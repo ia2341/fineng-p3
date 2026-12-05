@@ -25,3 +25,20 @@
   - `Close` equals `Adj Close` on every GLD row, consistent with no distributions.
 - Errors found or decisions overruled: none.
 - Decisions proposed: TOML instead of YAML for the settings file (pending team confirmation). See DECISIONS.md, 2026-12-05 entries.
+
+## Prompt 3: what is left, in order
+
+- Prompt (summary): list the remaining work in order.
+- Output: the remaining steps 3 to 13 by day, the team inputs each step waits on, and a split into three work streams. No results.
+- Checks: confirmed from the repository that the scaffold was committed (c5be31d) and rebuilt on Ishaan's Mac with Python 3.12.4 and the pinned versions (`outputs/runs/00_verify_raw_run.json`).
+
+## Prompt 4: parallel task list
+
+- Prompt (summary): list tasks teammates can take one at a time and push without blocking each other.
+- Output:
+  - `TASKS.md`: a task board in three waves, with priorities, the files each task owns, its inputs and done criteria, branch and merge rules, reserved script numbers and a merge order.
+  - `src/interfaces.py`: shared dataclasses and protocols (`ContractCalendar`, `Paths`, `Ending`, `AccountResult`, `GarchParams`, `HedgeTarget`, `Policy`, `ExerciseRule`). It fixes shapes (time first, as in `course_kit/lsm`), units (volatility per trading day) and signs (`opt_delta` of the long put, so the delta hedge is `H = opt_delta`).
+  - `tests/test_interfaces.py`.
+  - Updates to `AGENTS.md`.
+- Checks: 35 tests pass in Claude's workspace (Python 3.13). The interface choices are proposals for the team to confirm.
+- Errors found or decisions overruled: none.

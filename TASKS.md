@@ -1,0 +1,119 @@
+# TASKS.md
+
+Task board for parallel work, 5 to 9 Dec 2026. Claim a task by putting your name in its Owner cell, committing this file on its own, and pushing before you start, so two people never take the same task. Pick from wave 1 in priority order. When you finish, mark it done here in the same pull request as the code.
+
+## Rules
+
+- One task, one branch: `t<number>-<short-name>`, for example `t1-engine`. Pull `main` before you branch and again before you push.
+- The files listed under a task belong to it. Do not edit another task's files; message its owner instead.
+- Code against `src/interfaces.py`. It fixes the shapes, units and sign conventions every module shares (time first, arrays `(N+1, n)`, `dist` for distributions, `opt_delta <= 0` for the long put, so the desk's delta hedge is `H = opt_delta`). Adding an optional field is fine; changing an existing one needs a message to the team first.
+- Shared files (`config.toml`, `DECISIONS.md`, `AGENTS.md`, `requirements.txt`): add your own section or entry. If git reports a conflict in one of them, keep both sides.
+- Until the distribution model (T10) lands, use a zero distribution schedule. Until the lattice (T2) lands, tests may use a Black-Scholes put delta as a stand-in target.
+- Before pushing: `python -m pytest -q` and `python run_all.py --quick` pass in the Python 3.12 environment from `requirements.txt`.
+- Each decision that shapes a result gets a dated `DECISIONS.md` entry. Each AI session gets a file in `ai_notebook/`.
+- Reserved script numbers, so two branches never create the same one: 01 T3, 02 T2, 03 T4, 04 T10, 05 T11, 06 T13, 07 T14, 08 T15, 09 T16, 10 T17.
+
+## Wave 1: can start now
+
+Priority 1 is on the critical path. Take those first.
+
+| Task | Priority | Owner | Files it owns | Inputs it needs |
+|---|---|---|---|---|
+| T1 Calendar and account engine | 1 | | `src/trading_calendar.py`, `src/engine.py`, `tests/test_trading_calendar.py`, `tests/test_engine.py` | None |
+| T3 Data checks and cleaned series | 1 | | `src/data.py`, `scripts/01_check_data.py`, `tests/test_data.py` | Dividend files for the dividend checks (price and DTB3 checks can start now) |
+| T4 Return model fitting | 1 | | `src/models.py`, `scripts/03_fit_returns.py`, `tests/test_models.py` | None for GLD (no distributions); VTI and XLK total returns need T3 |
+| T5 Path simulator | 1 | | `src/simulate.py`, `tests/test_simulate.py` | None (`GarchParams` is in `src/interfaces.py`) |
+| T2 Lattice value and delta | 2 | | `src/lattice.py`, `scripts/02_lattice_grid.py`, `tests/test_lattice.py` | None (build a `ContractCalendar` with `np.busday_offset` until T1 merges) |
+| T7 Exercise rules | 2 | | `src/exercise.py`, `tests/test_exercise.py` | None (`course_kit/lsm/` has the lecture's LSMC code) |
+| T6 Hedge policies | 2 | | `src/policies.py`, `tests/test_policies.py` | None |
+| T8 Report and deck skeletons | 3 | | `report/main.tex`, `report/sections/`, `slides/deck.tex` | None |
+| T9 Lecture decks into AGENTS.md | 3 | | `AGENTS.md`, sections "Course topics" and "Source documents" | None |
+
+### T1 Calendar and account engine
+
+- `contract_calendar() -> ContractCalendar` for 19 Nov 2026 to 19 Nov 2027 from the holidays in `config.toml`; `calendar_from_dates(dates)` for a past contract's actual trading days.
+- `run_account(paths, H, ending, P, K, c) -> AccountResult`: the handout's recursion, vectorized across paths. It raises if `H[t]` is non-zero for `t >= tau`.
+- `summarize(result, P, gamma) -> dict` with E[C], SD(W), E[W], L and P*, each with a Monte Carlo standard error.
+- Done when: N = 251, u_N = 1 and the step lengths are 198 of 1 day, 1 of 2, 43 of 3 and 9 of 4; a hand-worked five-day example (an ex-date while short, a knock-out on one path, an early exercise on another) matches to 1e-12; the unhedged result equals P minus the discounted payoff; L = P* - P holds exactly.
+
+### T3 Data checks and cleaned series
+
+- Download the dividend files first (Yahoo historical data, "Dividends only", one CSV per fund into `data/raw/`). Add each to `config.toml` and `data/raw/SOURCES.md` with its hash.
+- Checks:
+  - Missing or duplicate dates, zero prices and outlier returns.
+  - XLK's history before the December 2025 split is halved in both prices and dividends.
+  - Prices drop on each ex-date.
+  - GLD pays nothing.
+  - Yahoo's close agrees with a second source on a few dates.
+- `load_fund(name) -> DataFrame` with columns `date, close, div, total_ret`, where `div` is the cash distribution per share on its ex-date and `total_ret = (close + div) / close.shift() - 1`.
+- `short_rate_cc() -> Series`: DTB3 converted from discount basis to a continuously compounded rate, with blank days filled forward.
+- Done when: `outputs/tables/data_checks.csv` lists each check and its result, and each cleaning choice has a `DECISIONS.md` entry.
+
+### T4 Return model fitting
+
+- GJR-GARCH(1,1) with Student-t errors by maximum likelihood, returning `GarchParams` with `sigma1` at 19 Nov 2026. Decide and log: the `arch` package (add it to `requirements.txt`) or your own scipy fit.
+- Compare against constant volatility and filtered historical simulation on a holdout period that ends 19 Nov 2026 (log-likelihood, VaR coverage, residual QQ plots).
+- Start with GLD. VTI and XLK need T3's total returns, so use price returns as a placeholder and switch when T3 merges.
+- Done when: the fit recovers known parameters on simulated data within its standard errors, and `outputs/tables/garch_fits.csv` holds parameters with standard errors, fit window and holdout scores per fund.
+
+### T5 Path simulator
+
+- `simulate_paths(n, cal, r, q_sched, vol, rng) -> Paths` for constant volatility and GJR-GARCH-t. Use the gross-return form in `AGENTS.md` ("Imposing the drift condition") so E_t[I_{t+1} + dist_{t+1}] = growth_{t+1} I_t holds exactly; `dist_t = q_sched[t] * I[t-1]`.
+- Done when: at every t the simulated mean of `(I[t] + dist[t]) / (growth[t] * I[t-1])` is 1 within Monte Carlo error; draws with `1 + sigma z <= 0` are counted and reported; the same `rng(...)` call gives the same paths.
+
+### T2 Lattice value and delta
+
+- Value of the American knock-out put with exercise and barrier checks at each close only, at constant volatility, with a distribution schedule; also the European version.
+- A delta and gamma table over a grid of volatilities that implements `HedgeTarget` (interpolate in t, I and sigma). Save the grid to `outputs/cache/`.
+- Done when: with no barrier and no early exercise it matches Black-Scholes within tolerance; the American value is at least the European; the value goes to zero at B; refining the grid changes the value by less than 0.01.
+
+### T7 Exercise rules
+
+- `EuropeanRule` (exercise only at N) and `LSMCRule` (fit on separate paths, regress on functions of I and sigma over alive, in-the-money paths, then frozen). Both check knock-out from t = 1.
+- Start from `course_kit/lsm/lsm_american_put.py` (basis 1, x, x^2, x^3 with x = I/K, in-the-money paths only).
+- Done when: a test shows that changing prices after close t does not change any decision at t; on constant-volatility paths the LSMC value falls within two standard errors of T2's American lattice value (add this check once T2 merges).
+
+### T6 Hedge policies
+
+- `Unhedged`, `DailyDelta`, `FixedBand(w)`, `WhalleyWilmottBand(k)`, `Leland`, `ScaledTarget(k, w)`, each implementing `Policy`. Bands trade only to the nearest edge.
+- Check the Whalley-Wilmott half-width against the paper (Whalley and Wilmott, 1997) and cite the equation; same for Leland (1985).
+- Done when: every policy returns zeros from tau on; a test shows that changing prices after close t does not change `H[t]`; band policies trade only when outside the band and only to its edge.
+
+### T8 Report and deck skeletons
+
+- LaTeX report with `\input{numbers.tex}`, sections for handout items 1 to 6 (one subsection per fund, then the book), data and model sections, and an AI-use appendix that includes the `ai_notebook/` entries.
+- Beamer deck: a title slide plus six slides; the first after the title follows handout section 7 (per fund: hedge in one sentence, headline numbers, P* against P, write again or not; then P*_book against $12.67).
+- Decision to log: LaTeX and Beamer, so every number comes from `\pnum{...}`, versus another tool.
+- Done when: both compile with placeholder numbers from the current `outputs/numbers.csv`.
+
+### T9 Lecture decks into AGENTS.md
+
+- Read the five lecture decks and the two readings in the Claude project. Map each course method we use to its deck and frame title, and flag any course convention that differs from `AGENTS.md`'s plan (LSMC basis, the no-trade results in `Kritzman-Page-Optimal_Rebalancing_2009.pdf` and `KMP_suboptimality_cost_derivation.pdf`, notation).
+- Done when: the course-topics table in `AGENTS.md` cites decks instead of the syllabus outline.
+
+## Wave 2: starts when its inputs merge
+
+| Task | Owner | Files it owns | Starts after |
+|---|---|---|---|
+| T10 Distribution schedule | | `src/distributions.py`, `scripts/04_distributions.py`, `tests/test_distributions.py` | T3 with dividend files |
+| T11 Constant-volatility run, end to end | | `scripts/05_baseline_gbm.py`, `tests/test_identities.py` | T1, T2, T5, T6 (`DailyDelta`), T7 (`EuropeanRule`) |
+| T12 Past-contract harness | | `src/backtest.py`, `tests/test_backtest.py` | T1, T3 |
+
+- T10: project the 2027 ex-dates from each fund's last four, set the per-event yield q from the last year, and return `q_sched` of shape (N+1,). Include the half-up and half-down scalings for the sensitivity runs.
+- T11: unhedged and daily-delta results through the engine at constant volatility. Tests: discounted hedging gains average zero, the E[W] identity holds, L = P* - P, and lattice and Monte Carlo agree on the European and American values.
+- T12: one `Paths` per past trade date, with its own calendar, dates and DTB3 cash growth; a block bootstrap for standard errors; the split of X into option payoff, hedging gains and costs.
+
+## Wave 3: after the models are frozen (Sunday evening)
+
+| Task | Owner | Files it owns | Starts after |
+|---|---|---|---|
+| T13 Fit and freeze the exercise rule | | `scripts/06_exercise_rule.py` | T4, T5, T7, T10 |
+| T14 Hedge selection per fund | | `scripts/07_hedge_selection.py` | T6, T11, T13 |
+| T15 Past-contract test, out of sample | | `scripts/08_backtest.py` | T12, T14, quarterly refit from T4 |
+| T16 Book of three | | `scripts/09_book.py` | T4 (joint model), T5 (joint paths), T14 |
+| T17 Sensitivities and Monte Carlo error | | `scripts/10_sensitivities.py` | T14 |
+| T18 Write the report and deck, clean rebuild, submit | everyone | `report/`, `slides/` | T14 to T17 |
+
+## Merge order
+
+Merge T1 first, since T11, T12 and every later script call the engine. Then T3, T5 and T2, then T7, T6 and T4. A branch that needs an unmerged module codes against `src/interfaces.py` and rebases once it lands.
