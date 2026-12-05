@@ -1,4 +1,4 @@
-# 2026-12-05, Claude (Opus 5.5), session 7: T7 exercise rules
+# 2026-12-05, Claude (Opus 5.5), session 8: T7 exercise rules
 
 - Run by: Wonjun Jo, in the team's Claude project, with the repository folder on his computer connected (branch `T7`, from `main` after pull request #3). Same chat as session 6; full transcript in the project's chat history.
 - Prompt (summary): do T7 from `TASKS.md`; first give a plan and ask questions. Claude proposed a plan and four questions. Wonjun Jo answered: Owner cell "Wonjun Jo", and the defaults for the rest:
@@ -24,3 +24,7 @@
   - LSMC's boundary is unreliable deep in the money early in the contract and on the last close; the value lost there is small (at most 0.4% against the exact rule at constant volatility).
   - T12 and T15 must give past-contract paths a volatility state (`src.models.filter_variance`) to use `x3_sigma`.
 - Decisions recorded: DECISIONS.md 2026-12-05, "The holder's exercise rule: value-maximizing LSMC as the base case", "LSMC implementation (T7)", "Volatility in the LSMC basis: implement both bases, T13 picks by out-of-sample value".
+- Merge with `main` for pull request #5 (same session, asked by Wonjun Jo): `main` had gained T6 from `t6-policies` (pull request #4).
+  - Conflicts were only in the shared files `TASKS.md`, `DECISIONS.md` and `AGENTS.md`. T6's rows, status block and decision entries were kept, and T6's entries were placed before T7's.
+  - `AGENTS.md`'s status block was merged by hand: both T6 and T7 are listed as done, and "Next" and "Not started" were updated.
+  - This notebook was renumbered from `_07_` to `_08_`, since T6's notebook already used `_07_`; references in `DECISIONS.md` and `AGENTS.md` were updated.

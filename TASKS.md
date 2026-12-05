@@ -25,7 +25,7 @@ Priority 1 is on the critical path. Take those first.
 | T5 Path simulator | 1 | Shaurik Deshpande (Claude); done, branch `shaurik-branch` | `src/simulate.py`, `tests/test_simulate.py` | None (`GarchParams` is in `src/interfaces.py`) |
 | T2 Lattice value and delta | 2 | Shaurik Deshpande (Claude); done, branch `shaurik-branch` | `src/lattice.py`, `scripts/02_lattice_grid.py`, `tests/test_lattice.py` | None (build a `ContractCalendar` with `np.busday_offset` until T1 merges) |
 | T7 Exercise rules | 2 | Wonjun Jo (Claude); done, branch `T7` | `src/exercise.py`, `tests/test_exercise.py` | None (`course_kit/lsm/` has the lecture's LSMC code) |
-| T6 Hedge policies | 2 | | `src/policies.py`, `tests/test_policies.py` | None |
+| T6 Hedge policies | 2 | Ishaan Agrawal (Claude); done, branch `t6-policies` | `src/policies.py`, `tests/test_policies.py` | None |
 | T8 Report and deck skeletons | 3 | | `report/main.tex`, `report/sections/`, `slides/deck.tex` | None |
 | T9 Lecture decks into AGENTS.md | 3 | | `AGENTS.md`, sections "Course topics" and "Source documents" | None |
 
@@ -92,6 +92,13 @@ Priority 1 is on the critical path. Take those first.
 - `Unhedged`, `DailyDelta`, `FixedBand(w)`, `WhalleyWilmottBand(k)`, `Leland`, `ScaledTarget(k, w)`, each implementing `Policy`. Bands trade only to the nearest edge.
 - Check the Whalley-Wilmott half-width against the paper (Whalley and Wilmott, 1997) and cite the equation; same for Leland (1985).
 - Done when: every policy returns zeros from tau on; a test shows that changing prices after close t does not change `H[t]`; band policies trade only when outside the band and only to its edge.
+- Status: done in branch `t6-policies`. What other tasks can call (`src.policies`):
+  - Policies: `Unhedged()`, `DailyDelta()`, `FixedBand(w)`, `WhalleyWilmottBand(k, c=0.005, gamma=0.2)`, `Leland(c=0.005, dt=1)`, `ScaledTarget(k, w)`. Each has `.name` and `.positions(paths, ending, target)`.
+  - Volatility fed to the target, as the keyword `vol=`: `current_vol` (default, the path's `sigma[t]`), `FixedVol(s)`, `GarchAverageVol(params)` (forecast average volatility over the remaining life, as AGENTS.md's plan asks). Leland needs a volatility: paths with `sigma`, or `vol=FixedVol(...)`.
+  - Formulas, with sources, are in the module docstring and DECISIONS.md. Speed on XLK GARCH paths with T2's table: 2 to 4 s per 200,000 paths per policy.
+- Follow-ups for other tasks:
+  - T2 (`scripts/02_lattice_grid.py`, `SIGMA_GRID`): the volatility grid stops at 3% a day and lookups above it are clamped. On 20,000 XLK GJR-GARCH-t paths, 15% of the (close, path) points while the option is alive have sigma above 3% a day (7% above 4%), and 24% once Leland's adjustment is applied. Extend the grid upward before T14, or T14 must show the clamp does not matter.
+  - T14: with k = 1 the Whalley-Wilmott band is wide for this contract. At t = 0, I = 100 and 1% a day on the VTI lattice, the half-width is 0.075 against a delta of -0.099, so the hedge starts at -0.024; at 2% a day it starts at -0.246 against -0.298. Fit k over a range that includes values well below 1.
 
 ### T8 Report and deck skeletons
 

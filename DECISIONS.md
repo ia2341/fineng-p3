@@ -245,12 +245,28 @@ Format: decision, alternatives considered, test and result (script, output file,
 - Status: proposed, for the team to confirm before T5 and T13 freeze the paths.
 - Decided by: proposed by Claude from the holdout results; Wonjun Jo to confirm. AI involvement: `ai_notebook/2026-12-05_claude_06_t3_t4.md`.
 
+### 2026-12-05 - Hedge policies: the candidate set, the band rule, and the Whalley-Wilmott and Leland formulas
+- Decision: `src/policies.py` implements six candidates for T14 to compare, each a `Policy` that uses only data up to the current close and holds nothing from tau on: unhedged; daily delta; a fixed no-trade band of half-width w; the Whalley-Wilmott band; Leland's adjusted-volatility delta; a band around a scaled delta k x delta. Every band holds while the position is inside and otherwise trades to the nearest edge, the no-trade band of the course (1116 Lecture_DP_Numerical, "Appendix A1: the no-trade band"). The desk is short the put, so the hedge is H = opt_delta of the long put, a short position in the fund.
+  - Whalley and Wilmott (1997, Mathematical Finance 7(3), 307-324): half-width k (3 c I Gamma^2 / (2 gamma))^(1/3), with c = 0.005 the one-way cost, I the level (the value of one unit), Gamma = d2V/dI2 per contract and gamma = 0.2 per dollar standing in for the exponential-utility risk aversion (the two objectives agree to second order). Formula as restated by Imaki et al. (2021), arXiv:2103.01775, eq. 20, under zero interest; discounting at 3.71% would narrow it by at most 1.2%, which the multiplier k (fitted in T14, k = 1 the paper's band) absorbs.
+  - Leland (1985, Journal of Finance 40(5), 1283-1301): delta at sigma sqrt(1 + A), A = sqrt(2/pi) k / (sigma sqrt(dt)), k = 2c = 1% the round-trip cost, dt one trading day, sigma per trading day (convention as stated by Avellaneda and Paras, 1994). Leland assumes a convex payoff; on T2's lattice the knock-out put's gamma is non-negative at every close and level below the barrier for 0.8%, 1.5% and 3% a day, so one enlarged volatility applies everywhere.
+- Alternatives considered: rebalancing on a fixed schedule (every k days), which ignores where the position is relative to the target; Leland with a gamma-dependent sign (Hoggard, Whalley and Wilmott, 1994), dropped because gamma does not change sign below the barrier; a neural-network policy trained on L (Buehler et al., 2019), left as a stretch goal.
+- Test and result: `tests/test_policies.py`, 26 tests. Every policy is zero from tau on and never long the fund; positions up to close 17 are unchanged when prices and volatilities after close 17 are changed; the three band policies hold inside the band and trade exactly to its edge outside; daily delta is recovered from a band of width 0, a scale of 1, a Whalley-Wilmott band with c = 0 and Leland with c = 0; the Whalley-Wilmott width (0.0015^(1/3) = 0.1145 for I = 100, Gamma = 0.02) and the Leland volatility (1% a day becomes 1.341%) match hand calculations. End to end on 3,000 constant-volatility paths with T2's lattice, T5's simulator and T1's engine: discounted hedging gains average zero within four standard errors for every policy, daily delta cuts SD(W) by more than half against the unhedged book, and both bands pay less in costs than daily delta. These are checks, not the reported comparison, which is T14's.
+- Status: kept, pending review of pull request `t6-policies`.
+- Decided by: proposed by Claude in branch `t6-policies`; reviewer to confirm. AI involvement: `ai_notebook/2026-12-05_claude_07_t6_policies.md`.
+
+### 2026-12-05 - Volatility at which a policy reads the lattice delta
+- Decision: each policy takes `vol=`, the daily volatility at which it reads T2's constant-volatility delta table. Options: the path's current model volatility `sigma[t]` (default); a fixed value; or `GarchAverageVol(params)`, the square root of the GJR-GARCH forecast of the average variance over the N - t steps left, s2_bar + (s2_t - s2_bar)(1 - phi^m) / (m (1 - phi)) with phi = alpha + asym/2 + beta and s2_bar = omega / (1 - phi). The last is the choice AGENTS.md's plan proposes ("read the delta at the path's forecast average volatility over the remaining life"); T14 should compare it with the current volatility rather than assume it.
+- Alternatives considered: the current volatility only (simpler, but on XLK a starting 2.97% a day against a one-year forecast average of 2.46% would over-hedge early); a stochastic-volatility delta (no closed form with this model, and the full simulation scores whatever delta is used).
+- Test and result: on 40,000 GJR-GARCH-t paths with illustrative parameters (phi = 0.98), the formula matches the simulated average of future variances within four standard errors at t = 0, 100 and 200 (`tests/test_policies.py::test_garch_average_vol_matches_simulation`). Fitted persistence (`outputs/tables/garch_fits.csv`): phi = 0.982 (VTI), 0.997 (GLD), 0.994 (XLK), all below 1.
+- Status: kept as an option; the choice for the reported hedge is T14's.
+- Decided by: proposed by Claude; T14 to decide. AI involvement: `ai_notebook/2026-12-05_claude_07_t6_policies.md`.
+
 ### 2026-12-05 - The holder's exercise rule: value-maximizing LSMC as the base case
 - Decision: the base-case holder exercises by a Least Squares Monte Carlo rule (Longstaff and Schwartz, 2001), fitted under the same no-risk-premia model as the evaluation paths, on a separate path set, then frozen and applied unchanged to every hedge and to the unhedged book. European exercise (only at N) is the sensitivity. The lattice's exercise region at constant volatility (`LatticeRule`) is the check on LSMC and a further sensitivity. This answers open question 4 in `AGENTS.md`.
 - Alternatives considered: European exercise as the base case (understates what a sophisticated holder can take from the desk); the lattice rule as the base case (exact only at constant volatility; on GARCH paths it ignores the volatility state and is worth less than LSMC, below).
 - Test and result: see the next two entries.
 - Status: kept.
-- Decided by: Wonjun Jo (T7 owner); AI involvement: proposed by Claude (`ai_notebook/2026-12-05_claude_07_t7_exercise.md`).
+- Decided by: Wonjun Jo (T7 owner); AI involvement: proposed by Claude (`ai_notebook/2026-12-05_claude_08_t7_exercise.md`).
 
 ### 2026-12-05 - LSMC implementation (T7)
 - Decision: `src/exercise.py`.
@@ -271,7 +287,7 @@ Format: decision, alternatives considered, test and result (script, output file,
   - Every ending passes the engine's checks, and unhedged W equals P minus the discounted payoff.
   - On 50,000 GARCH paths a fit takes 0.4 s and applying the rule 0.1 s.
 - Status: kept.
-- Decided by: Wonjun Jo (T7 owner); AI involvement: coded and tested by Claude (`ai_notebook/2026-12-05_claude_07_t7_exercise.md`).
+- Decided by: Wonjun Jo (T7 owner); AI involvement: coded and tested by Claude (`ai_notebook/2026-12-05_claude_08_t7_exercise.md`).
 
 ### 2026-12-05 - Volatility in the LSMC basis: implement both bases, T13 picks by out-of-sample value
 - Decision: implement `"x3"` (I only) and `"x3_sigma"` (I and the model's volatility sigma_t). T13 fits both on its `lsmc` path set and keeps the one worth more on independent paths, since a feasible rule's value is a lower bound on the optimal value and the better rule is the one worth more.
@@ -282,4 +298,4 @@ Format: decision, alternatives considered, test and result (script, output file,
   - These are not final numbers: T13 reruns them with T10's distributions.
   - The condition number of the `x3_sigma` design matrix has median about 5,000 across closes and reaches 2 million only at closes 2 to 6, where fewer than 1,200 paths are in the money. Least squares via SVD handles this.
 - Status: kept; final choice in T13.
-- Decided by: Wonjun Jo (chose this option from Claude's plan); AI involvement: `ai_notebook/2026-12-05_claude_07_t7_exercise.md`.
+- Decided by: Wonjun Jo (chose this option from Claude's plan); AI involvement: `ai_notebook/2026-12-05_claude_08_t7_exercise.md`.
