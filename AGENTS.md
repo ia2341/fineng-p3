@@ -1,0 +1,376 @@
+# AGENTS.md
+
+Context for AI agents and team members working on 15.456 Project 3, "Hedge the Put, Defend the Price" (MIT Sloan, Fall 2026). Read it in full before starting work. Update the Status section before you end a session, and record every decision in DECISIONS.md, not here.
+
+## Status
+
+Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), first agent session.
+
+- Done: this file, written from the handout and the syllabus. Trading calendar for the contract window checked by script (N = 251, u_N = 1). Split history checked for VTI and XLK against cited sources.
+- Not started: data download, code, DECISIONS.md, report, slides, AI lab notebook.
+- Due: Wed 9 Dec 2026, 9:00 am. One Canvas upload, by any member, naming every team member. Some teams are called to present that afternoon.
+- Waiting on the team: answers to the open questions near the end of this file.
+
+## The assignment in brief
+
+On Thu 19 Nov 2026 the desk sold an institutional client three one-year OTC puts, one each on VTI, GLD and XLK. Each put can be exercised at any close (American style) and dies the first close the fund's reference level reaches its knock-out level. The desk hedges each put by trading only that fund and cash, paying 50 bp on every trade, and chooses the hedge to minimize a mean-variance loss on the final P&L. The risk committee wants, per fund: the hedge design and why, its cost and leftover risk next to the unhedged book, the required premium P* against the premium received P, a test on past data, and when to trust the hedge. For the three positions held in one book it wants P*_book against $12.67 and any further advice.
+
+Grading (handout section 9) looks at logical coherence from data to model to hedge to price, with report numbers matching the code; at thoroughness, meaning the next skeptical question is already answered; and at the quality of decisions, each argued against the alternatives considered.
+
+## Source documents
+
+In order of authority:
+
+1. `hedging_brief.pdf`, the assignment handout. Final word on the contract, the account, the objective, notation and deliverables.
+2. `syllabus-15.456-2026v2.pdf`. Course topics, AI policy, team-work rules, allowed languages (R or Python).
+3. Lecture slides. The team has referred to them, but no slide decks have reached an agent yet. Until they do, take notation only from the handout and do not invent course conventions. The topic map below comes from the syllabus outline alone.
+4. `tropes.md`. Style rules for all prose.
+5. Outside sources. Allowed when cited. Any data used must be justified and cited.
+
+Anything not stated in sources 1 to 3 and not recorded in DECISIONS.md is an assumption. Label it as one, and ask the team before it changes a reported number.
+
+## Hard rules
+
+- Information cutoff. Every estimate, parameter, model choice, exercise rule and hedge parameter behind the forward-looking numbers may use only information available at the close of Thu 19 Nov 2026. Later data now exists on Yahoo, so cut it off in code at load time and assert it.
+- No risk premia in E and Var. At every close t < N, E_t[I_{t+1} + δ_{t+1}] = exp(r (u_{t+1} - u_t)) I_t. Everything else about the funds (volatility, tails, distributions, correlation) comes from data and must be defended.
+- Hedge instruments: the fund and cash. No options, futures or other funds. Whether the combined book may trade all three funds is an open question.
+- A decision at close t may use information up to and including close t. The holder's exercise rule obeys the same constraint and is the same rule for the hedged and the unhedged book.
+- Every number in the report and the deck is read from a file a script wrote. Nobody types a result by hand.
+- Random seeds are fixed and recorded. One command rebuilds every output from the saved raw data.
+- Raw downloads are saved untouched with their source and retrieval date. Cleaning happens in code.
+- Every decision that shapes a result gets a dated DECISIONS.md entry, dead ends included.
+- A historical test in which a decision uses estimates from data after that decision is in-sample and must say so.
+- AI policy (syllabus): AI may help reach an answer but may not decide what the answer is. Agents propose; team members decide and record the decision. Log every material AI interaction in the AI lab notebook. No tool submits work.
+- No collaboration with other teams.
+
+## Contract and account (from the handout)
+
+| Symbol | Meaning |
+|---|---|
+| t = 0, 1, ..., N | Trading days. t = 0 is Thu 19 Nov 2026, t = N = 251 is Fri 19 Nov 2027 |
+| S_t | Official close, split-adjusted, not adjusted for distributions. Early-close sessions count |
+| I_t = 100 S_t / S_0 | Reference level, I_0 = 100. One point is one dollar; results are dollars per contract |
+| K = 85 | Strike, all funds |
+| B | Knock-out level: option dies at the first close t >= 1 with I_t >= B |
+| (K - I_t)^+ | Paid in cash if exercised at close t, any t = 1..N while alive; automatic at N if in the money |
+| P | Premium, received at t = 0 |
+| H_t | Position after close t, in units of the reference level (one unit is worth I_t dollars, which is S_0/100 shares). Short means H_t < 0. H_{-1} = 0 |
+| d_t, δ_t = 100 d_t / S_0 | Cash distribution per share with ex-date t, and the same in reference units |
+| c = 0.005 | Trading cost, 50 bp of value traded, including the first and the last trade |
+| r = 0.0371 | Constant continuously compounded rate per year, on positive and negative cash |
+| u_t | Calendar days from the trade date to day t, divided by 365. u_N = 1 |
+| τ | Close at which the option ends: exercise, knock-out, or N, whichever comes first |
+| M_t | Cash after the trade at close t |
+| V_N, W | Final balance at N, and W = exp(-r u_N) V_N |
+| C | Sum of all trading costs paid |
+| γ = 0.2 | Risk aversion, per dollar |
+
+| Fund | S_0 (USD) | B | P (USD per contract) |
+|---|---|---|---|
+| VTI | 352.41 | 112 | 3.20 |
+| GLD | 335.18 | 114 | 3.04 |
+| XLK | 160.69 | 118 | 6.43 |
+
+Book premium: 3.20 + 3.04 + 6.43 = 12.67, the $12.67 the deck must compare P*_book against.
+
+Account recursion:
+
+```
+M_0 = P - H_0*I_0 - c*I_0*|H_0|
+for 1 <= t <= tau:
+    M_t = exp(r*(u_t - u_{t-1}))*M_{t-1} + H_{t-1}*delta_t - (H_t - H_{t-1})*I_t - c*I_t*|H_t - H_{t-1}|
+H_tau = 0                      # the trade at tau closes the position
+pay holder (K - I_tau)^+ at tau  # zero after a knock-out
+V_N = exp(r*(u_N - u_tau)) * (M_tau - payoff)
+W   = exp(-r*u_N) * V_N        # u_N = 1
+```
+
+Implementation traps:
+
+- In the handout δ_t is the distribution, not the option delta. Name them differently in code, for example `dist` and `opt_delta`.
+- Interest accrues by calendar days: 1/365 on most steps, 3/365 over a weekend, more over holidays.
+- The distribution accrues to H_{t-1}, the position held into the ex-date. A short hedge pays it.
+- Knock-out checks start at t = 1. A knock-out and an in-the-money exercise can never fall on the same close, since B > K.
+- The barrier is on the price-based level I_t, so an ex-date price drop moves I_t away from the barrier.
+- Monitoring is daily at closes. Any lattice or PDE used for deltas must monitor daily too. If a continuous-barrier formula is used as an approximation, apply the Broadie-Glasserman-Kou barrier shift and say so.
+
+## Objective, and identities to test against
+
+```
+L  = -E[W] + (gamma/2)*Var(W)
+X  = W - P
+P* = -E[X] + (gamma/2)*Var(X)        # smallest premium with L <= 0
+```
+
+E and Var are taken under the no-risk-premia dynamics. These consequences follow from the handout's definitions. Use them as unit tests, and the decomposition on the slides:
+
+- L = P* - P, because Var(X) = Var(W). Minimizing L and minimizing P* select the same hedge, and that hedge does not depend on P. "The premium was enough" means L <= 0.
+- Under the drift condition the discounted gains from holding the fund have mean zero, so
+  ```
+  E[W] = P - E[exp(-r*u_tau)*(K - I_tau)^+] - E[sum_t exp(-r*u_t)*c*I_t*|H_t - H_{t-1}|]
+  ```
+  The simulated mean of discounted hedging gains must be zero within Monte Carlo error. If it is not, the drift or the distribution handling is wrong.
+- P* = E[discounted payoff] + E[discounted costs] + (gamma/2)*Var(W). This split tells the committee what each dollar of premium pays for.
+- Unhedged book (H_t = 0): C = 0 and W = P - exp(-r*u_tau)*(K - I_tau)^+, under the same exercise rule.
+- Book of three: W_book = W_VTI + W_GLD + W_XLK, so
+  ```
+  P*_book = P*_VTI + P*_GLD + P*_XLK + gamma * sum_{i<j} Cov(W_i, W_j)
+  ```
+  Positively correlated residuals make the book cost more than the three contracts priced alone; negative correlation makes it cheaper.
+- Units: dollars per contract. Var(W) is in dollars squared and γ in 1/dollar, so L and P* are in dollars.
+- E[C]: the handout defines C as the sum of costs paid. Working assumption: report the undiscounted sum as E[C] and use the discounted sum in the E[W] identity. Pending team confirmation.
+
+## Required outputs
+
+Per fund (handout items 1 to 5):
+
+1. The hedge design, and why it beat the alternatives tried.
+2. E[C], SD(W), E[W] and L for the hedge, next to the same four for the unhedged book.
+3. P* next to P; whether the premium was enough; whether to write the option again at that price.
+4. Why to believe the numbers, including a test on contracts written in each fund's past (rules in the working plan), with the data and dates behind every estimate.
+5. When the hedge should work as intended, and when not to rely on it.
+
+For the three contracts together (item 6): P*_book against $12.67, whether to write the three together again, and any further advice.
+
+Submission checklist (handout section 7):
+
+- Report (PDF): the complete account; with the code, a reader can check every claim, including which data over which dates went into each estimate, choice and test.
+- Code with run instructions, the data used (or how to get it) and random seeds, reproducing every number in the report and deck.
+- `DECISIONS.md` at the top of the code folder. It opens with how to run the code and which script produces each number in the report, then has one dated entry per decision (format below).
+- Slide deck (PDF): a title slide plus six slides for a committee member with at most 10 minutes. The first slide after the title gives, per fund, the hedge in one sentence, the headline numbers, P* against P and whether to write the option again; the same slide gives P*_book against $12.67 and whether to write the three together again. Proposed order for the other five, not yet agreed: data and model; exercise rule and hedge design; cost and risk next to the unhedged book with the P* split; historical test; limits and advice.
+- AI-use statement as a report appendix: what AI tools did, how material outputs were verified, material errors found or decisions overruled (or a statement that there were none), with the relevant AI lab notebook entries attached.
+- Every team member named and contributing (Sloan rule "Collaboration Required with Team Deliverable").
+
+## Course topics and their use here
+
+Taken from the syllabus outline only, since no lecture slides are available yet. Replace or refine this table once the decks arrive.
+
+| Syllabus topic | Use in this project |
+|---|---|
+| Monte Carlo simulation | Simulate fund paths; estimate E[W], Var(W), L and P* with standard errors |
+| Risk-neutral pricing; relating physical and risk-neutral probabilities; martingales | The no-risk-premia rule: physical dynamics with the drift replaced so the discounted total return is a martingale, while volatility and tails stay physical |
+| Derivative pricing, hedging and replication; Black-Scholes-Merton; dynamic trading and replication in continuous time | Model deltas, discrete-hedging error, the daily delta-hedge benchmark |
+| Stochastic volatility | Return-model choice, and the volatility risk the fund alone cannot hedge |
+| Least Squares Monte Carlo for derivatives with early exercise | The holder's exercise rule |
+| Expected utility and portfolio decisions; dynamic programming; grid-based and simulation methods | Choosing a hedge under costs by mean-variance; policy search; lattice or PDE grids for value and delta |
+| Optimal order execution; dynamic strategies with liquidity risk; market frictions | Proportional trading costs and the no-trade region they create |
+| Incomplete markets, limits to arbitrage | Why P* exceeds a frictionless option value: costs plus risk the hedge cannot remove |
+| Interest rate models | Constant r for the forward numbers; a historical short rate in the past-contract test |
+
+## Working plan
+
+Proposals only. Nothing below is decided until a team member logs it in DECISIONS.md. Each item gives a default, the alternatives, and the test that should settle it.
+
+### Data
+
+- Download from Yahoo Finance, per fund, the daily close (split-adjusted, not distribution-adjusted) from the first trading day, and the distributions per share by ex-date. Save untouched, then cut off after 19 Nov 2026 in code.
+- Run the checks in "Data facts checked so far" and log the results.
+
+### Calendar
+
+- Build the contract-window calendar from the NYSE holiday list below and assert N = 251 and u_N = 1. The same code computes u_t and the step lengths for the simulation.
+
+### Return model
+
+- Default to try first: GJR-GARCH(1,1) with standardized Student-t innovations, fit by maximum likelihood to daily simple total returns ((I_t + δ_t)/I_{t-1} - 1), each fund on its own history up to 19 Nov 2026. Start every simulation from the filtered conditional variance at 19 Nov 2026, and expect P* to be sensitive to it (measure this).
+- Alternatives: constant-volatility GBM (baseline and smoke tests); filtered historical simulation (same GARCH filter, resampled standardized residuals, which for the book are resampled as whole cross-fund vectors from common dates); stochastic volatility or jumps if time allows.
+- Decide by out-of-sample fit on a holdout that ends 19 Nov 2026 (log-likelihood, VaR coverage, QQ plots of residuals), and report P* under each surviving model as a measure of model risk.
+- Test, rather than assume, fund-specific features: the sign of the volatility asymmetry for GLD, and whether XLK's 1999 to 2002 period belongs in the estimation window. The window length is a logged decision for each fund.
+
+### Distributions
+
+- Default: proportional yield. Project 2027 ex-dates from each fund's last four ex-dates (same week, moved to a trading day) and set δ_t = q × I_{t-1} on those days, with q the fund's average per-event yield over the last year.
+- Alternative: fixed cash amounts from the trailing four distributions, in reference units.
+- GLD: expected zero (confirm in the data).
+- Sensitivity: scale yields up and down by half and report the effect on P*. A higher distribution lowers the expected price path under the drift condition, which raises the put's value.
+
+### Imposing the drift condition
+
+- Student-t innovations on log returns have no moment generating function, so the usual correction (subtract log E[exp(σz)]) is undefined. Simulate the gross total return directly instead:
+  ```
+  I_t + delta_t = I_{t-1} * exp(r*(u_t - u_{t-1})) * (1 + sigma_t * z_t),   E[z_t] = 0, Var(z_t) = 1
+  ```
+  with z_t from the standardized t or from demeaned bootstrap residuals. The conditional mean then holds exactly on every path whatever σ_t is. Count any draw with 1 + σ_t z_t <= 0 (should be essentially none at daily horizons) and log how it was handled.
+- Weekend and holiday steps: the drift uses calendar time, as the handout requires; volatility per step comes from the model fit on trading-day returns. Log this choice.
+
+### Holder's exercise rule
+
+- Default: the holder exercises to maximize the option's value under the same no-risk-premia model, estimated by Least Squares Monte Carlo (regress continuation value on functions of I_t and σ_t over alive, in-the-money paths, on an independent set of paths), then frozen and applied to every hedge and to the unhedged book.
+- Defense: a sophisticated institutional holder, and among rules that use only current information this one maximizes the desk's expected discounted payout under the evaluation model, which keeps E[W] conservative.
+- Sensitivities: exercise only at N (European), and a lattice boundary under constant volatility as a check on the LSMC boundary. Expect early exercise to matter most for GLD, which pays no distributions; verify.
+
+### Hedge targets
+
+- Compute the value and delta of the American knock-out put on a lattice or finite-difference grid with daily exercise and daily barrier checks, at constant volatility, over a grid of volatility levels. In the simulation, read the delta at the path's forecast average volatility over the remaining life.
+- The delta need not be exact: every hedge is scored by the full simulation, so an approximate delta only costs some L, and policy search can correct a bias with a scale parameter.
+- Alternative target: the regression-based minimum-variance hedge ratio of hedged Monte Carlo (Potters, Bouchaud and Sestovic, 2001), which accounts for volatility moving with price.
+
+### Hedge policies to compare
+
+- Unhedged, H_t = 0 (required benchmark).
+- Daily delta: H_t = target delta at every close.
+- Fixed no-trade band: trade only when |H_{t-1} - target| exceeds a half-width w, and then only to the nearest band edge.
+- Gamma-scaled band after Whalley and Wilmott (1997): half-width proportional to (c I_t Γ_t^2 / γ)^(1/3), with the constant fitted by simulation. Check the formula against the paper before coding.
+- Leland (1985) adjusted-volatility delta, rebalanced daily.
+- Scaled target inside a band: follow k × target with k fitted, trading accuracy for cost.
+- Stretch goal: a neural-network policy trained directly on L (Buehler et al., 2019, "Deep hedging").
+
+### Choosing a hedge
+
+- Score every policy on the same simulated paths (common random numbers).
+- Fit free parameters on a training set of paths and report on an independent test set.
+- Report E[C], SD(W), E[W], L and P* with standard errors for every candidate. The full candidate table is the evidence for item 1.
+- When two policies differ in L by less than two standard errors, prefer the simpler one.
+
+### The book
+
+- Simulate the three funds jointly: common-date residual bootstrap, or a correlation model on standardized residuals fit over the common history (GLD's start, around late 2004, limits it; confirm from the data).
+- Base case: each contract keeps its own hedge. Then re-tune the band parameters to minimize L_book.
+- Report P*_book next to $12.67, the gap P*_book minus the sum of the P*_i split by fund pair, the correlation matrix of the W_i, and how the book fared in stressed historical windows such as 2008 and February to March 2020.
+
+### Past-contract test (item 4)
+
+- Each past contract starts at I = 100 on its own trade date, with K = 85, the fund's B, a 251-trading-day life ending no later than 19 Nov 2026, and the fund's premium P.
+- Trade dates: every trading day, or every fifth to save time. Overlapping windows mean the effective sample is closer to the number of years than to the number of contracts, so use a block bootstrap for standard errors.
+- Out-of-sample version: refit the return model, distribution model, exercise rule and hedge parameters using data up to each trade date only (refitting monthly or quarterly is fine). A version with full-history parameters may be shown only if labelled in-sample.
+- Cash earns the historical short rate. W is the final balance divided by what one dollar of cash grew to over the same period. Report X = W - P.
+- Compare the realized SD of X with the model's SD(W), and check where realized X falls in the model's predicted distribution.
+- Realized prices carry risk premia, so in history a short-fund hedge pays the equity premium. Split realized X into option payoff, hedging gains and costs so the committee can see it.
+- State the data and dates behind every estimate used in the test.
+
+### Checks and uncertainty
+
+- The account engine reproduces a hand-worked few-day example that includes an ex-date while short, a knock-out, and an early exercise.
+- Mean discounted hedging gains are zero within error, and the E[W] identity holds.
+- Lattice and Monte Carlo agree on the option value under constant volatility, for the European and the American version.
+- Monte Carlo standard errors for E[W], SD(W), L and P* (batch means or bootstrap over paths). Pick the path count so the error on P* is small next to P* - P.
+- Sensitivities: model choice, starting volatility up and down 25%, estimation window, distribution model, exercise rule, and, for the advice section only, c and γ.
+
+### Limits (item 5) and advice (item 6)
+
+- Candidate limits to discuss: overnight gaps and crashes, since the hedge trades only at closes; volatility regimes outside the fitted model; a holder who exercises differently from the assumed rule; changes in distributions; correlations that jump in stress (book); the cost level; tail-model risk, which matters because the payoff sits 15% below spot.
+- Candidate advice: whether to price these contracts one at a time or as a book, premium adequacy per fund, triggers for reviewing the hedge, and which inputs would change the verdict.
+
+## Data facts checked so far
+
+- Use Yahoo's "Close" column (split-adjusted, not distribution-adjusted). "Adj Close" also strips distributions, so using it while crediting δ_t would count distributions twice.
+- VTI: 2-for-1 split, holders of record 13 Jun 2008, trading split-adjusted from 18 Jun 2008. Source: InvestmentNews, "Three Vanguard ETFs split", https://www.investmentnews.com/three-vanguard-etfs-split-15702
+- XLK: 2-for-1 split, holders of record 2 Dec 2025, trading split-adjusted from 5 Dec 2025. Source: State Street press release, Business Wire, 20 Nov 2025, https://www.businesswire.com/news/home/20251120957218/en/State-Street-Investment-Management-Announces-Share-Splits-for-Five-Select-Sector-SPDR-ETFs. Pre-split closes and dividends on Yahoo should both be halved; check both.
+- GLD: no split found so far. It holds gold bullion and is expected to pay no distributions; confirm in the download.
+- Still to check once data is downloaded:
+  - Yahoo's close on 19 Nov 2026 equals the handout's S_0 for each fund. A mismatch would point to a later split rescaling the history, or a data error.
+  - Missing or duplicated dates against the NYSE calendar, zero or repeated prices, outlier returns.
+  - Each ex-date shows a price drop consistent with the distribution.
+  - Yahoo's close against a second source on a few dates, since the contract uses the official closing price.
+  - Each fund's first trading day in the data (it sets the start of each history).
+- Historical short rate for the past-contract test: not chosen. Candidates are FRED DTB3 (3-month T-bill, discount basis, convert to continuously compounded) and FRED DGS3MO. Cite whichever is used.
+
+## Trading calendar, 19 Nov 2026 to 19 Nov 2027
+
+Holidays in the window, from the NYSE Group 2026-2028 holiday calendar (ICE press release, https://ir.theice.com/press/news-details/2025/NYSE-Group-Announces-2026-2027-and-2028-Holiday-and-Early-Closings-Calendar/default.aspx): Thanksgiving Thu 26 Nov 2026; Christmas Fri 25 Dec 2026; New Year Fri 1 Jan 2027; Martin Luther King Jr. Day Mon 18 Jan; Washington's Birthday Mon 15 Feb; Good Friday Fri 26 Mar; Memorial Day Mon 31 May; Juneteenth (observed) Fri 18 Jun; Independence Day (observed) Mon 5 Jul; Labor Day Mon 6 Sep.
+
+Early closes in the window (still trading days): Fri 27 Nov 2026 and Thu 24 Dec 2026.
+
+With these holidays, a script counted N = 251 trading days after the trade date, ending Fri 19 Nov 2027, and u_N = 365/365 = 1, matching the handout. Step lengths in calendar days: 198 steps of 1 day, 1 of 2, 43 of 3 and 9 of 4.
+
+## Repository layout (proposal)
+
+```
+project3/
+  AGENTS.md           this file
+  DECISIONS.md        required by the handout; opens with run instructions and the number-to-script map
+  tropes.md           style guide
+  config.yaml         contract parameters, r, c, gamma, data cutoff, seeds, path counts
+  requirements.txt    pinned package versions
+  run_all.py          rebuilds every output from data/raw
+  data/raw/           untouched downloads; file names carry the retrieval date
+  data/processed/     cleaned series written by code
+  src/                calendar, data, models, distributions, exercise, deltas, policies, account engine, simulation, book, backtest
+  scripts/            numbered steps (01_download, 02_check_data, ...) writing to outputs/
+  tests/              engine tests and identity checks
+  outputs/tables/     CSV behind every number in the report and deck
+  outputs/figures/
+  report/             report source and PDF
+  slides/             deck source and PDF
+  ai_notebook/        dated AI interaction records
+```
+
+## Code conventions
+
+- Language: Python 3 assumed (the syllabus allows R or Python); pending team confirmation.
+- NumPy `Generator` with explicit seeds, one per path set (training, test, LSMC fit, bootstrap), all stored in `config.yaml`.
+- Vectorize across paths and loop over the 251 days.
+- One account-engine function implements the handout recursion. Every policy, the unhedged book and the past-contract test call it.
+- Every script logs the data files and date ranges it used, next to its outputs.
+- Tables go to CSV, and the report and deck read them from there.
+
+## DECISIONS.md format
+
+The handout asks for this file at the top of the code folder, written so a future team member with only the submission (likely using an AI agent) can check and extend the work.
+
+```
+# DECISIONS.md
+
+## How to run
+<environment setup, data download or location, the one command that rebuilds everything, expected runtime, seeds>
+
+## Which script produces each number
+| Report or deck item | Script | Output file |
+
+## Decisions
+### 2026-12-05 - <short title>
+- Decision:
+- Alternatives considered:
+- Test and result: <script, output file, key numbers>
+- Status: kept / dropped / replaced by <entry>
+- Decided by: <team member>; AI involvement: <tool, notebook entry>
+```
+
+Dead ends get entries too.
+
+## AI lab notebook and AI-use appendix
+
+- Keep `ai_notebook/` with one dated file per session: tool and model, who ran it, the prompts (or a summary with a link to the full transcript), what came back, how it was checked, errors found and decisions overruled.
+- The syllabus asks to keep drafts, version history and agent session records until grades are posted.
+- First entry to record: 5 Dec 2026, Claude (Opus 5.5) drafted AGENTS.md from the handout and syllabus; the calendar count was checked by script and the split dates against the cited sources.
+
+## Writing style
+
+Follow `tropes.md` for the report, the deck, DECISIONS.md and the AI appendix. The patterns most likely to creep into a quantitative report: em-dash pauses, "it's not X, it's Y" framing, announcing a count before a list, bold-first bullets, headings that start with What, Where or Why, invented labels for effects, title-case headings, words such as robust, leverage (as a verb), framework and landscape, and closing paragraphs that restate the answer.
+
+Also: give every estimate with its standard error or range, name the data and dates behind it, and write "is" where "serves as" tempts.
+
+## Open questions for the team
+
+Record each answer in DECISIONS.md and update this list.
+
+1. Lecture slides. Only the handout and the syllabus have reached an agent. Please add the lecture decks (Monte Carlo, LSMC and early exercise, dynamic programming, frictions and transaction costs are the most relevant) and any code or reports from Projects 1 and 2 worth reusing.
+2. Language: Python or R? This file assumes Python.
+3. Book hedge: may the combined book trade all three funds, or does each contract keep trading only its own fund? Section 3 describes "the fund and a cash account". Assumed own fund only; worth asking the TA.
+4. Exercise rule: is the value-maximizing LSMC rule acceptable as the base case, with European exercise as the sensitivity?
+5. E[C]: undiscounted sum as the handout literally defines it, with the discounted sum shown alongside?
+6. Historical short rate for the past-contract test: 3-month T-bill from FRED (DTB3)?
+7. Estimation windows: full history or a recent window per fund; for XLK, include or exclude 1999 to 2002?
+8. Team: member names (required on the submission), who owns which part, and where the shared repository and the AI notebook live.
+
+## Schedule to the deadline
+
+- Sat 5 Dec: download and check data, calendar, account engine with tests, constant-volatility baseline, unhedged numbers.
+- Sun 6 Dec: return and distribution models, exercise rule, delta grids, hedge candidates and selection.
+- Mon 7 Dec: joint simulation and book numbers, out-of-sample past-contract test, sensitivities, Monte Carlo error.
+- Tue 8 Dec: report, deck, DECISIONS.md, AI appendix; rebuild everything from a clean checkout and confirm every number matches.
+- Wed 9 Dec, before 9:00 am: upload. Afternoon: possible presentation.
+
+## Questions to expect from the red team
+
+Have an answer, backed by an output file, for each:
+
+- How much does P* move with the starting volatility and with the return model?
+- What if the holder exercises differently from the assumed rule?
+- What is the Monte Carlo error on P* - P, and could it flip the verdict?
+- Were the hedge parameters tuned on the same paths that produced the reported numbers?
+- Is the past-contract test out-of-sample, and how many independent observations does it really contain?
+- What does the hedge lose on a one-day gap larger than anything in the fund's history?
+- Why not hedge every day, and why not hedge less?
+- Why does the book cost more, or less, than the three contracts priced alone?
+- How were distributions modelled, and does the choice matter?
