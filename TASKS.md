@@ -20,8 +20,8 @@ Priority 1 is on the critical path. Take those first.
 | Task | Priority | Owner | Files it owns | Inputs it needs |
 |---|---|---|---|---|
 | T1 Calendar and account engine | 1 | Ishaan Agrawal (Claude); done, PR `t1-engine` | `src/trading_calendar.py`, `src/engine.py`, `tests/test_trading_calendar.py`, `tests/test_engine.py` | None |
-| T3 Data checks and cleaned series | 1 | | `src/data.py`, `scripts/01_check_data.py`, `tests/test_data.py` | Dividend files for the dividend checks (price and DTB3 checks can start now) |
-| T4 Return model fitting | 1 | | `src/models.py`, `scripts/03_fit_returns.py`, `tests/test_models.py` | None for GLD (no distributions); VTI and XLK total returns need T3 |
+| T3 Data checks and cleaned series | 1 | Wonjun Jo (Claude); done, branch `T3-T4` | `src/data.py`, `scripts/01_check_data.py`, `tests/test_data.py` | Dividend files for the dividend checks (price and DTB3 checks can start now) |
+| T4 Return model fitting | 1 | Wonjun Jo (Claude); done, branch `T3-T4` | `src/models.py`, `scripts/03_fit_returns.py`, `tests/test_models.py` | None for GLD (no distributions); VTI and XLK total returns need T3 |
 | T5 Path simulator | 1 | Shaurik Deshpande (Claude); done, branch `shaurik-branch` | `src/simulate.py`, `tests/test_simulate.py` | None (`GarchParams` is in `src/interfaces.py`) |
 | T2 Lattice value and delta | 2 | Shaurik Deshpande (Claude); done, branch `shaurik-branch` | `src/lattice.py`, `scripts/02_lattice_grid.py`, `tests/test_lattice.py` | None (build a `ContractCalendar` with `np.busday_offset` until T1 merges) |
 | T7 Exercise rules | 2 | | `src/exercise.py`, `tests/test_exercise.py` | None (`course_kit/lsm/` has the lecture's LSMC code) |
@@ -52,6 +52,9 @@ Priority 1 is on the critical path. Take those first.
 - `load_fund(name) -> DataFrame` with columns `date, close, div, total_ret`, where `div` is the cash distribution per share on its ex-date and `total_ret = (close + div) / close.shift() - 1`.
 - `short_rate_cc() -> Series`: DTB3 converted from discount basis to a continuously compounded rate, with blank days filled forward.
 - Done when: `outputs/tables/data_checks.csv` lists each check and its result, and each cleaning choice has a `DECISIONS.md` entry.
+- Status: done in branch `T3-T4`. All 54 checks pass or are notes (`outputs/tables/data_checks.csv`); `scripts/01_check_data.py` stops the rebuild if one fails. What other tasks can call:
+  - `src.data`: `load_fund(name, cutoff=None)` (date, close, div, total_ret), `load_prices(name)` (adds open and adj_close), `load_dividends(name)` (date, div; empty for GLD), `short_rate_cc(dates=None, cutoff=None)` (DTB3 continuously compounded, decimal, on any dates), `discount_to_cc(d)`, `nyse_holidays(y0, y1)`, `nyse_trading_days(start, end)`.
+  - Dividend files and `data/raw/second_source_closes.csv` are hashed in `config.toml`. T10 can start.
 
 ### T4 Return model fitting
 
@@ -59,6 +62,9 @@ Priority 1 is on the critical path. Take those first.
 - Compare against constant volatility and filtered historical simulation on a holdout period that ends 19 Nov 2026 (log-likelihood, VaR coverage, residual QQ plots).
 - Start with GLD. VTI and XLK need T3's total returns, so use price returns as a placeholder and switch when T3 merges.
 - Done when: the fit recovers known parameters on simulated data within its standard errors, and `outputs/tables/garch_fits.csv` holds parameters with standard errors, fit window and holdout scores per fund.
+- Status: done in branch `T3-T4`, with total returns from T3 for all three funds (no price-return placeholder). Own scipy fit, not `arch`. Full-history window for every fund, chosen on a 5-year holdout; base model `gjr_t` with filtered historical simulation as the alternative, pending team confirmation (`DECISIONS.md`). What other tasks can call:
+  - `src.models`: `load_garch_params(fund, model="gjr_t", window=None)` returns the `GarchParams` fitted to 19 Nov 2026 for the window in `config.toml` `[returns]`; `fit_gjr(returns, asym=True, dist="t")` and `fit_constant(returns, dist)` for refits (T15 quarterly refits: about 0.2 s each); `filter_variance(params, returns)` and `standardized_residuals(params, returns)` (filtered historical simulation in T5, joint residuals for the book in T16); `simulate_gjr_returns` (tests only).
+  - `outputs/tables/garch_fits.csv`: every model and window, fitted through 19 Nov 2026, with plain and robust standard errors and holdout scores; `selected` marks the base case.
 
 ### T5 Path simulator
 
