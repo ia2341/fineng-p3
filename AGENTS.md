@@ -11,7 +11,9 @@ Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), second agent session.
 - Done (session 2): repository scaffold. `config.toml`, `requirements.txt`, `run_all.py`, `src/config.py`, `src/runlog.py`, `src/data_io.py`, `scripts/00_verify_raw.py`, `scripts/99_collect_numbers.py`, `scripts/_template.py`, `tests/`, `DECISIONS.md`, `ai_notebook/`. Raw price files (Yahoo, 5 Dec) and DTB3 (FRED, 28 Nov) moved unchanged into `data/raw/` with hashes. The close on 19 Nov 2026 matches S_0 for all three funds.
 - Scaffold committed as c5be31d and rebuilt on Ishaan's Mac with the pinned versions (Python 3.12.4, numpy 2.4.6); all checks passed.
 - Parallel work: `TASKS.md` is the task board (owners, files each task owns, done criteria, merge order). `src/interfaces.py` fixes the shared shapes, units and sign conventions. Read both before writing code.
-- Next: wave 1 of `TASKS.md` (T1 engine, T3 data, T4 return models, T5 simulator first; then T2 lattice, T7 exercise, T6 policies; T8 report skeleton and T9 lecture decks any time).
+- Dividend files for VTI and XLK added to `data/raw/` by Wonjun Jo (commit 94709aa); not yet hashed into `config.toml` (T3).
+- T1 done in branch `t1-engine` (session 3, pending pull-request review): `src/trading_calendar.py`, `src/engine.py`, with tests. The API is listed under T1 in `TASKS.md`.
+- Next: the rest of wave 1 of `TASKS.md` (T3 data, T4 return models, T5 simulator first; then T2 lattice, T7 exercise, T6 policies; T8 report skeleton and T9 lecture decks any time).
 - Not started: return models, exercise rule, hedges, book, past-contract test, report, slides.
 - Lecture decks and `course_kit/` (lecture code) are now available but no agent has read the decks yet. Read the relevant deck before each modelling step and refine the course-topics table below.
 - Due: Wed 9 Dec 2026, 9:00 am. One Canvas upload, by any member, naming every team member. Some teams are called to present that afternoon.
