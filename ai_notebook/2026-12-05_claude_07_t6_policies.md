@@ -1,0 +1,27 @@
+# 2026-12-05, Claude (Opus 5.5), session 7: T6 hedge policies
+
+- Run by: Ishaan Agrawal, in the team's Claude project, with the repository folder on his computer connected. Full transcript in the project's chat history.
+- Prompt (summary): T1 to T5 are merged; do T6 in a feature branch while a teammate works on T7 in another.
+- Output, on branch `t6-policies` (from `main` at a7d3f85):
+  - `src/policies.py`: `Unhedged`, `DailyDelta`, `FixedBand`, `WhalleyWilmottBand`, `Leland`, `ScaledTarget`, and the volatility inputs `current_vol`, `FixedVol`, `GarchAverageVol`.
+  - `tests/test_policies.py` (26 tests).
+  - Entries in `DECISIONS.md`, `TASKS.md` and `AGENTS.md`.
+- Sources read:
+  - Course deck `1116 Lecture_DP_Numerical`, "Appendix A1: the no-trade band" and "Two assets: the no-trade region" (hold inside, trade to the near edge).
+  - Whalley-Wilmott formula as restated in Imaki et al. (2021), arXiv:2103.01775, eq. 20.
+  - Leland number and the round-trip cost convention from Avellaneda and Paras' page on dynamic hedging with transaction costs (math.nyu.edu/~avellane/transaction.html).
+  - A second Leland source (arXiv:1408.5677) used a different parametrization and was not relied on.
+- Checks:
+  - Hand calculations for the Whalley-Wilmott width and the Leland volatility.
+  - The band rule against the target at every close.
+  - A no-look-ahead test that perturbs prices and volatilities after a close.
+  - The GARCH average-volatility formula against simulation.
+  - An end-to-end run with T2's lattice, T5's simulator and T1's engine in which discounted hedging gains average zero for every policy.
+  - 192 tests pass in Claude's workspace (Python 3.13), and `python run_all.py --quick` runs. A team member should rerun both in the pinned 3.12 environment.
+- Errors found and corrected during the session:
+  - The first draft of the module said the knock-out put loses convexity near the barrier and offered a gamma-sign variant of Leland. A check on T2's lattice showed gamma is non-negative at every close and level below B for 0.8%, 1.5% and 3% a day, so the claim was removed and so was the variant.
+  - Three test errors were fixed: an `is` comparison between numpy views, a band tolerance at the 1e-16 level, and an assertion that every policy hedges at t = 0. A band wider than the delta correctly leaves the position at zero.
+- Findings passed to other tasks (`TASKS.md`, T6 follow-ups):
+  - T2's volatility grid stops at 3% a day. On 20,000 XLK GJR-GARCH-t paths, 15% of live (close, path) states exceed it, 24% after Leland's adjustment.
+  - With k = 1 the Whalley-Wilmott band is wider than the delta at 1% a day near the start, so T14 should fit k over values well below 1.
+- Decisions proposed (pending review): the policy set and formulas; the volatility input, with T14 to choose between the current and forecast-average volatility.
