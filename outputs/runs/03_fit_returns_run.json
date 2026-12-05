@@ -3,11 +3,11 @@
   "description": "Return models: holdout comparison and final fits (T4)",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-05T17:16:17.297922-05:00",
-  "seconds": 7.86,
+  "started": "2026-12-05T17:28:07.909123-05:00",
+  "seconds": 7.69,
   "command": "03_fit_returns.py",
   "git": {
-    "commit": "3eebb40",
+    "commit": "7faa2dd",
     "uncommitted_changes": true
   },
   "config_sha256": "9b166a395407f6d52c87c84a94c7ac1b54e705d20642ffe53961663baff5f644",

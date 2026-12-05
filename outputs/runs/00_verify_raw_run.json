@@ -3,12 +3,12 @@
   "description": "Hash check and coverage of the raw files",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-05T17:16:14.194384-05:00",
+  "started": "2026-12-05T17:28:01.035312-05:00",
   "seconds": 0.04,
   "command": "00_verify_raw.py",
   "git": {
-    "commit": "3eebb40",
-    "uncommitted_changes": true
+    "commit": "7faa2dd",
+    "uncommitted_changes": false
   },
   "config_sha256": "9b166a395407f6d52c87c84a94c7ac1b54e705d20642ffe53961663baff5f644",
   "versions": {

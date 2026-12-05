@@ -1,0 +1,67 @@
+{
+  "script": "02_lattice_grid",
+  "description": "Lattice value and delta grid of the knock-out put, constant vol",
+  "status": "ok",
+  "quick_mode": false,
+  "started": "2026-12-05T17:28:01.747194-05:00",
+  "seconds": 5.33,
+  "command": "02_lattice_grid.py",
+  "git": {
+    "commit": "7faa2dd",
+    "uncommitted_changes": true
+  },
+  "config_sha256": "9b166a395407f6d52c87c84a94c7ac1b54e705d20642ffe53961663baff5f644",
+  "versions": {
+    "python": "3.12.9",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.0.3",
+    "matplotlib": "3.10.9"
+  },
+  "inputs": [],
+  "params": {
+    "sigma_grid": [
+      0.005,
+      0.0075,
+      0.009999999999999998,
+      0.012499999999999999,
+      0.015,
+      0.017499999999999998,
+      0.019999999999999997,
+      0.0225,
+      0.024999999999999998,
+      0.027499999999999997,
+      0.03
+    ],
+    "sigma_ref": 0.01,
+    "n_I": 300,
+    "nodes_per_sd": 8,
+    "width_sd": 8.0,
+    "q_sched": "zero (until T10)",
+    "N": 251,
+    "u_N": 1.0
+  },
+  "seeds": [],
+  "outputs": [
+    "outputs/cache/02_lattice_grid_VTI.npz",
+    "outputs/cache/02_lattice_grid_GLD.npz",
+    "outputs/cache/02_lattice_grid_XLK.npz",
+    "outputs/tables/02_lattice_grid_values.csv",
+    "outputs/numbers/02_lattice_grid.csv"
+  ],
+  "numbers": [
+    "VTI.lattice.american_value",
+    "VTI.lattice.european_value",
+    "VTI.lattice.american_delta0",
+    "GLD.lattice.american_value",
+    "GLD.lattice.european_value",
+    "GLD.lattice.american_delta0",
+    "XLK.lattice.american_value",
+    "XLK.lattice.european_value",
+    "XLK.lattice.american_delta0"
+  ],
+  "notes": [
+    "Volatility grid 0.5% to 3% a day is a placeholder until T4 fits the models.",
+    "Distribution schedule is zero until T10 provides q_sched per fund."
+  ]
+}
