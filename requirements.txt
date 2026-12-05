@@ -1,0 +1,9 @@
+# Python 3.12. Versions match the course replication kit (course_kit/ENVIRONMENT.md),
+# so code borrowed from the kit behaves as it did in lecture.
+numpy==2.4.6
+scipy==1.17.1
+pandas==3.0.3
+matplotlib==3.10.9
+pytest>=8
+# Added when a step needs it, with a DECISIONS.md entry:
+#   arch (GARCH fitting) is a candidate for step 6.

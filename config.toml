@@ -1,0 +1,104 @@
+# config.toml: every fixed input the code reads. Scripts read values from here and never
+# hard-code them. Contract values are copied from hedging_brief.pdf, sections 2 to 4.
+# Changing anything below changes reported numbers: log the change in DECISIONS.md.
+
+[contract]
+trade_date = 2026-11-19          # t = 0
+final_date = 2027-11-19          # t = N
+N = 251                          # trading days after the trade date (handout)
+K = 85.0                         # strike, all funds
+r = 0.0371                       # continuously compounded, per year, on positive and negative cash
+c = 0.005                        # trading cost, fraction of value traded
+gamma = 0.2                      # risk aversion, per dollar
+day_count = 365                  # u_t = calendar days since trade date / 365; u_N = 1
+I0 = 100.0                       # reference level at t = 0
+
+[funds.VTI]
+S0 = 352.41
+B = 112.0
+P = 3.20
+
+[funds.GLD]
+S0 = 335.18
+B = 114.0
+P = 3.04
+
+[funds.XLK]
+S0 = 160.69
+B = 118.0
+P = 6.43
+
+[book]
+funds = ["VTI", "GLD", "XLK"]
+premium = 12.67                  # handout section 7; tests assert it equals the sum of the P
+
+[data]
+# Information cutoff (AGENTS.md, hard rules). Loaders drop rows dated after this and assert it.
+cutoff = 2026-11-19
+raw_dir = "data/raw"
+processed_dir = "data/processed"
+
+# Raw files are saved untouched. The loader checks each hash before reading.
+# "retrieved" comes from the file timestamp on Ishaan's computer; confirm who downloaded each file.
+[data.raw.VTI_prices]
+file = "VTI.csv"
+source = "Yahoo Finance, VTI historical data, daily, CSV download"
+url = "https://finance.yahoo.com/quote/VTI/history/"
+retrieved = 2026-12-05
+date_col = "Date"
+sha256 = "9b55d558cc43f0fe54cbcd4458623e8a44877cd39ecb1047caa8272f7c501a8d"
+
+[data.raw.GLD_prices]
+file = "GLD.csv"
+source = "Yahoo Finance, GLD historical data, daily, CSV download"
+url = "https://finance.yahoo.com/quote/GLD/history/"
+retrieved = 2026-12-05
+date_col = "Date"
+sha256 = "abb5aec208e5a95e5f4f945ae3f5f1787ff998fd69bb96bf47ff300996ee1758"
+
+[data.raw.XLK_prices]
+file = "XLK.csv"
+source = "Yahoo Finance, XLK historical data, daily, CSV download"
+url = "https://finance.yahoo.com/quote/XLK/history/"
+retrieved = 2026-12-05
+date_col = "Date"
+sha256 = "31ac3e2d65a933940a4cc4668a3a721fd6c61dfe1c1669af975a1e5327931a8b"
+
+[data.raw.DTB3]
+file = "DTB3.csv"
+source = "FRED, Federal Reserve Bank of St. Louis, series DTB3: 3-Month Treasury Bill Secondary Market Rate, Discount Basis, percent, daily"
+url = "https://fred.stlouisfed.org/series/DTB3"
+retrieved = 2026-11-28
+date_col = "observation_date"
+sha256 = "f0e3e7f0a737f0383e38a749d9ea40a8824e9a5d54fdca373b3990e4562abe6b"
+
+# Distribution files are still missing: the Yahoo price CSVs above carry no dividend column.
+# Add [data.raw.VTI_dividends], [data.raw.GLD_dividends], [data.raw.XLK_dividends] in step 3.
+
+[calendar]
+# Contract window only. Past dates use the trading days present in the price data.
+source = "NYSE Group 2026-2028 holiday and early closings calendar, ICE press release"
+source_url = "https://ir.theice.com/press/news-details/2025/NYSE-Group-Announces-2026-2027-and-2028-Holiday-and-Early-Closings-Calendar/default.aspx"
+holidays = [
+  2026-11-26, 2026-12-25, 2027-01-01, 2027-01-18, 2027-02-15,
+  2027-03-26, 2027-05-31, 2027-06-18, 2027-07-05, 2027-09-06,
+]
+early_closes = [2026-11-27, 2026-12-24]   # still trading days
+
+[seeds]
+# One seed per path set. src/config.rng(purpose, fund) mixes in the fund index, so each
+# fund gets its own stream and every policy scored on a set sees the same paths.
+lsmc = 45600101        # paths used to fit the exercise rule
+train = 45600202       # paths used to tune hedge parameters
+test = 45600303        # independent paths behind every reported number
+bootstrap = 45600404   # Monte Carlo standard errors
+backtest = 45600505    # block bootstrap in the past-contract test
+book = 45600606        # joint paths for the book of three
+
+[simulation]
+# Provisional. Step 8 sets the final counts so the standard error on P* is small next to P* - P.
+n_paths = { lsmc = 50000, train = 20000, test = 200000 }
+
+[simulation.quick]
+# Used when run_all.py --quick (or P3_QUICK=1) is set. Not for reported numbers.
+n_paths = { lsmc = 5000, train = 2000, test = 10000 }

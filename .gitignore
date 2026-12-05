@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Rebuilt by code from data/raw
+data/processed/*
+!data/processed/.gitkeep
+
+# Large intermediate arrays (simulated paths, grids). Tables, figures, numbers and run
+# records stay tracked so the submission shows the evidence behind the report.
+outputs/cache/*
+!outputs/cache/.gitkeep

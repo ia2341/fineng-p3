@@ -1,0 +1,70 @@
+{
+  "script": "00_verify_raw",
+  "description": "Hash check and coverage of the raw files",
+  "status": "ok",
+  "quick_mode": false,
+  "started": "2026-12-05T16:08:39.709774-05:00",
+  "seconds": 0.05,
+  "command": "00_verify_raw.py",
+  "git": {
+    "commit": "e91d7fe",
+    "uncommitted_changes": true
+  },
+  "config_sha256": "a3c44362f43cd34c0b6526940142975febf86d1521c731b57b0860d08e5121b7",
+  "versions": {
+    "python": "3.12.4",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.0.3",
+    "matplotlib": "3.10.9"
+  },
+  "inputs": [
+    {
+      "file": "data/raw/VTI.csv",
+      "sha256": "9b55d558cc43f0fe54cbcd4458623e8a44877cd39ecb1047caa8272f7c501a8d",
+      "first_date": "2001-06-15",
+      "last_date": "2026-11-19",
+      "rows": 6396,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/GLD.csv",
+      "sha256": "abb5aec208e5a95e5f4f945ae3f5f1787ff998fd69bb96bf47ff300996ee1758",
+      "first_date": "2004-11-18",
+      "last_date": "2026-11-19",
+      "rows": 5536,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/XLK.csv",
+      "sha256": "31ac3e2d65a933940a4cc4668a3a721fd6c61dfe1c1669af975a1e5327931a8b",
+      "first_date": "1998-12-22",
+      "last_date": "2026-11-19",
+      "rows": 7021,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/DTB3.csv",
+      "sha256": "f0e3e7f0a737f0383e38a749d9ea40a8824e9a5d54fdca373b3990e4562abe6b",
+      "first_date": "1954-01-04",
+      "last_date": "2026-11-19",
+      "rows": 19014,
+      "note": "4 rows after 2026-11-19 dropped"
+    }
+  ],
+  "params": {
+    "cutoff": "2026-11-19"
+  },
+  "seeds": [],
+  "outputs": [
+    "outputs/tables/raw_inventory.csv",
+    "outputs/numbers/00_verify_raw.csv"
+  ],
+  "numbers": [
+    "data.VTI_prices.rows_used",
+    "data.GLD_prices.rows_used",
+    "data.XLK_prices.rows_used",
+    "data.DTB3.rows_used"
+  ],
+  "notes": []
+}

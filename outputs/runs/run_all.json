@@ -1,0 +1,9 @@
+{
+  "quick": false,
+  "seconds": {
+    "pytest": 0.8,
+    "00_verify_raw.py": 0.4,
+    "99_collect_numbers.py": 0.3
+  },
+  "total_seconds": 1.4
+}

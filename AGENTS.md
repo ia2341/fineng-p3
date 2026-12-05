@@ -4,10 +4,14 @@ Context for AI agents and team members working on 15.456 Project 3, "Hedge the P
 
 ## Status
 
-Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), first agent session.
+Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), second agent session.
 
-- Done: this file, written from the handout and the syllabus. Trading calendar for the contract window checked by script (N = 251, u_N = 1). Split history checked for VTI and XLK against cited sources.
-- Not started: data download, code, DECISIONS.md, report, slides, AI lab notebook.
+- Team: Wonjun Jo, Shaurik Deshpande, Ishaan Agrawal. Language: Python 3.12 (DECISIONS.md, 2026-12-05).
+- Done (session 1): this file, from the handout and the syllabus. Calendar for the contract window checked by script (N = 251, u_N = 1). Split history checked for VTI and XLK against cited sources.
+- Done (session 2): repository scaffold. `config.toml`, `requirements.txt`, `run_all.py`, `src/config.py`, `src/runlog.py`, `src/data_io.py`, `scripts/00_verify_raw.py`, `scripts/99_collect_numbers.py`, `scripts/_template.py`, `tests/`, `DECISIONS.md`, `ai_notebook/`. Raw price files (Yahoo, 5 Dec) and DTB3 (FRED, 28 Nov) moved unchanged into `data/raw/` with hashes. The close on 19 Nov 2026 matches S_0 for all three funds.
+- Next: step 3, data checks and distribution files (the Yahoo price CSVs carry no distributions); step 4, trading calendar module and account engine with a hand-worked test. Both can run in parallel.
+- Not started: return models, exercise rule, hedges, book, past-contract test, report, slides.
+- Lecture decks and `course_kit/` (lecture code) are now available but no agent has read the decks yet. Read the relevant deck before each modelling step and refine the course-topics table below.
 - Due: Wed 9 Dec 2026, 9:00 am. One Canvas upload, by any member, naming every team member. Some teams are called to present that afternoon.
 - Waiting on the team: answers to the open questions near the end of this file.
 
@@ -23,7 +27,7 @@ In order of authority:
 
 1. `hedging_brief.pdf`, the assignment handout. Final word on the contract, the account, the objective, notation and deliverables.
 2. `syllabus-15.456-2026v2.pdf`. Course topics, AI policy, team-work rules, allowed languages (R or Python).
-3. Lecture slides. The team has referred to them, but no slide decks have reached an agent yet. Until they do, take notation only from the handout and do not invent course conventions. The topic map below comes from the syllabus outline alone.
+3. Lecture slides and course code, added to the Claude project and the repository on 5 Dec 2026: `119 Lecture_DP_Intro`, `114 Lecture_DP_CompleteMarket`, `1116 Lecture_DP_Numerical`, `1123 Lecture_DP_Numerical_RL`, `1130 Lecture_Equilibrium_II`, the readings `Kritzman-Page-Optimal_Rebalancing_2009.pdf` and `KMP_suboptimality_cost_derivation.pdf`, and `course_kit/` (the replication code for the numerical DP lecture: LSMC American put, Asian option, Kritzman rebalancing and no-trade regions, margin DP). Take notation from the handout first and from these second; do not invent course conventions. The topic map below still comes from the syllabus outline and should be refined once the decks are read.
 4. `tropes.md`. Style rules for all prose.
 5. Outside sources. Allowed when cited. Any data used must be justified and cited.
 
@@ -143,7 +147,7 @@ Submission checklist (handout section 7):
 
 ## Course topics and their use here
 
-Taken from the syllabus outline only, since no lecture slides are available yet. Replace or refine this table once the decks arrive.
+Taken from the syllabus outline only. The lecture decks are now in the project (see Source documents); refine this table once an agent or team member has read them.
 
 | Syllabus topic | Use in this project |
 |---|---|
@@ -256,9 +260,11 @@ Proposals only. Nothing below is decided until a team member logs it in DECISION
 - Use Yahoo's "Close" column (split-adjusted, not distribution-adjusted). "Adj Close" also strips distributions, so using it while crediting δ_t would count distributions twice.
 - VTI: 2-for-1 split, holders of record 13 Jun 2008, trading split-adjusted from 18 Jun 2008. Source: InvestmentNews, "Three Vanguard ETFs split", https://www.investmentnews.com/three-vanguard-etfs-split-15702
 - XLK: 2-for-1 split, holders of record 2 Dec 2025, trading split-adjusted from 5 Dec 2025. Source: State Street press release, Business Wire, 20 Nov 2025, https://www.businesswire.com/news/home/20251120957218/en/State-Street-Investment-Management-Announces-Share-Splits-for-Five-Select-Sector-SPDR-ETFs. Pre-split closes and dividends on Yahoo should both be halved; check both.
-- GLD: no split found so far. It holds gold bullion and is expected to pay no distributions; confirm in the download.
-- Still to check once data is downloaded:
-  - Yahoo's close on 19 Nov 2026 equals the handout's S_0 for each fund. A mismatch would point to a later split rescaling the history, or a data error.
+- GLD: no split found so far. It holds gold bullion and is expected to pay no distributions. In the download, `Close` equals `Adj Close` on every row, consistent with that.
+- Downloaded (see `data/raw/SOURCES.md`): Yahoo daily CSVs retrieved 5 Dec 2026, VTI from 2001-06-15, GLD from 2004-11-18, XLK from 1998-12-22; FRED DTB3 retrieved 28 Nov 2026, from 1954-01-04, with 802 blank rows on bond-market holidays.
+- Checked: Yahoo's close on 19 Nov 2026 equals the handout's S_0 for each fund (352.41, 335.18, 160.69), so no later split has rescaled the history (`tests/test_data_io.py`).
+- Missing: the Yahoo price CSVs have no distribution column. Each fund needs a dividend file (Yahoo historical data, "Dividends only"), hashed into `config.toml`.
+- Still to check:
   - Missing or duplicated dates against the NYSE calendar, zero or repeated prices, outlier returns.
   - Each ex-date shows a price drop consistent with the distribution.
   - Yahoo's close against a second source on a few dates, since the contract uses the official closing price.
@@ -273,36 +279,50 @@ Early closes in the window (still trading days): Fri 27 Nov 2026 and Thu 24 Dec 
 
 With these holidays, a script counted N = 251 trading days after the trade date, ending Fri 19 Nov 2027, and u_N = 365/365 = 1, matching the handout. Step lengths in calendar days: 198 steps of 1 day, 1 of 2, 43 of 3 and 9 of 4.
 
-## Repository layout (proposal)
+## Repository layout
+
+Set up on 5 Dec 2026 (DECISIONS.md, "Repository layout and run conventions"). `tropes.md` lives in the Claude project, not the repository.
 
 ```
-project3/
+fineng-p3/
   AGENTS.md           this file
-  DECISIONS.md        required by the handout; opens with run instructions and the number-to-script map
-  tropes.md           style guide
-  config.yaml         contract parameters, r, c, gamma, data cutoff, seeds, path counts
-  requirements.txt    pinned package versions
-  run_all.py          rebuilds every output from data/raw
-  data/raw/           untouched downloads; file names carry the retrieval date
-  data/processed/     cleaned series written by code
-  src/                calendar, data, models, distributions, exercise, deltas, policies, account engine, simulation, book, backtest
-  scripts/            numbered steps (01_download, 02_check_data, ...) writing to outputs/
-  tests/              engine tests and identity checks
+  DECISIONS.md        required by the handout; run instructions, generated number-to-script map, decision log
+  README.md           short orientation
+  config.toml         contract terms, data files with hashes, cutoff, calendar, seeds, path counts
+  requirements.txt    Python 3.12, versions pinned to course_kit/ENVIRONMENT.md
+  run_all.py          tests, then scripts/NN_*.py in order; --quick, --only, --from, --clean, --list
+  conftest.py         puts the repo root on sys.path for pytest
+  data/raw/           untouched downloads, SOURCES.md
+  data/processed/     cleaned series written by code (not tracked)
+  src/config.py       settings, PATHS, fund(), rng(purpose, fund), n_paths(purpose), quick_mode()
+  src/runlog.py       RunRecord: run records and the number registry
+  src/data_io.py      hash-checked loaders that apply the information cutoff
+  src/...             to come: trading_calendar, data, models, distributions, exercise, deltas,
+                      policies, engine, simulate, book, backtest
+  scripts/            00_verify_raw.py, 99_collect_numbers.py, _template.py; steps 01 to 98 to come
+  tests/              test_config.py, test_data_io.py, test_runlog.py; engine and identity tests to come
   outputs/tables/     CSV behind every number in the report and deck
   outputs/figures/
-  report/             report source and PDF
+  outputs/numbers/    one registry CSV per script; merged into outputs/numbers.csv
+  outputs/runs/       one run record per script
+  outputs/cache/      large intermediate arrays (not tracked)
+  report/             report source and PDF; numbers.tex is generated
   slides/             deck source and PDF
-  ai_notebook/        dated AI interaction records
+  ai_notebook/        one record per AI session
+  course_kit/         lecture replication code, for reference and reuse
 ```
 
 ## Code conventions
 
-- Language: Python 3 assumed (the syllabus allows R or Python); pending team confirmation.
-- NumPy `Generator` with explicit seeds, one per path set (training, test, LSMC fit, bootstrap), all stored in `config.yaml`.
+- Python 3.12 with the pinned versions in `requirements.txt`.
+- Read every contract value, seed and path count from `config.toml` through `src/config.py`. Nothing is hard-coded in a script.
+- Random draws come from `rng(purpose, fund)`, one stream per path set (`lsmc`, `train`, `test`, `bootstrap`, `backtest`, `book`) and per fund. Every policy scored on a set uses the same call, so all are compared on common random numbers. Use `fund=None` for joint draws across funds.
+- Load raw data only through `load_raw_csv(name, record=run)`. It checks the hash, drops rows after 19 Nov 2026, and logs the date range used. The past-contract test passes an earlier `cutoff=` for each refit.
+- Each script is `scripts/NN_<name>.py`, copied from `_template.py`, and runs inside one `RunRecord`. Save tables and figures with `run.save_table` and `run.save_figure`; register every number the report or deck may quote with `run.number(key, value, se=..., unit=..., desc=..., source=...)`. Keys look like `VTI.hedged.Pstar`.
+- `scripts/99_collect_numbers.py` runs last. It merges the registry into `outputs/numbers.csv`, writes `report/numbers.tex` (`\pnum{key}`, `\pse{key}`), and rewrites the number map in DECISIONS.md.
+- `--quick` runs (small path counts) write `*_quick` files that never reach the report.
 - Vectorize across paths and loop over the 251 days.
 - One account-engine function implements the handout recursion. Every policy, the unhedged book and the past-contract test call it.
-- Every script logs the data files and date ranges it used, next to its outputs.
-- Tables go to CSV, and the report and deck read them from there.
 
 ## DECISIONS.md format
 
@@ -332,7 +352,7 @@ Dead ends get entries too.
 
 - Keep `ai_notebook/` with one dated file per session: tool and model, who ran it, the prompts (or a summary with a link to the full transcript), what came back, how it was checked, errors found and decisions overruled.
 - The syllabus asks to keep drafts, version history and agent session records until grades are posted.
-- First entry to record: 5 Dec 2026, Claude (Opus 5.5) drafted AGENTS.md from the handout and syllabus; the calendar count was checked by script and the split dates against the cited sources.
+- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file) and `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
 
 ## Writing style
 
@@ -344,14 +364,16 @@ Also: give every estimate with its standard error or range, name the data and da
 
 Record each answer in DECISIONS.md and update this list.
 
-1. Lecture slides. Only the handout and the syllabus have reached an agent. Please add the lecture decks (Monte Carlo, LSMC and early exercise, dynamic programming, frictions and transaction costs are the most relevant) and any code or reports from Projects 1 and 2 worth reusing.
-2. Language: Python or R? This file assumes Python.
+1. Answered 5 Dec: lecture decks and `course_kit/` added. Still welcome: code or reports from Projects 1 and 2 worth reusing.
+2. Answered 5 Dec: Python 3.12.
 3. Book hedge: may the combined book trade all three funds, or does each contract keep trading only its own fund? Section 3 describes "the fund and a cash account". Assumed own fund only; worth asking the TA.
 4. Exercise rule: is the value-maximizing LSMC rule acceptable as the base case, with European exercise as the sensitivity?
 5. E[C]: undiscounted sum as the handout literally defines it, with the discounted sum shown alongside?
-6. Historical short rate for the past-contract test: 3-month T-bill from FRED (DTB3)?
+6. Historical short rate for the past-contract test: 3-month T-bill from FRED (DTB3)? The team has downloaded DTB3; confirm it as the choice and the conversion from discount basis.
 7. Estimation windows: full history or a recent window per fund; for XLK, include or exclude 1999 to 2002?
-8. Team: member names (required on the submission), who owns which part, and where the shared repository and the AI notebook live.
+8. Partly answered 5 Dec: members are Wonjun Jo, Shaurik Deshpande and Ishaan Agrawal; the repository is github.com/ia2341/fineng-p3, with the AI notebook in `ai_notebook/`. Still open: who owns which part.
+9. Settings file: `config.toml` (standard-library `tomllib`) instead of the `config.yaml` first proposed. Confirm.
+10. Who downloaded each raw file, for `data/raw/SOURCES.md` and DECISIONS.md.
 
 ## Schedule to the deadline
 
