@@ -22,8 +22,8 @@ Priority 1 is on the critical path. Take those first.
 | T1 Calendar and account engine | 1 | Ishaan Agrawal (Claude); done, PR `t1-engine` | `src/trading_calendar.py`, `src/engine.py`, `tests/test_trading_calendar.py`, `tests/test_engine.py` | None |
 | T3 Data checks and cleaned series | 1 | | `src/data.py`, `scripts/01_check_data.py`, `tests/test_data.py` | Dividend files for the dividend checks (price and DTB3 checks can start now) |
 | T4 Return model fitting | 1 | | `src/models.py`, `scripts/03_fit_returns.py`, `tests/test_models.py` | None for GLD (no distributions); VTI and XLK total returns need T3 |
-| T5 Path simulator | 1 | | `src/simulate.py`, `tests/test_simulate.py` | None (`GarchParams` is in `src/interfaces.py`) |
-| T2 Lattice value and delta | 2 | | `src/lattice.py`, `scripts/02_lattice_grid.py`, `tests/test_lattice.py` | None (build a `ContractCalendar` with `np.busday_offset` until T1 merges) |
+| T5 Path simulator | 1 | Shaurik Deshpande (Claude); done, branch `shaurik-branch` | `src/simulate.py`, `tests/test_simulate.py` | None (`GarchParams` is in `src/interfaces.py`) |
+| T2 Lattice value and delta | 2 | Shaurik Deshpande (Claude); done, branch `shaurik-branch` | `src/lattice.py`, `scripts/02_lattice_grid.py`, `tests/test_lattice.py` | None (build a `ContractCalendar` with `np.busday_offset` until T1 merges) |
 | T7 Exercise rules | 2 | | `src/exercise.py`, `tests/test_exercise.py` | None (`course_kit/lsm/` has the lecture's LSMC code) |
 | T6 Hedge policies | 2 | | `src/policies.py`, `tests/test_policies.py` | None |
 | T8 Report and deck skeletons | 3 | | `report/main.tex`, `report/sections/`, `slides/deck.tex` | None |
