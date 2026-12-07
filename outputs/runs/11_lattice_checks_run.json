@@ -3,14 +3,14 @@
   "description": "Checks of the lattice delta table on GJR-GARCH-t paths",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-07T20:39:23.124370+00:00",
-  "seconds": 128.19,
+  "started": "2026-12-07T20:47:51.164921+00:00",
+  "seconds": 130.86,
   "command": "11_lattice_checks.py",
   "git": {
-    "commit": "91243c0",
+    "commit": "acca52f",
     "uncommitted_changes": true
   },
-  "config_sha256": "587d94bb45998b0d8c42ed8d1c4914ac2f0a26b7813cce9aaa0e0eb5d774eb88",
+  "config_sha256": "bbe6011769d16c22d588b6be4039ed6dd9089f577e73da4caa44185d0127e243",
   "versions": {
     "python": "3.13.18",
     "numpy": "2.5.3",
@@ -163,14 +163,14 @@
     },
     "VTI_sim_n_bad": 0,
     "VTI_sim_n_nonpositive_level": 0,
-    "VTI_seconds": 46.0,
+    "VTI_seconds": 48.2,
     "GLD_sim_n_bad": 0,
     "GLD_sim_n_nonpositive_level": 0,
-    "GLD_seconds": 37.8,
+    "GLD_seconds": 38.2,
     "XLK_sim_n_bad": 1,
     "XLK_sim_n_nonpositive_level": 1,
-    "XLK_seconds": 44.4,
-    "seconds_total": 128.2
+    "XLK_seconds": 44.5,
+    "seconds_total": 130.9
   },
   "seeds": [
     {

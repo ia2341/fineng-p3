@@ -3,14 +3,14 @@
   "description": "Book of three (T16): joint innovation model and joint-path check",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-07T20:05:34.731811+00:00",
-  "seconds": 24.64,
+  "started": "2026-12-07T20:47:25.759115+00:00",
+  "seconds": 24.24,
   "command": "09_book.py",
   "git": {
-    "commit": "6343d66",
-    "uncommitted_changes": false
+    "commit": "acca52f",
+    "uncommitted_changes": true
   },
-  "config_sha256": "0671d650a158c1ec379d813b7e4f8f20e2ee143fdf9482c9409bd443d9a1c471",
+  "config_sha256": "bbe6011769d16c22d588b6be4039ed6dd9089f577e73da4caa44185d0127e243",
   "versions": {
     "python": "3.13.18",
     "numpy": "2.5.3",

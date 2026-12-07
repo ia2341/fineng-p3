@@ -1,31 +1,31 @@
 fund,check,policy,rule,value,se,reference,z,tolerance,criterion,result,note
 VTI,mean_gains_disc_zero,unhedged,lattice,0.0,0.0,,,0.0,exactly 0 (no position),pass,
 VTI,E_W_identity,unhedged,lattice,-4.440892098500626e-15,,,,1e-10,"mean W - (P - mean payoff_disc - mean C_disc + mean gains_disc), |.| <= tol",pass,
-VTI,L_equals_Pstar_minus_P,unhedged,lattice,0.0,,,,1e-10,"P* - P - L from W and X = W - P, |.| <= tol",pass,
+VTI,L_equals_Pstar_minus_P,unhedged,lattice,2.220446049250313e-16,,,,1e-10,"P* - P - L from W and X = W - P, |.| <= tol",pass,
 VTI,Pstar_split,unhedged,lattice,4.440892098500626e-15,,,,1e-10,"P* - (payoff + costs - gains + risk), |.| <= tol",pass,
 VTI,unhedged_C_zero,unhedged,lattice,0.0,,,,0.0,max |C| over paths = 0,pass,
-VTI,unhedged_W,unhedged,lattice,2.1316282072803006e-14,,,,1e-10,max over paths |W - (P - payoff_disc)| <= tol,pass,
-VTI,mean_gains_disc_zero,daily_delta,lattice,-0.004190331756875009,0.005697810453347124,,-0.7354284231082905,,|z| <= 3,pass,
-VTI,E_W_identity,daily_delta,lattice,-1.6653345369377348e-14,,,,1e-10,"mean W - (P - mean payoff_disc - mean C_disc + mean gains_disc), |.| <= tol",pass,
-VTI,L_equals_Pstar_minus_P,daily_delta,lattice,0.0,,,,1e-10,"P* - P - L from W and X = W - P, |.| <= tol",pass,
-VTI,Pstar_split,daily_delta,lattice,1.6431300764452317e-14,,,,1e-10,"P* - (payoff + costs - gains + risk), |.| <= tol",pass,
+VTI,unhedged_W,unhedged,lattice,2.4868995751603507e-14,,,,1e-10,max over paths |W - (P - payoff_disc)| <= tol,pass,
+VTI,mean_gains_disc_zero,daily_delta,lattice,-0.004273395751476445,0.006200609774588829,,-0.6891895969634405,,|z| <= 3,pass,
+VTI,E_W_identity,daily_delta,lattice,-2.042810365310288e-14,,,,1e-10,"mean W - (P - mean payoff_disc - mean C_disc + mean gains_disc), |.| <= tol",pass,
+VTI,L_equals_Pstar_minus_P,daily_delta,lattice,4.440892098500626e-16,,,,1e-10,"P* - P - L from W and X = W - P, |.| <= tol",pass,
+VTI,Pstar_split,daily_delta,lattice,2.042810365310288e-14,,,,1e-10,"P* - (payoff + costs - gains + risk), |.| <= tol",pass,
 VTI,mean_gains_disc_zero,unhedged,european,0.0,0.0,,,0.0,exactly 0 (no position),pass,
 VTI,E_W_identity,unhedged,european,-4.884981308350689e-15,,,,1e-10,"mean W - (P - mean payoff_disc - mean C_disc + mean gains_disc), |.| <= tol",pass,
 VTI,L_equals_Pstar_minus_P,unhedged,european,2.220446049250313e-16,,,,1e-10,"P* - P - L from W and X = W - P, |.| <= tol",pass,
 VTI,Pstar_split,unhedged,european,4.884981308350689e-15,,,,1e-10,"P* - (payoff + costs - gains + risk), |.| <= tol",pass,
 VTI,unhedged_C_zero,unhedged,european,0.0,,,,0.0,max |C| over paths = 0,pass,
 VTI,unhedged_W,unhedged,european,7.105427357601002e-15,,,,1e-10,max over paths |W - (P - payoff_disc)| <= tol,pass,
-VTI,mean_gains_disc_zero,daily_delta,european,-0.007336281505125606,0.00637847947464617,,-1.1501614976244112,,|z| <= 3,pass,
-VTI,E_W_identity,daily_delta,european,-2.1538326677728037e-14,,,,1e-10,"mean W - (P - mean payoff_disc - mean C_disc + mean gains_disc), |.| <= tol",pass,
+VTI,mean_gains_disc_zero,daily_delta,european,-0.007597595099909147,0.006841582520456481,,-1.1105025887201057,,|z| <= 3,pass,
+VTI,E_W_identity,daily_delta,european,-2.1760371282653068e-14,,,,1e-10,"mean W - (P - mean payoff_disc - mean C_disc + mean gains_disc), |.| <= tol",pass,
 VTI,L_equals_Pstar_minus_P,daily_delta,european,0.0,,,,1e-10,"P* - P - L from W and X = W - P, |.| <= tol",pass,
-VTI,Pstar_split,daily_delta,european,2.1760371282653068e-14,,,,1e-10,"P* - (payoff + costs - gains + risk), |.| <= tol",pass,
-VTI,value_american_mc_vs_lattice,,lattice,0.8663019044334074,0.005721974644971975,0.8689883519033228,-0.4694965700828579,0.01716899128873431,|MC - lattice| <= 3 SE + lattice grid error,pass,lattice grid error 3.07e-06 (nodes_per_sd 8 against 16)
-VTI,lattice_grid_error_american,,lattice,3.067353818386742e-06,,,,0.01,|V(finer grid) - V| < 0.01 (T2 done criterion),pass,
-VTI,value_european_mc_vs_lattice,,european,0.8258369212699361,0.006398345899112556,0.8319881984666555,-0.9613855352166174,0.019196381857551025,|MC - lattice| <= 3 SE + lattice grid error,pass,lattice grid error 1.34e-06 (nodes_per_sd 8 against 16)
-VTI,lattice_grid_error_european,,european,1.3441602133568153e-06,,,,0.01,|V(finer grid) - V| < 0.01 (T2 done criterion),pass,
-VTI,early_exercise_premium_mc_vs_lattice,,lattice - european,0.040464983163471045,0.003440785437522888,0.037000153436667294,1.006988023437513,,paired |MC - lattice| <= 3 SE,pass,
-VTI,dSD_W_delta_minus_unhedged,daily_delta - unhedged,lattice,-1.5509122710477894,0.009099152471087061,,-170.4457943721548,,z < -3 (the hedge lowers SD(W)),pass,
-VTI,dL_delta_minus_unhedged,daily_delta - unhedged,lattice,0.6148655761418431,0.009638410275767407,,63.793256206131744,,reported; no pass or fail,reported,"src.engine.compare, paired SE"
+VTI,Pstar_split,daily_delta,european,2.220446049250313e-14,,,,1e-10,"P* - (payoff + costs - gains + risk), |.| <= tol",pass,
+VTI,value_american_mc_vs_lattice,,lattice,0.9795784105273074,0.006225020997779399,0.982130099766517,-0.409908535267561,0.018678188213261716,|MC - lattice| <= 3 SE + lattice grid error,pass,lattice grid error 3.13e-06 (nodes_per_sd 8 against 16)
+VTI,lattice_grid_error_american,,lattice,3.1252199235165534e-06,,,,0.01,|V(finer grid) - V| < 0.01 (T2 done criterion),pass,
+VTI,value_european_mc_vs_lattice,,european,0.9423658286565306,0.006862165684759341,0.9485810642816905,-0.9057250889414922,0.020587943692741154,|MC - lattice| <= 3 SE + lattice grid error,pass,lattice grid error 1.45e-06 (nodes_per_sd 8 against 16)
+VTI,lattice_grid_error_european,,european,1.4466384631317553e-06,,,,0.01,|V(finer grid) - V| < 0.01 (T2 done criterion),pass,
+VTI,early_exercise_premium_mc_vs_lattice,,lattice - european,0.03721258187077667,0.003418159866713632,0.03354903548482646,1.0717890703785307,,paired |MC - lattice| <= 3 SE,pass,
+VTI,dSD_W_delta_minus_unhedged,daily_delta - unhedged,lattice,-1.7567255341130852,0.01001968680003558,,-175.32738988476638,,z < -3 (the hedge lowers SD(W)),pass,
+VTI,dL_delta_minus_unhedged,daily_delta - unhedged,lattice,0.5795738340392491,0.011000481050338094,,52.68622630111582,,reported; no pass or fail,reported,"src.engine.compare, paired SE"
 VTI,simulator_redraws,,,0.0,,,,0.0,no draw redrawn (a redraw truncates the left tail),pass,n_bad 0 of 50200000 draws
 GLD,mean_gains_disc_zero,unhedged,lattice,0.0,0.0,,,0.0,exactly 0 (no position),pass,
 GLD,E_W_identity,unhedged,lattice,-7.549516567451064e-15,,,,1e-10,"mean W - (P - mean payoff_disc - mean C_disc + mean gains_disc), |.| <= tol",pass,
@@ -56,30 +56,30 @@ GLD,dSD_W_delta_minus_unhedged,daily_delta - unhedged,lattice,-3.994713526512477
 GLD,dL_delta_minus_unhedged,daily_delta - unhedged,lattice,-1.060208485912356,0.023610104723726072,,-44.904861639471676,,reported; no pass or fail,reported,"src.engine.compare, paired SE"
 GLD,simulator_redraws,,,0.0,,,,0.0,no draw redrawn (a redraw truncates the left tail),pass,n_bad 0 of 50200000 draws
 XLK,mean_gains_disc_zero,unhedged,lattice,0.0,0.0,,,0.0,exactly 0 (no position),pass,
-XLK,E_W_identity,unhedged,lattice,-7.549516567451064e-15,,,,1e-10,"mean W - (P - mean payoff_disc - mean C_disc + mean gains_disc), |.| <= tol",pass,
-XLK,L_equals_Pstar_minus_P,unhedged,lattice,1.7763568394002505e-15,,,,1e-10,"P* - P - L from W and X = W - P, |.| <= tol",pass,
-XLK,Pstar_split,unhedged,lattice,7.105427357601002e-15,,,,1e-10,"P* - (payoff + costs - gains + risk), |.| <= tol",pass,
+XLK,E_W_identity,unhedged,lattice,-7.993605777301127e-15,,,,1e-10,"mean W - (P - mean payoff_disc - mean C_disc + mean gains_disc), |.| <= tol",pass,
+XLK,L_equals_Pstar_minus_P,unhedged,lattice,4.440892098500626e-16,,,,1e-10,"P* - P - L from W and X = W - P, |.| <= tol",pass,
+XLK,Pstar_split,unhedged,lattice,8.881784197001252e-15,,,,1e-10,"P* - (payoff + costs - gains + risk), |.| <= tol",pass,
 XLK,unhedged_C_zero,unhedged,lattice,0.0,,,,0.0,max |C| over paths = 0,pass,
-XLK,unhedged_W,unhedged,lattice,4.973799150320701e-14,,,,1e-10,max over paths |W - (P - payoff_disc)| <= tol,pass,
-XLK,mean_gains_disc_zero,daily_delta,lattice,-0.012735503727093733,0.014235959757130085,,-0.8946009924420552,,|z| <= 3,pass,
-XLK,E_W_identity,daily_delta,lattice,-3.3084646133829665e-14,,,,1e-10,"mean W - (P - mean payoff_disc - mean C_disc + mean gains_disc), |.| <= tol",pass,
-XLK,L_equals_Pstar_minus_P,daily_delta,lattice,4.440892098500626e-16,,,,1e-10,"P* - P - L from W and X = W - P, |.| <= tol",pass,
-XLK,Pstar_split,daily_delta,lattice,3.197442310920451e-14,,,,1e-10,"P* - (payoff + costs - gains + risk), |.| <= tol",pass,
+XLK,unhedged_W,unhedged,lattice,4.263256414560601e-14,,,,1e-10,max over paths |W - (P - payoff_disc)| <= tol,pass,
+XLK,mean_gains_disc_zero,daily_delta,lattice,-0.010386575569670495,0.01452821181744101,,-0.714924568844838,,|z| <= 3,pass,
+XLK,E_W_identity,daily_delta,lattice,-3.419486915845482e-14,,,,1e-10,"mean W - (P - mean payoff_disc - mean C_disc + mean gains_disc), |.| <= tol",pass,
+XLK,L_equals_Pstar_minus_P,daily_delta,lattice,-6.661338147750939e-16,,,,1e-10,"P* - P - L from W and X = W - P, |.| <= tol",pass,
+XLK,Pstar_split,daily_delta,lattice,3.4638958368304884e-14,,,,1e-10,"P* - (payoff + costs - gains + risk), |.| <= tol",pass,
 XLK,mean_gains_disc_zero,unhedged,european,0.0,0.0,,,0.0,exactly 0 (no position),pass,
 XLK,E_W_identity,unhedged,european,-9.325873406851315e-15,,,,1e-10,"mean W - (P - mean payoff_disc - mean C_disc + mean gains_disc), |.| <= tol",pass,
-XLK,L_equals_Pstar_minus_P,unhedged,european,2.220446049250313e-15,,,,1e-10,"P* - P - L from W and X = W - P, |.| <= tol",pass,
-XLK,Pstar_split,unhedged,european,1.0658141036401503e-14,,,,1e-10,"P* - (payoff + costs - gains + risk), |.| <= tol",pass,
+XLK,L_equals_Pstar_minus_P,unhedged,european,0.0,,,,1e-10,"P* - P - L from W and X = W - P, |.| <= tol",pass,
+XLK,Pstar_split,unhedged,european,8.881784197001252e-15,,,,1e-10,"P* - (payoff + costs - gains + risk), |.| <= tol",pass,
 XLK,unhedged_C_zero,unhedged,european,0.0,,,,0.0,max |C| over paths = 0,pass,
 XLK,unhedged_W,unhedged,european,1.4210854715202004e-14,,,,1e-10,max over paths |W - (P - payoff_disc)| <= tol,pass,
-XLK,mean_gains_disc_zero,daily_delta,european,-0.008048158938802173,0.015840602347288894,,-0.5080715216728869,,|z| <= 3,pass,
-XLK,E_W_identity,daily_delta,european,-4.085620730620576e-14,,,,1e-10,"mean W - (P - mean payoff_disc - mean C_disc + mean gains_disc), |.| <= tol",pass,
+XLK,mean_gains_disc_zero,daily_delta,european,-0.007861124178173843,0.016084378854502437,,-0.4887427888440534,,|z| <= 3,pass,
+XLK,E_W_identity,daily_delta,european,-3.708144902248023e-14,,,,1e-10,"mean W - (P - mean payoff_disc - mean C_disc + mean gains_disc), |.| <= tol",pass,
 XLK,L_equals_Pstar_minus_P,daily_delta,european,8.881784197001252e-16,,,,1e-10,"P* - P - L from W and X = W - P, |.| <= tol",pass,
-XLK,Pstar_split,daily_delta,european,4.085620730620576e-14,,,,1e-10,"P* - (payoff + costs - gains + risk), |.| <= tol",pass,
-XLK,value_american_mc_vs_lattice,,lattice,3.224975555310093,0.01428331058881903,3.234564145708185,-0.6713142823903601,0.04285251004099141,|MC - lattice| <= 3 SE + lattice grid error,pass,lattice grid error 2.58e-06 (nodes_per_sd 8 against 16)
-XLK,lattice_grid_error_american,,lattice,2.578274534315028e-06,,,,0.01,|V(finer grid) - V| < 0.01 (T2 done criterion),pass,
-XLK,value_european_mc_vs_lattice,,european,3.136803520824687,0.015880576864606682,3.14266074351546,-0.36882934043959387,0.04764881526814324,|MC - lattice| <= 3 SE + lattice grid error,pass,lattice grid error 7.08e-06 (nodes_per_sd 8 against 16)
-XLK,lattice_grid_error_european,,european,7.084674323198925e-06,,,,0.01,|V(finer grid) - V| < 0.01 (T2 done criterion),pass,
-XLK,early_exercise_premium_mc_vs_lattice,,lattice - european,0.08817203448540577,0.007844858030901045,0.09190340219272475,-0.4756450266685582,,paired |MC - lattice| <= 3 SE,pass,
-XLK,dSD_W_delta_minus_unhedged,daily_delta - unhedged,lattice,-5.199848991672629,0.01407974455466134,,-369.3141570491867,,z < -3 (the hedge lowers SD(W)),pass,
-XLK,dL_delta_minus_unhedged,daily_delta - unhedged,lattice,-2.2871410750981087,0.030778874925867342,,-74.30879395711563,,reported; no pass or fail,reported,"src.engine.compare, paired SE"
+XLK,Pstar_split,daily_delta,european,3.730349362740526e-14,,,,1e-10,"P* - (payoff + costs - gains + risk), |.| <= tol",pass,
+XLK,value_american_mc_vs_lattice,,lattice,3.318402156749513,0.01457561559467973,3.3258152631173847,-0.5085964513620532,0.04372975581515385,|MC - lattice| <= 3 SE + lattice grid error,pass,lattice grid error 2.91e-06 (nodes_per_sd 8 against 16)
+XLK,lattice_grid_error_american,,lattice,2.9090311146617864e-06,,,,0.01,|V(finer grid) - V| < 0.01 (T2 done criterion),pass,
+XLK,value_european_mc_vs_lattice,,european,3.2344339294807445,0.016124823509684895,3.240136730739491,-0.35366596448768073,0.04838163475392759,|MC - lattice| <= 3 SE + lattice grid error,pass,lattice grid error 7.16e-06 (nodes_per_sd 8 against 16)
+XLK,lattice_grid_error_european,,european,7.164224872902025e-06,,,,0.01,|V(finer grid) - V| < 0.01 (T2 done criterion),pass,
+XLK,early_exercise_premium_mc_vs_lattice,,lattice - european,0.08396822726876874,0.007760154274913599,0.08567853237789391,-0.22039576128713226,,paired |MC - lattice| <= 3 SE,pass,
+XLK,dSD_W_delta_minus_unhedged,daily_delta - unhedged,lattice,-5.33144483933812,0.014405266157508678,,-370.10387597449073,,z < -3 (the hedge lowers SD(W)),pass,
+XLK,dL_delta_minus_unhedged,daily_delta - unhedged,lattice,-2.442049348666181,0.031813090602107304,,-76.76240511207733,,reported; no pass or fail,reported,"src.engine.compare, paired SE"
 XLK,simulator_redraws,,,0.0,,,,0.0,no draw redrawn (a redraw truncates the left tail),pass,n_bad 0 of 50200000 draws
