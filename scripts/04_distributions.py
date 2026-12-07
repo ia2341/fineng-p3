@@ -181,9 +181,11 @@ def cluster_se(x: np.ndarray, groups: np.ndarray) -> float:
 def summarize(check: pd.DataFrame) -> pd.DataFrame:
     """Mean and mean absolute errors per fund, panel, date rule and yield rule.
 
-    Standard errors are clustered by window and given only for the annual panel, whose
-    windows do not overlap. mae_minus_default compares with the default rule on the same
-    windows (date rules: per-window paired) or the same matched events (yield rules).
+    Standard errors are clustered by window and given only where windows do not overlap:
+    the annual panel, and the per-event yield errors of each as-of month of the monthly panel
+    taken on its own (panels month_01 to month_12; month_11 repeats the annual panel).
+    mae_minus_default compares with the default rule on the same windows (date rules:
+    per-window paired) or the same matched events (yield rules).
     """
     out = []
 
@@ -194,6 +196,17 @@ def summarize(check: pd.DataFrame) -> pd.DataFrame:
                     se_mae_minus_default=np.nan)
         base.update(k)
         out.append(base)
+
+    def event_row(f, panel, m, yr, with_se):
+        """Yield error per matched event under yield rule yr; paired against the default."""
+        e = m[f"err_{yr}_pct"].to_numpy()
+        de = np.abs(e) - m[f"err_{DEFAULT_YIELD}_pct"].abs().to_numpy()
+        row(fund=f, panel=panel, date_rule=DEFAULT_RULE, yield_rule=yr, metric="event_yield",
+            unit="percent per event", n=len(e), mean_err=e.mean(), mean_abs_err=np.abs(e).mean(),
+            max_abs_err=np.abs(e).max(), min_err=e.min(), max_err=e.max(),
+            se_mean_err=cluster_se(e, m["asof"]) if with_se else np.nan,
+            mae_minus_default=de.mean(),
+            se_mae_minus_default=cluster_se(de, m["asof"]) if with_se else np.nan)
 
     def window_row(f, panel, win, rule, yr):
         """Yield summed over each window, realized minus projected; paired against the
@@ -244,19 +257,17 @@ def summarize(check: pd.DataFrame) -> pd.DataFrame:
                 se_mae_minus_default=dd.std(ddof=1) / np.sqrt(len(dd)) if annual else np.nan)
             window_row(f, panel, win, rule, DEFAULT_YIELD)
         m = matched[matched["date_rule"] == DEFAULT_RULE]
-        base_abs = m[f"err_{DEFAULT_YIELD}_pct"].abs().to_numpy()
         for yr in YIELD_RULES:
-            e = m[f"err_{yr}_pct"].to_numpy()
-            de = np.abs(e) - base_abs
-            row(fund=f, panel=panel, date_rule=DEFAULT_RULE, yield_rule=yr, metric="event_yield",
-                unit="percent per event", n=len(e), mean_err=e.mean(), mean_abs_err=np.abs(e).mean(),
-                max_abs_err=np.abs(e).max(), min_err=e.min(), max_err=e.max(),
-                se_mean_err=cluster_se(e, m["asof"]) if annual else np.nan,
-                mae_minus_default=de.mean(),
-                se_mae_minus_default=cluster_se(de, m["asof"]) if annual else np.nan)
+            event_row(f, panel, m, yr, with_se=annual)
             # fixed_cash needs the realized close on every projected date: events only
             if yr not in ("fixed_cash", DEFAULT_YIELD):
                 window_row(f, panel, win, DEFAULT_RULE, yr)
+        if panel == "monthly":
+            # Each as-of month on its own is a panel of non-overlapping windows, like "annual"
+            month = pd.DatetimeIndex(m["asof"]).month
+            for mo in range(1, 13):
+                for yr in YIELD_RULES:
+                    event_row(f, f"month_{mo:02d}", m[month == mo], yr, with_se=True)
     return pd.DataFrame(out)
 
 
@@ -351,6 +362,17 @@ def register_fund(run, f, cal, summary, p_sched, p_hist, p_sum) -> None:
                 f"{when}: mean |realized - projected yield| per event, {YIELD_LABEL[yr]}")
             reg(f"{pre}yield_dmae_{yr}_pct", s, "mae_minus_default", "percent", ".4f",
                 f"{when}: that minus the same for {y0}, same events", "se_mae_minus_default")
+        if panel == "monthly":
+            months = summary[(summary["fund"] == f) & summary["panel"].str.startswith("month_")
+                             & (summary["metric"] == "event_yield")]
+            for yr in ["mean", "last"]:
+                d = months[months["yield_rule"] == yr]
+                assert len(d) == 12
+                run.number(f"{f}.dist.check_months_beats_{yr}", float((d["mae_minus_default"] > 0).sum()),
+                           unit="of 12 as-of months", fmt=".0f",
+                           desc=f"{f} back-check, as-of months (19th of each month, every year) in which "
+                                f"{y0} has the smaller mean |yield error| per event than the "
+                                f"{YIELD_LABEL[yr]}", source=p_sum)
         if panel == "annual":
             r = pick(panel, "window_ratio", yr=DEFAULT_YIELD)
             reg("check_window_ratio_min", r, "min_err", "ratio", ".2f",
