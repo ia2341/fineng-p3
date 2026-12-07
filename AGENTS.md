@@ -4,54 +4,52 @@ Context for AI agents and team members working on 15.456 Project 3, "Hedge the P
 
 ## Status
 
-Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 10 (team answers recorded; plan for what is left).
+Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 14 (status review against the handout; wave 2b run by three agents in parallel worktrees and merged on `t2-t5-t16-prework`; pipeline rerun).
 
 - Team: Wonjun Jo, Shaurik Deshpande, Ishaan Agrawal. Language: Python 3.12 (DECISIONS.md, 2026-12-05).
 - Due: Wed 9 Dec 2026, 9:00 am. One Canvas upload, by any member, naming every team member. Some teams are called to present that afternoon.
 
-### Done and merged on `main` (pull requests #1 to #6)
+### Done
 
-- Scaffold (c5be31d): `config.toml`, `run_all.py`, run records, the number registry, hash-checked raw data. Rebuilt on Ishaan's Mac with the pinned versions.
-- T1 calendar and account engine (#1). T2 lattice and T5 simulator (#2). T3 data checks and T4 return models (#3). T6 hedge policies (#4). T7 exercise rules (#5). T8 report and deck templates, T9 lecture decks (#6). Each task's API and follow-ups are under it in `TASKS.md`.
+- Merged on `main` (pull requests #1 to #10): scaffold; T1 calendar and account engine; T2 lattice; T3 data checks; T4 return models; T5 simulator; T6 hedge policies; T7 exercise rules; T8 report and deck templates; T9 lecture decks; T10 distribution schedule; T11 constant-volatility run; T12 past-contract harness. Each task's API and follow-ups are under it in `TASKS.md`.
+- In the pull request from `t2-t5-t16-prework` (wave 2b in `TASKS.md`):
+  - T2 follow-up: the lattice table uses T10's schedule and covers 0.35% to 12% a day; script 11 checks coverage (at most 0.31% of live XLK states clamped) and interpolation.
+  - T5 follow-up: filtered historical simulation in `src/simulate.py`.
+  - T16 part 1: joint paths for the book in `src/book.py`, and the joint-model stage of `scripts/09_book.py`.
+  - Scripts 02, 04, 05, 09, 11 and 99 rerun at full size on the merged code, so `outputs/numbers.csv`, `report/numbers.tex` and the number table in DECISIONS.md include T10, T11 and the new steps, and T11's checks now run with T10's distribution schedule.
 - What these established:
   - All 54 data checks pass or are notes.
-  - Proposed return model: GJR-GARCH-t on each fund's full history. Volatility at 19 Nov 2026 is 28% (VTI), 25% (GLD) and 47% (XLK) a year.
-  - The LSMC exercise rule is within 1.06 SE of the lattice's exact rule at constant volatility; the rule that also sees volatility (`x3_sigma`) is worth more on GARCH paths.
-  - The Whalley-Wilmott band with k = 1 is wide for these puts.
-  - The report and deck compile; 95 number keys await T13 to T17 (`report/README.md`).
-
-### Team answers, 7 Dec 2026 (recorded in DECISIONS.md)
-
-- The book of three may trade all three funds and cash. Each contract priced alone is still hedged with its own fund (open question 3). This widens T16: see "The book" in the working plan.
-- `config.toml` stays the settings file (open question 9).
-- Wonjun Jo downloaded every raw data file; `second_source_closes.csv` was typed in by Claude from cited pages (open question 10).
+  - Return model (confirmed 7 Dec): GJR-GARCH-t on each fund's full history; filtered historical simulation is the model-risk alternative. Volatility at 19 Nov 2026 is 28% (VTI), 25% (GLD) and 47% (XLK) a year.
+  - Distribution schedule (yield rule confirmed 7 Dec): VTI four ex-dates at 0.280% of I_{t-1}, XLK four at 0.130%, GLD none.
+  - The LSMC exercise rule is within 1.06 SE of the lattice's exact rule at constant volatility; `x3_sigma` is worth more on GARCH paths.
+  - At constant volatility, daily delta costs more than it removes for VTI; bands that trade less should win (T11).
+  - Filtered historical simulation with i.i.d. residuals lengthens volatility shocks for VTI and XLK; the variant is an open decision.
+  - VTI and XLK residuals correlate at 0.87; unhedged, the book costs about 10 more than the three contracts priced alone (exploratory).
+  - 95 number keys await T13 to T17 (`report/README.md`).
 
 ### Left to do, in order
 
-1. Now, in parallel:
-   - T10 distribution schedule.
-   - T11 constant-volatility run, end to end.
-   - T12 past-contract harness.
-   - T2 follow-up: extend the lattice's volatility grid above 3% a day, which 15% of live XLK GARCH states and 24% of Leland volatilities exceed.
-   - Wonjun confirms the return model and estimation windows (open questions 7 and 11).
-2. T13: fit and freeze the exercise rule (after T10 and the model confirmation).
-3. T14: hedge selection per fund (after T11 and T13). This is the critical path; it registers most of the report's numbers.
+1. Merge the `t2-t5-t16-prework` pull request.
+2. T13: fit and freeze the exercise rule. Nothing blocks it.
+3. T14: hedge selection per fund, the critical path; it registers most of the report's numbers. Needs T13, and open question 5 before `F.hedged.E_C`.
 4. In parallel, after T14:
-   - T15 past-contract test, out of sample.
-   - T16 book of three, including a book hedge across all three funds.
-   - T17 sensitivities and Monte Carlo error.
+   - T15 past-contract test, out of sample (needs open question 6 and T12's entries confirmed);
+   - T16 hedge stage: base case on joint paths, then the book hedge across all three funds (the book-hedge policy code can start now);
+   - T17 sensitivities and Monte Carlo error (needs the FHS variant decision for `F.sens.Pstar_fhs`).
 5. T18 write-up and submission:
    - fill the `\todo` text and write the AI-use statement;
-   - a named team member confirms each DECISIONS.md entry still marked pending or "to confirm";
+   - a named team member confirms each DECISIONS.md entry still marked proposed or pending;
    - run `python run_all.py --clean`, then `python report/build.py --final` with no missing keys;
    - upload.
 
-See "Schedule to the deadline" for timing and what to cut if time runs short.
+`TASKS.md`, "Wave 3", lists what each task still waits for. See "Schedule to the deadline" for timing and what to cut if time runs short.
 
 ### Waiting on the team
 
-- Open questions 5 (which E[C] the tables show), 6 (DTB3 as the historical short rate), 7 and 11 (Wonjun: estimation windows and return model).
-- Owners for T10 to T17 (open question 8).
+- Open questions 5 (which E[C] the tables show) and 6 (DTB3 as the historical short rate).
+- The FHS variant: plain i.i.d. residuals, or `match_persistence=True` so the variance dynamics match GJR-t (DECISIONS.md, 2026-12-07).
+- The book's joint model: Gaussian copula with each fund's t marginal as the base, common-date bootstrap as the sensitivity (DECISIONS.md, 2026-12-07).
+- Review of every other entry marked proposed or pending, before T18.
 
 ### Reading
 
@@ -379,7 +377,8 @@ fineng-p3/
   src/simulate.py, src/lattice.py   T5 and T2: path simulator; lattice value, delta and gamma
   src/policies.py     T6: hedge policies (unhedged, daily delta, bands, Leland, scaled target)
   src/exercise.py     T7: European, LSMC and lattice exercise rules
-  src/...             to come (owners in TASKS.md): distributions, backtest
+  src/distributions.py, src/backtest.py   T10 and T12: distribution schedule; past-contract harness
+  src/book.py         T16: joint paths for the three funds (the book hedge comes with T16's hedge stage)
   scripts/            numbered steps run in order by run_all.py; 98_contract_terms.py registers the
                       contract terms; 99_collect_numbers.py runs last; _template.py to copy
   tests/              test_config.py, test_data_io.py, test_runlog.py; engine and identity tests to come
@@ -437,7 +436,7 @@ Dead ends get entries too.
 
 - Keep `ai_notebook/` with one dated file per session: tool and model, who ran it, the prompts (or a summary with a link to the full transcript), what came back, how it was checked, errors found and decisions overruled.
 - The syllabus asks to keep drafts, version history and agent session records until grades are posted.
-- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1), `2026-12-05_claude_04_t5_simulator.md` (T5), `2026-12-05_claude_05_t2_lattice.md` (T2), `2026-12-05_claude_06_t3_t4.md` (T3 and T4), `2026-12-05_claude_07_t6_policies.md` (T6) `2026-12-05_claude_08_t7_exercise.md` (T7) `2026-12-07_claude_09_t8_t9.md` (T8 and T9) and `2026-12-07_claude_10_team_answers.md` (team answers, plan). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
+- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1), `2026-12-05_claude_04_t5_simulator.md` (T5), `2026-12-05_claude_05_t2_lattice.md` (T2), `2026-12-05_claude_06_t3_t4.md` (T3 and T4), `2026-12-05_claude_07_t6_policies.md` (T6) `2026-12-05_claude_08_t7_exercise.md` (T7) `2026-12-07_claude_09_t8_t9.md` (T8 and T9) `2026-12-07_claude_10_team_answers.md` (team answers, plan), `2026-12-07_claude_11_t10_distributions.md` (T10), `2026-12-07_claude_12_t11_baseline.md` (T11), `2026-12-07_claude_13_t12_backtest_harness.md` (T12), `2026-12-07_claude_14_status_prework.md` (status review, wave 2b orchestration and pipeline rerun), `2026-12-07_claude_15_t2_vol_grid.md` (T2 follow-up), `2026-12-07_claude_16_t5_fhs.md` (T5 follow-up) and `2026-12-07_claude_17_t16_joint_paths.md` (T16 part 1). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
 
 ## Writing style
 
