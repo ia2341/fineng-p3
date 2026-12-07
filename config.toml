@@ -31,6 +31,27 @@ P = 6.43
 [book]
 funds = ["VTI", "GLD", "XLK"]
 premium = 12.67                  # handout section 7; tests assert it equals the sum of the P
+# Joint paths for the book (T16; src/book.py, scripts/09_book.py; DECISIONS.md 2026-12-07,
+# proposed). Each fund keeps its own GJR-GARCH-t and distribution schedule; these settings fix
+# the law of the innovation vector across funds, fitted to each fund's standardized residuals
+# on the dates all three have a return (19 Nov 2004 to 19 Nov 2026).
+joint_model = "gauss_copula_t"   # base: Gaussian copula with each fund's unit-variance t(nu)
+                                 # marginal; "common_date_bootstrap" (whole rows of residuals) is
+                                 # the sensitivity
+corr_estimator = "normal_scores" # copula correlation: Pearson correlation of the normal scores
+                                 # Phi^-1(rank/(m+1)); or "spearman" (2 sin(pi rho_s/6)), "kendall"
+corr_window = "full"             # every common date; "recent" = the last recent_years years
+recent_years = 5                 # also the holdout length in the window test of scripts/09_book.py
+tail_levels = [0.01, 0.05]       # co-exceedance check: both residuals below their p-quantile
+corr_n_boot = 1000               # block-bootstrap draws for the SEs of correlations and counts,
+corr_block_days = 63             # from rng("bootstrap"); blocks of 63 common dates (a quarter)
+corr_n_boot_quick = 100
+window_test_years = [10, 5, 1]   # window test: fit the copula on the years before cutoff minus
+                                 # recent_years (and on all of them), score the last recent_years
+t_copula_nu = [3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 30, 50]  # t copula profile likelihood (a test only)
+check_paths = 20000              # joint-simulation sanity check in scripts/09_book.py, rng("book")
+check_paths_quick = 2000
+check_z_max = 4.5                # the check fails if any |z| exceeds this (largest of 753 closes)
 
 [data]
 # Information cutoff (AGENTS.md, hard rules). Loaders drop rows dated after this and assert it.

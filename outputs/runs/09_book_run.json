@@ -1,0 +1,163 @@
+{
+  "script": "09_book",
+  "description": "Book of three (T16): joint innovation model and joint-path check",
+  "status": "ok",
+  "quick_mode": false,
+  "started": "2026-12-07T20:05:34.731811+00:00",
+  "seconds": 24.64,
+  "command": "09_book.py",
+  "git": {
+    "commit": "6343d66",
+    "uncommitted_changes": false
+  },
+  "config_sha256": "0671d650a158c1ec379d813b7e4f8f20e2ee143fdf9482c9409bd443d9a1c471",
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "pandas": "3.0.5",
+    "matplotlib": "3.11.2"
+  },
+  "inputs": [
+    {
+      "file": "data/raw/VTI.csv",
+      "sha256": "9b55d558cc43f0fe54cbcd4458623e8a44877cd39ecb1047caa8272f7c501a8d",
+      "first_date": "2001-06-15",
+      "last_date": "2026-11-19",
+      "rows": 6396,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/VTI dividends.csv",
+      "sha256": "8accbd67b65c5101219d5c4d97a2c1ac642f6cafcec6b260be80a1ee031dd070",
+      "first_date": "2001-06-25",
+      "last_date": "2026-09-28",
+      "rows": 102,
+      "note": "0 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/GLD.csv",
+      "sha256": "abb5aec208e5a95e5f4f945ae3f5f1787ff998fd69bb96bf47ff300996ee1758",
+      "first_date": "2004-11-18",
+      "last_date": "2026-11-19",
+      "rows": 5536,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/XLK.csv",
+      "sha256": "31ac3e2d65a933940a4cc4668a3a721fd6c61dfe1c1669af975a1e5327931a8b",
+      "first_date": "1998-12-22",
+      "last_date": "2026-11-19",
+      "rows": 7021,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/XLK dividends.csv",
+      "sha256": "a7d9df860534cea08b2725bad6b1834af150f4865b3bba990cee35b527fd5a68",
+      "first_date": "1999-12-17",
+      "last_date": "2026-09-21",
+      "rows": 85,
+      "note": "0 rows after 2026-11-19 dropped"
+    }
+  ],
+  "params": {
+    "joint_model": "gauss_copula_t",
+    "corr_estimator": "normal_scores",
+    "corr_window": "full",
+    "recent_years": 5,
+    "tail_levels": [
+      0.01,
+      0.05
+    ],
+    "corr_n_boot": 1000,
+    "corr_block_days": 63,
+    "common_first": "2004-11-19",
+    "common_last": "2026-11-19",
+    "common_days": 5535,
+    "fit_windows": {
+      "VTI": [
+        "2001-06-18",
+        "2026-11-19",
+        6395
+      ],
+      "GLD": [
+        "2004-11-19",
+        "2026-11-19",
+        5535
+      ],
+      "XLK": [
+        "1998-12-23",
+        "2026-11-19",
+        7020
+      ]
+    },
+    "check_paths": 20000,
+    "sim_bad": {
+      "gauss_copula_t": {
+        "n_bad": {
+          "VTI": 2,
+          "GLD": 0,
+          "XLK": 9
+        },
+        "redrawn": 10
+      },
+      "common_date_bootstrap": {
+        "n_bad": {
+          "VTI": 13,
+          "GLD": 0,
+          "XLK": 77
+        },
+        "redrawn": 84
+      },
+      "empirical_copula_t": {
+        "n_bad": {
+          "VTI": 0,
+          "GLD": 0,
+          "XLK": 7
+        },
+        "redrawn": 7
+      }
+    }
+  },
+  "seeds": [
+    {
+      "purpose": "bootstrap",
+      "seed": 45600404,
+      "fund": null,
+      "n_paths": 1000
+    },
+    {
+      "purpose": "book",
+      "seed": 45600606,
+      "fund": null,
+      "n_paths": 20000
+    }
+  ],
+  "outputs": [
+    "outputs/tables/book_joint_model.csv",
+    "outputs/tables/book_corr_by_year.csv",
+    "outputs/tables/book_joint_sim_check.csv",
+    "outputs/numbers/09_book.csv"
+  ],
+  "numbers": [
+    "book.joint.n_days",
+    "book.joint.first_year",
+    "book.corr.VTI_GLD",
+    "book.corr_recent.VTI_GLD",
+    "book.coexceed.VTI_GLD.lower1_ratio",
+    "book.coexceed.VTI_GLD.lower5_ratio",
+    "book.corr.VTI_XLK",
+    "book.corr_recent.VTI_XLK",
+    "book.coexceed.VTI_XLK.lower1_ratio",
+    "book.coexceed.VTI_XLK.lower5_ratio",
+    "book.corr.GLD_XLK",
+    "book.corr_recent.GLD_XLK",
+    "book.coexceed.GLD_XLK.lower1_ratio",
+    "book.coexceed.GLD_XLK.lower5_ratio",
+    "book.copula.t_nu",
+    "book.copula.t_ll_gain",
+    "book.window_test.ll_diff_5y",
+    "book.window_test.ll_diff_10y"
+  ],
+  "notes": []
+}
