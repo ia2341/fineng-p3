@@ -307,6 +307,29 @@ class LatticeTarget:
     def N(self) -> int:
         return self.V.shape[0] - 1
 
+    # -- grid ends (additive helpers, T2 follow-up) ----------------------------------------
+    @property
+    def sigma_range(self) -> tuple[float, float]:
+        """(lowest, highest) daily volatility in the table; lookups outside are clamped."""
+        return float(self.sigmas[0]), float(self.sigmas[-1])
+
+    def clamped(self, sigma) -> np.ndarray:
+        """True where a lookup at this daily volatility would be clamped to a grid end.
+
+        sigma=None (the lookup then uses base_sigma) gives False. NaN gives False too: a
+        lookup at NaN returns NaN, not a value at a grid end.
+        """
+        if sigma is None:
+            return np.zeros((), dtype=bool)
+        s = np.asarray(sigma, dtype=float)
+        lo, hi = self.sigma_range
+        return (s < lo) | (s > hi)
+
+    def clamp_share(self, sigma) -> float:
+        """Share of the volatilities in sigma (any shape) that a lookup would clamp."""
+        c = self.clamped(sigma)
+        return float(c.mean()) if c.size else 0.0
+
     # -- HedgeTarget protocol ------------------------------------------------------------
     def opt_delta(self, t, I, sigma=None) -> np.ndarray:
         """dV/dI of the long put at close t (<= 0)."""
@@ -420,10 +443,53 @@ def build_target(K: float, B: float, r: float, cal, sigmas, q_sched=None,
     if base_sigma is None:
         base_sigma = float(sigmas[len(sigmas) // 2])
     meta = {"nodes_per_sd": nodes_per_sd, "width_sd": width_sd, "n_I": n_I, "I_lo": I_lo,
-            "q_sum": float(0.0 if q_sched is None else np.sum(q_sched))}
+            "q_sum": float(0.0 if q_sched is None else np.sum(q_sched)),
+            "sigma_min": float(sigmas[0]), "sigma_max": float(sigmas[-1]),
+            "n_sigma": int(len(sigmas))}
     return LatticeTarget(logI=logI, sigmas=sigmas, V=V, D=D, G=G, lines_A=sol.lines_A,
                          lines_D=sol.lines_D, K=K, B=B, r=r, base_sigma=float(base_sigma),
                          american=american, meta=meta)
+
+
+SPACINGS = ("log", "linear")
+
+
+def sigma_grid(sigma_min: float, sigma_max: float, n_sigma: int,
+               spacing: str = "log") -> np.ndarray:
+    """Daily volatilities from sigma_min to sigma_max (both included), n_sigma points.
+
+    spacing="log": equal ratios, sigma_k = sigma_min (sigma_max / sigma_min)^(k / (n_sigma - 1));
+    "linear": equal steps.
+    """
+    lo, hi, n = float(sigma_min), float(sigma_max), int(n_sigma)
+    if not (0.0 < lo < hi and np.isfinite(hi)) or n < 2:
+        raise ValueError("need 0 < sigma_min < sigma_max and n_sigma >= 2")
+    if spacing == "log":
+        g = np.exp(np.linspace(np.log(lo), np.log(hi), n))
+        g[0], g[-1] = lo, hi                     # the ends exactly as configured
+        return g
+    if spacing == "linear":
+        return np.linspace(lo, hi, n)
+    raise ValueError(f"spacing must be one of {SPACINGS}; got {spacing!r}")
+
+
+def table_settings(quick: bool | None = None) -> dict:
+    """Settings of the cached hedge-target table, from config.toml [lattice].
+
+    In quick mode the keys of [lattice.quick] replace the full-size ones. Returns the scalar
+    settings plus "sigmas" (the grid from sigma_grid) and "quick". The [lattice.checks]
+    subtable is left out; scripts/11_lattice_checks.py reads it.
+    """
+    from src.config import CFG, quick_mode
+    q = quick_mode() if quick is None else quick
+    sec = CFG["lattice"]
+    out = {k: v for k, v in sec.items() if not isinstance(v, dict)}
+    if q:
+        out.update(sec.get("quick", {}))
+    out["quick"] = bool(q)
+    out["sigmas"] = sigma_grid(out["sigma_min"], out["sigma_max"], out["n_sigma"],
+                               out.get("spacing", "log"))
+    return out
 
 
 def cache_path(fund_name: str, quick: bool | None = None) -> Path:

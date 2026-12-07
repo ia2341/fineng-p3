@@ -155,6 +155,49 @@ identity_tol = 1e-10       # exact identities (E[W] split, L = P* - P, unhedged 
 fine_nodes_per_sd = 16     # finer lattice grid, to measure the lattice's own grid error
 fine_width_sd = 10.0
 
+[lattice]
+# Delta and gamma table of the American knock-out put that every hedge policy reads through
+# src.lattice.load_target(fund). Built by scripts/02_lattice_grid.py from this section and the
+# fund's distribution schedule (no fitted model), checked by scripts/11_lattice_checks.py on
+# GJR-GARCH-t paths. DECISIONS.md, 2026-12-07, lattice grid entries. Volatilities are per
+# trading day, as decimals. Lookups outside [sigma_min, sigma_max] are clamped to the ends.
+sigma_min = 0.0035     # 5.6% a year; below each fund's GJR-GARCH-t floor sqrt(omega / (1 - beta))
+sigma_max = 0.12       # 190% a year; 11 stops if more than max_clamp_share of live states exceed it
+n_sigma = 36           # with log spacing each volatility is 10.6% above the one before
+spacing = "log"        # "log" (equal ratios) or "linear" (equal steps)
+base_sigma = 0.01      # used only when a lookup passes sigma=None (paths without volatility)
+n_I = 600              # table points in log I from I_lo to B: a step of about 0.0055, as T2's 300 from 0.25 K
+I_lo_frac = 0.05       # I_lo = 0.05 K; below it the table uses the deep in-the-money limit
+nodes_per_sd = 8       # lattice step in log I is sigma / nodes_per_sd
+width_sd = 8.0         # the lattice reaches width_sd total standard deviations below log K
+
+[lattice.quick]
+# run_all.py --quick: a coarser table with the same ends. Its checks are reported, never bounded.
+n_sigma = 12
+n_I = 300
+nodes_per_sd = 6
+
+[lattice.checks]
+# scripts/11_lattice_checks.py. Live states: (close t, path) with t < tau, tau from EuropeanRule
+# (knock-out or N), on n_paths("train") GJR-GARCH-t paths from rng("train", fund).
+max_clamp_share = 0.005    # stop if more live states than this are clamped, for any volatility a
+                           # policy may read (current sigma, GARCH average, Leland's on either)
+max_interp_err = 0.005     # stop (full size only) if the table's delta misses a direct solve by more,
+                           # away from the exercise boundary, or at the 99th percentile of live states
+max_grid_err = 0.01        # stop (full size only) if refining the lattice moves a value by more (USD)
+boundary_sd = 3.0          # "away from the exercise boundary": more than boundary_sd daily SDs above
+boundary_closes = 5        # the highest exercise level at closes t .. t + boundary_closes
+late_closes = 20           # the log-I check reports the last late_closes closes separately
+I_check_min = 60.0         # interpolation checks cover I_check_min <= I < B
+n_states = 300             # live states sampled for the direct-solve check (quick: n_states_quick)
+n_states_quick = 30
+t_stride_quick = 10        # quick runs check every 10th close only
+n_clamp_states = 100       # clamped live states sampled to measure the clamp's delta error
+sample_extra = 1100        # those samples come from rng("train", fund, extra=sample_extra)
+fine_nodes_per_sd = 16     # refined lattice for the grid-error check at the grid ends
+fine_width_sd = 12.0
+ref_vol = "term_avg"       # volatility behind F.lattice.american_value: "term_avg", "longrun" or "sigma1"
+
 [seeds]
 # One seed per path set. src/config.rng(purpose, fund) mixes in the fund index, so each
 # fund gets its own stream and every policy scored on a set sees the same paths.
