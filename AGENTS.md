@@ -455,11 +455,11 @@ Record each answer in DECISIONS.md and update this list.
 4. Answered 5 Dec (T7, Wonjun Jo): the value-maximizing LSMC rule is the base case, European exercise the sensitivity, and the lattice rule the constant-volatility check (DECISIONS.md).
 5. E[C]: undiscounted sum as the handout literally defines it, with the discounted sum shown alongside?
 6. Historical short rate for the past-contract test: 3-month T-bill from FRED (DTB3)? The team has downloaded DTB3; confirm it as the choice and the conversion from discount basis. Implemented in T3 as -ln(1 - d * 91/360) * 365/91 (DECISIONS.md); still to confirm.
-7. Partly answered 5 Dec (T4): full history for all three funds, XLK's 1999 to 2002 included, because it beat the last 10 years (and XLK from 2003) on the 2021 to 2026 holdout (DECISIONS.md). Pending Wonjun Jo's confirmation.
-8. Partly answered: members are Wonjun Jo, Shaurik Deshpande and Ishaan Agrawal; the repository is github.com/ia2341/fineng-p3, with the AI notebook in `ai_notebook/`. T1 to T9 owners are in `TASKS.md`. Still open: owners for T10 to T17.
+7. Answered 7 Dec (Ishaan Agrawal, for the team): full history for all three funds, XLK's 1999 to 2002 included, because it beat the last 10 years (and XLK from 2003) on the 2021 to 2026 holdout (DECISIONS.md, 2026-12-05).
+8. Answered: members are Wonjun Jo, Shaurik Deshpande and Ishaan Agrawal; the repository is github.com/ia2341/fineng-p3, with the AI notebook in `ai_notebook/`. T1 to T12 owners are in `TASKS.md`. From T13 on the team splits the work among themselves and does not record owners on the board (Ishaan Agrawal, 7 Dec).
 9. Answered 7 Dec (team): `config.toml` stays the settings file.
 10. Answered 7 Dec: Wonjun Jo downloaded every raw file (prices, dividends, DTB3); `second_source_closes.csv` was typed in by Claude from cited pages (`data/raw/SOURCES.md`).
-11. Return model for the forward simulation: GJR-GARCH-t on full history, with filtered historical simulation as the alternative, is proposed (DECISIONS.md, 2026-12-05). Wonjun Jo to confirm before T13 freezes the paths.
+11. Answered 7 Dec (Ishaan Agrawal, for the team): GJR-GARCH-t on full history is the base model for the forward simulation, with filtered historical simulation as the model-risk alternative (DECISIONS.md, 2026-12-05). The same answer confirmed T10's `cash_spot` yield rule (DECISIONS.md, 2026-12-07).
 
 ## Schedule to the deadline
 

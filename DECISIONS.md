@@ -243,8 +243,8 @@ Format: decision, alternatives considered, test and result (script, output file,
 - Decision: fit each fund on every return from its first trading day to 19 Nov 2026 (`config.toml`, `[returns] window`): VTI from Jun 2001, GLD from Nov 2004, XLK from Dec 1998. This answers open question 7 in `AGENTS.md`.
 - Alternatives considered: the last 10 years before each fit date; for XLK, history from 2003 (dropping the dot-com crash).
 - Test and result: GJR-GARCH-t holdout log-likelihood, each window against full history (`outputs/tables/return_model_holdout.csv`, column `t_vs_full_window`). VTI 10y: t = -4.5. GLD 10y: t = -1.7. XLK 10y: t = -4.3. XLK from 2003: t = -3.3. Full history is better in every case, significantly so except for GLD, where it is kept as the longer sample. With full history, XLK's long-run volatility is 27.6% a year against 21.6% from 2003, and its starting volatility 47.2% against 46.1%.
-- Status: kept, pending confirmation by Wonjun Jo.
-- Decided by: the rule (score windows on the holdout, team confirms the pick) was chosen by Wonjun Jo; the pick was read off the table by Claude. AI involvement: `ai_notebook/2026-12-05_claude_06_t3_t4.md`.
+- Status: kept; confirmed for the team by Ishaan Agrawal on 7 Dec 2026 (open question 7).
+- Decided by: the rule (score windows on the holdout, team confirms the pick) was chosen by Wonjun Jo; the pick was read off the table by Claude and confirmed by Ishaan Agrawal. AI involvement: `ai_notebook/2026-12-05_claude_06_t3_t4.md`.
 
 ### 2026-12-05 - Return model for the forward simulation: GJR-GARCH-t, with filtered historical simulation as the alternative (proposed)
 - Decision: proposed base model GJR-GARCH(1,1) with Student-t errors, full-history fit (`config.toml`, `[returns] model = "gjr_t"`). Filtered historical simulation on the same filter is the alternative to carry into P* as model risk; constant-volatility GBM stays as the baseline for smoke tests and the lattice check.
@@ -258,8 +258,8 @@ Format: decision, alternatives considered, test and result (script, output file,
   - GLD's asymmetry is negative and 4.3 SE from zero: its volatility rises more after up-days, the opposite of the equity funds.
   - Starting volatility at 19 Nov 2026, annualized: VTI 28.1%, GLD 24.9%, XLK 47.2%, against long-run 16.8%, 24.1% and 27.6%. The SD of the last 20 returns was 23.4%, 29.0% and 44.0%. Half-lives of a volatility shock: 38, 202 and 117 trading days. XLK will start the contract at close to twice its long-run volatility, which should raise its P*; T17 should measure how much.
 - Why GJR-t over filtered historical simulation as the base: the likelihood gain of filtered historical simulation is within two SE for each fund, and GJR-t is a closed-form model that T2's lattice, T7's regression and the book's correlation model can use directly. Its left-tail shortfall is the reason to report P* under filtered historical simulation too, since the put pays in that tail.
-- Status: proposed, for the team to confirm before T5 and T13 freeze the paths.
-- Decided by: proposed by Claude from the holdout results; Wonjun Jo to confirm. AI involvement: `ai_notebook/2026-12-05_claude_06_t3_t4.md`.
+- Status: kept; confirmed for the team by Ishaan Agrawal on 7 Dec 2026 (open question 11), before T13 freezes the paths. GJR-GARCH-t is the base model and filtered historical simulation the model-risk alternative.
+- Decided by: proposed by Claude from the holdout results; confirmed by Ishaan Agrawal. AI involvement: `ai_notebook/2026-12-05_claude_06_t3_t4.md`.
 
 ### 2026-12-05 - Hedge policies: the candidate set, the band rule, and the Whalley-Wilmott and Leland formulas
 - Decision: `src/policies.py` implements six candidates for T14 to compare, each a `Policy` that uses only data up to the current close and holds nothing from tau on: unhedged; daily delta; a fixed no-trade band of half-width w; the Whalley-Wilmott band; Leland's adjusted-volatility delta; a band around a scaled delta k x delta. Every band holds while the position is inside and otherwise trades to the nearest edge, the no-trade band of the course (1116 Lecture_DP_Numerical, "Appendix A1: the no-trade band"). The desk is short the put, so the hedge is H = opt_delta of the long put, a short position in the fund.
@@ -351,8 +351,8 @@ Format: decision, alternatives considered, test and result (script, output file,
   - Bias, realized minus projected per event: +0.011% (SE 0.012) for VTI and -0.003% (SE 0.019) for XLK.
   - The reason it does better: cash distributions change slowly while the price moves, so the latest close predicts the price before a coming ex-date better than closes from up to a year earlier.
   - Size of the misses that the half-down and half-up runs should cover: the realized yield over a window was 0.73 to 1.36 times this rule's projection for VTI and 0.46 to 1.39 times for XLK. XLK's 0.46 is the window from Nov 2005, projected from its distribution of 17 Dec 2004 (1.9% of the price, against 0.7% the Decembers before and after).
-- Status: proposed; pending team confirmation. It departs from the AGENTS.md default, so a team member should confirm it, or set `yield_rule = "mean"` in `config.toml`, which every later script then uses.
-- Decided by: proposed by Claude (agent in Ishaan Agrawal's session); to be confirmed by a named team member. AI involvement: Claude Opus 5.5, `ai_notebook/2026-12-07_claude_11_t10_distributions.md`.
+- Status: kept; confirmed for the team by Ishaan Agrawal on 7 Dec 2026, so `yield_rule = "cash_spot"` stays in `config.toml`.
+- Decided by: proposed by Claude (agent in Ishaan Agrawal's session); confirmed by Ishaan Agrawal. AI involvement: Claude Opus 5.5, `ai_notebook/2026-12-07_claude_11_t10_distributions.md`.
 
 ### 2026-12-07 - Number keys for the remaining scripts
 - Decision: the templates fix the keys that T13 to T17 register, named `<fund>.<group>.<stat>` like the ones already in use. Examples: `VTI.hedged.Pstar` and `VTI.unhedged.SD_W` from `src.engine.summarize`; `VTI.select.dL_runner_up` from `src.engine.compare`; `VTI.backtest.mean_X`; `VTI.sens.Pstar_vol_up`; `book.Pstar`. Also the file names of the figures and tables the report shows. The full list, with the script for each, is in `report/README.md`.
