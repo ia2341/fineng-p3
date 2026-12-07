@@ -1,0 +1,10 @@
+% Every number in this report and where it comes from. Written by report/build.py from
+% outputs/numbers.csv; the same table heads DECISIONS.md.
+\section{Where each number comes from}
+\label{app:numbers}
+
+Every number in this report and in the deck is read from \texttt{outputs/numbers.csv}, which the
+scripts below write; nothing is typed by hand. Run \texttt{python run\_all.py} to rebuild them
+from the raw data, then \texttt{python report/build.py}.
+
+\IfFileExists{generated/number_map.tex}{\input{generated/number_map.tex}}{\todo{run report/build.py}}

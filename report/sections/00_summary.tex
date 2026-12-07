@@ -1,0 +1,22 @@
+% Item: the recommendation (handout sections 6 and 7). Mirrors the deck's first slide.
+\section{Recommendation}
+
+\todo{Two or three sentences: the hedge we use for each fund, whether each premium covered its
+required premium, and whether to write the three puts again, alone or as a book.}
+
+\begin{table}[h]
+\centering\small
+\caption{Recommendation per fund. Dollars per contract; Monte Carlo standard errors in brackets.}
+\label{tab:recommendation}
+\begin{tabularx}{\linewidth}{l X r r r l}
+\toprule
+Fund & Hedge & $P$ & \Pstar & $L = \Pstar - P$ & Write again? \\
+\midrule
+VTI & \todo{one sentence} & \pn{VTI.P} & \pv{VTI.hedged.Pstar} & \pv{VTI.hedged.L} & \todo{yes/no} \\
+GLD & \todo{one sentence} & \pn{GLD.P} & \pv{GLD.hedged.Pstar} & \pv{GLD.hedged.L} & \todo{yes/no} \\
+XLK & \todo{one sentence} & \pn{XLK.P} & \pv{XLK.hedged.Pstar} & \pv{XLK.hedged.L} & \todo{yes/no} \\
+\midrule
+Book & \todo{each fund keeps its own hedge?} & \pn{book.premium} & \pv{book.Pstar} & \pv{book.L} & \todo{yes/no} \\
+\bottomrule
+\end{tabularx}
+\end{table}

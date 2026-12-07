@@ -1,0 +1,40 @@
+% Return and distribution model (T4, T10).
+\section{Return and distribution model}
+\label{sec:model}
+
+\todo{The model in two sentences: GJR-GARCH(1,1) with Student-$t$ errors fitted by maximum
+likelihood to daily total returns over each fund's full history, simulated in gross-return form
+so that the no-risk-premia drift holds exactly on every path. Why this model over the
+alternatives (DECISIONS.md, ``Return model for the forward simulation'').}
+
+\begin{table}[h]
+\centering\small
+\caption{GJR-GARCH-$t$ fits through 19 November 2026 (\texttt{scripts/03\_fit\_returns.py});
+volatilities annualized, robust standard errors in brackets.}
+\label{tab:garch}
+\begin{tabular}{l r r r r r r}
+\toprule
+Fund & Vol.\ at start (\%) & Long-run vol.\ (\%) & Persistence & Half-life (days) & $\nu$ & Asymmetry \\
+\midrule
+VTI & \pn{VTI.garch.sigma1_ann} & \pn{VTI.garch.uncond_vol_ann} & \pn{VTI.garch.persistence} & \pn{VTI.garch.half_life} & \pv{VTI.garch.nu} & \pv{VTI.garch.asym} \\
+GLD & \pn{GLD.garch.sigma1_ann} & \pn{GLD.garch.uncond_vol_ann} & \pn{GLD.garch.persistence} & \pn{GLD.garch.half_life} & \pv{GLD.garch.nu} & \pv{GLD.garch.asym} \\
+XLK & \pn{XLK.garch.sigma1_ann} & \pn{XLK.garch.uncond_vol_ann} & \pn{XLK.garch.persistence} & \pn{XLK.garch.half_life} & \pv{XLK.garch.nu} & \pv{XLK.garch.asym} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the holdout of one-step-ahead forecasts from 22 November 2021 to 19 November 2026
+(\pn{VTI.holdout.n} days per fund), the GJR-$t$ model beats constant-volatility normal returns
+by \pn{VTI.holdout.ll_gain_vs_const_normal}, \pn{GLD.holdout.ll_gain_vs_const_normal} and
+\pn{XLK.holdout.ll_gain_vs_const_normal} log-likelihood points for VTI, GLD and XLK. Its 1\% value
+at risk is breached on \pn{VTI.holdout.left1_rate}\%, \pn{GLD.holdout.left1_rate}\% and
+\pn{XLK.holdout.left1_rate}\% of days.
+
+\begin{figure}[h]
+\centering
+\outfig{0.85\linewidth}{returns_condvol.png}{conditional volatility of each fund}
+\caption{Fitted conditional volatility through 19 November 2026.}
+\end{figure}
+
+\todo{Distributions (T10): projected 2027 ex-dates and yields per fund, and why a higher
+distribution raises the put's value under the no-risk-premia drift.}

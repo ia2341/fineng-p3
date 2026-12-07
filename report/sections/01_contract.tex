@@ -1,0 +1,49 @@
+% The contract, the account and the objective, from the handout (sections 2 to 4).
+\section{The contract, the account and the objective}
+
+On Thursday 19 November 2026 the desk sold one over-the-counter put on each of VTI, GLD and
+XLK. Each is written on the reference level $I_t = 100\,S_t/S_0$, where $S_t$ is the fund's
+official close, adjusted for splits but not for distributions. One point of $I$ is one dollar, and
+every result below is in dollars per contract. Each put has strike $K = \pn{contract.K}$, can be
+exercised at any of the $N = \pn{contract.N}$ closes after the trade date, and dies at the first
+close $t \ge 1$ with $I_t \ge B$.
+
+\begin{table}[h]
+\centering\small
+\caption{Contract terms (handout, section 2).}
+\label{tab:terms}
+\begin{tabular}{l r r r}
+\toprule
+Fund & $S_0$ (USD) & Knock-out level $B$ & Premium $P$ (USD) \\
+\midrule
+VTI & \pn{VTI.S0} & \pn{VTI.B} & \pn{VTI.P} \\
+GLD & \pn{GLD.S0} & \pn{GLD.B} & \pn{GLD.P} \\
+XLK & \pn{XLK.S0} & \pn{XLK.B} & \pn{XLK.P} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The desk hedges each put with its fund and cash only, trading at closes. Each trade costs
+$c = \pn{contract.c_bp}$ basis points of the value traded, cash earns and pays
+$r = \pn{contract.r_pct}\%$ a year continuously compounded, and a distribution is credited to
+(or charged on) the position held into its ex-date. The account recursion and the final balance
+$W$, in trade-date dollars, are those of the handout's section 3; \texttt{src/engine.py}
+implements them line by line.
+
+Each hedge is chosen to minimize $L = -E[W] + \tfrac{\gamma}{2}\,\mathrm{Var}(W)$ with
+$\gamma = \pn{contract.gamma}$ per dollar. In the course's notation this is an absolute risk
+aversion (the lectures' $\Gamma$), and $L$ is minus the certainty equivalent of exponential
+utility to second order. With $X = W - P$, the required premium is
+$\Pstar = -E[X] + \tfrac{\gamma}{2}\mathrm{Var}(X)$, so $L = \Pstar - P$ and the premium was
+enough exactly when $L \le 0$. Expectations assume no risk premia: given what is known at a
+close, the fund's total return earns $r$ in expectation. We call this the no-risk-premia model,
+not a risk-neutral measure, because with daily trading, fat tails and costs the market is
+incomplete and no single pricing measure is implied.
+
+Because the discounted gains from holding the fund have mean zero under that model,
+\[
+\Pstar = \underbrace{E\!\left[e^{-r u_\tau}(K - I_\tau)^+\right]}_{\text{expected payout}}
+ + \underbrace{E[\text{discounted costs}]}_{\text{hedging costs}}
+ + \underbrace{\tfrac{\gamma}{2}\mathrm{Var}(W)}_{\text{risk left}},
+\]
+the split reported for every fund in Section~\ref{sec:premium}.

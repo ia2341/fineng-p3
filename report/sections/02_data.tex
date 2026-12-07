@@ -1,0 +1,32 @@
+% Data (AGENTS.md: which data, over which dates, went into each estimate).
+\section{Data}
+\label{sec:data}
+
+Daily closes and distributions come from Yahoo Finance, retrieved on 5 December 2026, and the
+3-month Treasury bill rate (DTB3) from FRED, retrieved on 28 November 2026
+(\texttt{data/raw/SOURCES.md} lists each file with its hash). Every estimate uses data up to and
+including the close of 19 November 2026; the loader drops later rows and asserts it.
+
+\begin{table}[h]
+\centering\small
+\caption{Daily total returns used, through 19 November 2026 (\texttt{scripts/01\_check\_data.py}).}
+\label{tab:data}
+\begin{tabular}{l r r r r}
+\toprule
+Fund & First year & Daily returns & Ex-dates & Flagged outliers (kept) \\
+\midrule
+VTI & \pn{data.VTI.first_date_year} & \pn{data.VTI.n_returns} & \pn{data.VTI.n_distributions} & \pn{data.VTI.n_outliers} \\
+GLD & \pn{data.GLD.first_date_year} & \pn{data.GLD.n_returns} & \pn{data.GLD.n_distributions} & \pn{data.GLD.n_outliers} \\
+XLK & \pn{data.XLK.first_date_year} & \pn{data.XLK.n_returns} & \pn{data.XLK.n_distributions} & \pn{data.XLK.n_outliers} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The checks in \texttt{outputs/tables/data\_checks.csv} (\pn{data.checks.n} in all,
+\pn{data.checks.n_fail} failed) cover the trading calendar, duplicates, outliers, the XLK split of
+December 2025, distributions against Yahoo's adjusted close, the price drop on each ex-date, a
+second source for the close, and DTB3. On 19 November 2026 DTB3 was
+\pn{data.DTB3.r_cc_at_cutoff}\% a year continuously compounded.
+
+\todo{One paragraph on what the checks found and what was kept, from DECISIONS.md, ``Data checks,
+and what was kept''.}

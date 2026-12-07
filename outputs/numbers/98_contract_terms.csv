@@ -1,0 +1,16 @@
+key,value,se,unit,fmt,description,script,source_file
+contract.K,85.0,,USD,.0f,"Strike, all funds",98_contract_terms,config.toml
+contract.r_pct,3.71,,percent,.2f,Continuously compounded cash rate per year,98_contract_terms,config.toml
+contract.c_bp,50.0,,bp,.0f,Trading cost on the value traded,98_contract_terms,config.toml
+contract.gamma,0.2,,per USD,.1f,Risk aversion in L = -E[W] + (gamma/2) Var(W),98_contract_terms,config.toml
+contract.N,251.0,,trading days,.0f,Closes after the trade date,98_contract_terms,config.toml
+VTI.S0,352.41,,USD,.2f,VTI close on 19 Nov 2026,98_contract_terms,config.toml
+VTI.B,112.0,,USD,.0f,VTI knock-out level,98_contract_terms,config.toml
+VTI.P,3.2,,USD,.2f,VTI premium received,98_contract_terms,config.toml
+GLD.S0,335.18,,USD,.2f,GLD close on 19 Nov 2026,98_contract_terms,config.toml
+GLD.B,114.0,,USD,.0f,GLD knock-out level,98_contract_terms,config.toml
+GLD.P,3.04,,USD,.2f,GLD premium received,98_contract_terms,config.toml
+XLK.S0,160.69,,USD,.2f,XLK close on 19 Nov 2026,98_contract_terms,config.toml
+XLK.B,118.0,,USD,.0f,XLK knock-out level,98_contract_terms,config.toml
+XLK.P,6.43,,USD,.2f,XLK premium received,98_contract_terms,config.toml
+book.premium,12.67,,USD,.2f,Premium received for the three contracts,98_contract_terms,config.toml

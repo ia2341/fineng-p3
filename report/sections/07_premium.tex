@@ -1,0 +1,25 @@
+% Item 3: required premium against the premium received (T14).
+\section{Required premium}
+\label{sec:premium}
+
+\begin{table}[h]
+\centering\small
+\caption{Required premium \Pstar\ under the chosen hedge, split into what it pays for.
+Dollars per contract; standard errors in brackets.}
+\label{tab:premium}
+\begin{tabular}{l r r r r r r}
+\toprule
+Fund & $P$ & \Pstar & Expected payout & Hedging costs & Risk left & $\Pstar - P$ \\
+\midrule
+VTI & \pn{VTI.P} & \pv{VTI.hedged.Pstar} & \pn{VTI.hedged.Pstar_payoff} & \pn{VTI.hedged.Pstar_costs} & \pn{VTI.hedged.Pstar_risk} & \pv{VTI.hedged.L} \\
+GLD & \pn{GLD.P} & \pv{GLD.hedged.Pstar} & \pn{GLD.hedged.Pstar_payoff} & \pn{GLD.hedged.Pstar_costs} & \pn{GLD.hedged.Pstar_risk} & \pv{GLD.hedged.L} \\
+XLK & \pn{XLK.P} & \pv{XLK.hedged.Pstar} & \pn{XLK.hedged.Pstar_payoff} & \pn{XLK.hedged.Pstar_costs} & \pn{XLK.hedged.Pstar_risk} & \pv{XLK.hedged.L} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Was each premium enough ($L \le 0$), by how many standard errors, and would we write the
+same option again at that price? Listed put prices are no guide here (handout section 5): an
+out-of-the-money put pays in high state-price states and its market price carries a risk premium
+(1130 Lecture, ``Option prices with tail risk''), while \Pstar\ prices this desk's own costs and
+residual risk.}

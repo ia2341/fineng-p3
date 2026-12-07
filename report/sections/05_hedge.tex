@@ -1,0 +1,34 @@
+% Item 1: how we hedge each option, and why this design over the alternatives (T14).
+\section{Hedge design}
+\label{sec:hedge}
+
+Every candidate in \texttt{src/policies.py} was tuned on the \texttt{train} paths and is reported
+on independent \texttt{test} paths drawn with common random numbers, so differences between
+candidates carry paired standard errors. When two candidates differ in $L$ by less than two
+standard errors we keep the simpler one.
+
+\todo{The candidates in one paragraph: unhedged; daily delta; a fixed no-trade band (the
+one-asset case of the course's tuned-penalty rule, 1116 Lecture, ``Approximate DP: tuning the
+penalty''); the Whalley--Wilmott band; Leland's adjusted-volatility delta; a scaled delta in a
+band. Which volatility each reads the lattice delta at.}
+
+\subsection{VTI}
+\todo{The chosen hedge in one sentence, and why it beat the runner-up.} Its advantage in $L$ over
+the runner-up is \pv{VTI.select.dL_runner_up} dollars.
+\outtable{hedge_candidates_VTI_report}{candidate hedges for VTI on the test paths}
+
+\subsection{GLD}
+\todo{The chosen hedge in one sentence, and why it beat the runner-up.} Its advantage in $L$ over
+the runner-up is \pv{GLD.select.dL_runner_up} dollars.
+\outtable{hedge_candidates_GLD_report}{candidate hedges for GLD on the test paths}
+
+\subsection{XLK}
+\todo{The chosen hedge in one sentence, and why it beat the runner-up.} Its advantage in $L$ over
+the runner-up is \pv{XLK.select.dL_runner_up} dollars.
+\outtable{hedge_candidates_XLK_report}{candidate hedges for XLK on the test paths}
+
+\begin{figure}[h]
+\centering
+\outfig{0.85\linewidth}{hedge_frontier.png}{expected cost against SD$(W)$ for every candidate, per fund}
+\caption{Cost and leftover risk of each candidate hedge.}
+\end{figure}

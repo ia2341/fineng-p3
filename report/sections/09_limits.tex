@@ -1,0 +1,27 @@
+% Item 5: when the hedge works as intended and when not to rely on it (T17).
+\section{Limits of the hedge}
+\label{sec:limits}
+
+\begin{table}[h]
+\centering\small
+\caption{\Pstar\ under the chosen hedge when one input changes (dollars per contract).}
+\label{tab:sensitivity}
+\begin{tabular}{l r r r}
+\toprule
+Change & VTI & GLD & XLK \\
+\midrule
+Base case & \pn{VTI.hedged.Pstar} & \pn{GLD.hedged.Pstar} & \pn{XLK.hedged.Pstar} \\
+Starting volatility $+25\%$ & \pn{VTI.sens.Pstar_vol_up} & \pn{GLD.sens.Pstar_vol_up} & \pn{XLK.sens.Pstar_vol_up} \\
+Starting volatility $-25\%$ & \pn{VTI.sens.Pstar_vol_down} & \pn{GLD.sens.Pstar_vol_down} & \pn{XLK.sens.Pstar_vol_down} \\
+Filtered historical simulation & \pn{VTI.sens.Pstar_fhs} & \pn{GLD.sens.Pstar_fhs} & \pn{XLK.sens.Pstar_fhs} \\
+Holder exercises only at $N$ & \pn{VTI.sens.Pstar_european} & \pn{GLD.sens.Pstar_european} & \pn{XLK.sens.Pstar_european} \\
+Distributions halved & \pn{VTI.sens.Pstar_dist_half} & -- & \pn{XLK.sens.Pstar_dist_half} \\
+Distributions $\times 1.5$ & \pn{VTI.sens.Pstar_dist_up} & -- & \pn{XLK.sens.Pstar_dist_up} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{When the hedge works as intended and when not to rely on it: overnight gaps (the hedge
+trades only at closes), volatility outside the fitted model, a holder who exercises better than
+our rule (its value is a lower bound), changes in distributions, the cost level, and the left tail
+the payoff sits in, 15\% below spot. Each with the number above that bounds it.}

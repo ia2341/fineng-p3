@@ -1,0 +1,35 @@
+% Item 6: the three contracts in one book, and further advice (T16).
+\section{The three contracts as one book}
+\label{sec:book}
+
+Because $W_{\mathrm{book}} = W_{\mathrm{VTI}} + W_{\mathrm{GLD}} + W_{\mathrm{XLK}}$,
+\[
+\Pbook = \Pstar_{\mathrm{VTI}} + \Pstar_{\mathrm{GLD}} + \Pstar_{\mathrm{XLK}}
+ + \gamma \sum_{i<j} \mathrm{Cov}(W_i, W_j),
+\]
+so correlated residuals make the book cost more than the three contracts priced alone.
+
+\begin{table}[h]
+\centering\small
+\caption{The book against the premium received (dollars).}
+\label{tab:book}
+\begin{tabular}{l r}
+\toprule
+Premium received & \pn{book.premium} \\
+Sum of \Pstar\ priced alone & \pn{book.sum_Pstar} \\
+$\gamma\,\mathrm{Cov}$ terms: VTI--GLD & \pn{book.cov.VTI_GLD} \\
+\phantom{$\gamma\,\mathrm{Cov}$ terms:} VTI--XLK & \pn{book.cov.VTI_XLK} \\
+\phantom{$\gamma\,\mathrm{Cov}$ terms:} GLD--XLK & \pn{book.cov.GLD_XLK} \\
+\Pbook & \pv{book.Pstar} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{How the joint paths were built (common-date residuals or a correlation model, over which
+dates); how the book fared in stressed windows (2008, February--March 2020), from
+\texttt{outputs/tables/book\_stress\_report.csv}.}
+\outtable{book_stress_report}{the book in stressed historical windows}
+
+\subsection{Further advice}
+\todo{Whether to price these contracts one at a time or as a book; which inputs would change the
+verdict; triggers for reviewing the hedge.}
