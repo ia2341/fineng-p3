@@ -442,3 +442,104 @@ Format: decision, alternatives considered, test and result (script, output file,
 - Test and result: exploratory, unhedged and European at step 1 (not reported numbers). SE of mean X with blocks of 63, 126, 251 and 502 trade dates: VTI 0.435, 0.587, 0.705, 0.747; GLD 0.184, 0.242, 0.266, 0.287; XLK 0.412, 0.502, 0.577, 0.585. The SE rises until a block covers a contract's life and then levels off. Newey-West with 251 lags gives 0.703, 0.272 and 0.585; the iid SE (0.058, 0.026, 0.055) is 10 to 12 times too small. Non-overlapping annual contracts (18 to 24 per fund) depend on which day of the year is kept: across four offsets VTI's mean X runs from -0.20 to -1.53 and its SE from 0.19 to 1.53. Tests: iid data gives sd/sqrt(n) within 15%; an AR(1) with coefficient 0.95 gives more than 3 times the iid SE and is within 35% of the long-run SE; the GLD smoke test has the block SE above twice the iid SE and within 50% of Newey-West. With 18 to 24 years per fund the SE is itself uncertain; quote n_blocks next to it.
 - Status: proposed; pending team confirmation.
 - Decided by: proposed by Claude (agent in Ishaan Agrawal's session); to be confirmed by a named team member. AI involvement: Claude Opus 5.5, `ai_notebook/2026-12-07_claude_13_t12_backtest_harness.md`.
+
+### 2026-12-07 - Filtered historical simulation in the path simulator (task A5)
+- Decision: `src/simulate.py` takes an `FHSVol` as `vol` in `simulate_paths` and `simulate_paths_with_info`, with no change to their signatures. The paths follow the same gross-return form and the same GJR-GARCH(1,1) recursion as the GJR-t paths, with the fund's confirmed `gjr_t` full-history parameters (`src.models.load_garch_params`), started at sigma1 of 19 Nov 2026. The innovation z_t is drawn i.i.d. with replacement from the fund's standardized residuals (next entry) by `rng.integers(0, m, n)`, one call per close on the main stream. A bad draw (a level that would be zero or negative) is counted and redrawn from the generator spawned at the start, as before. `SimInfo.model` is `"fhs"` and `SimInfo.nu` is nan, since the draws come from no parametric distribution; the t fit's nu is `FHSVol.params.nu`. `fhs_vol(fund)` builds the spec; `standardized_residual_set(fund)` exposes the residuals with their dates. This is the one-step model scored as `fhs_gjr_t` on the 2021 to 2026 holdout (`src.models.forecast_from_fit(..., fhs=True)`): the same filter, the same residual (r - mu_fit) / s in decimal units, and the same standardization.
+- Alternatives considered: a smoothed bootstrap (a residual plus Gaussian noise of Silverman's bandwidth, rescaled), which is the kernel density whose likelihood the holdout scored, but needs a second draw per step and extends the tails past anything observed; the plain bootstrap is the empirical distribution whose quantiles gave the holdout's VaR coverage. `rng.choice(resid, n)`, which draws the same way but hides the index call. Redrawing bad draws from the main stream, rejected for the same reason as in the T5 entry.
+- Test and result: `tests/test_simulate.py`, 18 new tests, all 36 in the file pass in about 3 s.
+  - Constant-volatility and GJR-t paths are unchanged: in this container the sha256 of the I, sigma and dist arrays matched main at 91243c0 for six path sets, including XLK's fitted GJR-t on 20,000 paths with 5 bad draws. `test_constant_and_garch_paths_match_main` pins stored values from main to 1e-12 relative.
+  - With a nonzero distribution schedule, the mean of (I_t + dist_t) / (growth_t I_{t-1}) is within 5 SE of 1 at every close on 20,000 FHS paths; the pooled innovations have mean 0 and variance 1 within 5 SE.
+  - Every recovered innovation is a member of the residual set (within 1e-9). Replaying `rng.integers(0, m, n)` on a fresh copy of the generator reproduces every innovation except the bad draws, which are exactly the entries that would have left a non-positive level.
+  - The variance recursion matches a hand computation to 1e-10, for the fitted and the persistence-matched recursion; the same `rng(...)` call gives the same paths; the cutoff, window and standardization checks are in the next entry.
+  - An `LSMCRule` with basis `"x3_sigma"` fits and runs on FHS paths, a `FixedBand` policy passes `paths.sigma` to its target, and `run_account` accepts the result.
+  - Eight code mutations were each caught: no demeaning, ddof = 1, t draws in FHS mode, indices from 0 to m - 2, fitted instead of matched recursion, redraws from the main stream, the window's end date ignored, and an inverted persistence scale.
+  - Bad draws: with bounded residuals a draw is bad only if sigma_{t-1} > 1 / |min z|, which is 0.139 a day for VTI, 0.129 for GLD and 0.155 for XLK. On 50,000 XLK paths (`rng("test", "XLK")`, `q_schedule("XLK")`), sigma exceeded 0.155 at 50,527 of 12,550,000 steps (0.40%), on 1,488 paths, and 122 draws were bad (1.0e-5 of all draws, at most 3 redraw rounds). With the persistence-matched recursion: 18,085 steps on 619 paths, 35 bad draws. GJR-t on the same seed: 12 bad draws.
+- Status: proposed; pending team review.
+- Decided by: proposed by Claude (agent, AI notebook session 16) at Ishaan Agrawal's request; pending team review. AI involvement: Claude Opus 5.5, `ai_notebook/2026-12-07_claude_16_t5_fhs.md`.
+
+### 2026-12-07 - FHS residual set: the fit window's filter residuals, demeaned and rescaled exactly
+- Decision: the residual set is z = (r - mu_fit) / s from `src.models.standardized_residuals` over every daily total return of `src.data.load_fund` from the fit's first return date to its last, 19 Nov 2026: VTI 6,395 returns from 18 Jun 2001, GLD 5,535 from 19 Nov 2004, XLK 7,020 from 23 Dec 1998. The set is then demeaned and divided by its population SD, as `forecast_from_fit(fhs=True)` did for the holdout, so the bootstrap distribution has mean 0 and variance 1 to 1e-16 and the drift condition holds exactly in expectation. `fhs_vol(fund, window=...)` accepts the other fits in `garch_fits.csv` ("10y", and "from2003" for XLK), with parameters and residuals from the same fit; no residual window shorter than the fit's is offered.
+- Alternatives considered:
+  - Raw residuals. Their mean is -0.035 (VTI), -0.010 (GLD) and -0.030 (XLK), because mu_fit is the t fit's location, above the sample mean. Left in, VTI's mean shock at sigma1 would be -0.035 x 1.77% = -0.06% a day, and about -11% over the contract at VTI's forecast average volatility of 19.8% a year, which breaks the drift condition. Their population SDs are 1.0014, 0.9952 and 1.0004, so rescaling changes the variance by at most 1% (GLD) and keeps sigma the conditional SD.
+  - Recent residuals with full-history parameters. Never scored. The holdout scored FHS on the 10-year fit against the full-history fit, and full history won for each fund: total log-likelihood 4,047.3 against 4,035.6 (VTI), 3,905.3 against 3,900.7 (GLD), 3,456.9 against 3,436.5 (XLK) (`outputs/tables/return_model_holdout.csv`). The 10-year residual sets are also more skewed to the left (next entry), which would lengthen volatility shocks further.
+- Test and result: `tests/test_simulate.py`. The residuals equal `standardized_residuals` exactly and r = z s + mu_fit to 1e-15; the dates are the window's returns in order, the last on 19 Nov 2026; mean and variance after standardizing are within 1e-12 of 0 and 1; a fit window ending after 19 Nov 2026 is refused; a loader that leaks a 20 Nov 2026 return trips the cutoff assertion; a refit ending 19 Nov 2021 gets residuals through that date only; a fit window whose first date has no return is refused. From the table, `standardized_residual_set` asserts that the count equals the fit's n in `garch_fits.csv` and that its filter's forecast after the last return equals the fit's sigma1 to 1e-8 relative (observed: 1e-15).
+- Status: proposed; pending team review.
+- Decided by: proposed by Claude (agent, AI notebook session 16) at Ishaan Agrawal's request; pending team review. AI involvement: Claude Opus 5.5, `ai_notebook/2026-12-07_claude_16_t5_fhs.md`.
+
+### 2026-12-07 - FHS variance dynamics: i.i.d. residuals lengthen volatility shocks for VTI and XLK
+- Decision (proposed): keep two FHS variants in code. `fhs_vol(f)` (default) runs the fitted recursion unchanged, as task A5 specified. `fhs_vol(f, match_persistence=True)` multiplies asym in the simulated recursion by 0.5 / E[z^2 1{z<0}] (VTI 0.884, GLD 0.951, XLK 0.918), so that the expected variance path equals the GJR-t fit's. Proposal for T17: register `F.sens.Pstar_fhs` with the matched variant, which changes only the shape of the one-day innovation, the feature the holdout favoured; report the default variant as a second row if time allows. The team chooses.
+- Why the variants differ: with i.i.d. z, E[s2_{t+1} | s2_t] = omega + phi s2_t with phi = alpha + asym E[z^2 1{z<0}] + beta. The symmetric t has E[z^2 1{z<0}] = 1/2, so phi is the fit's persistence. The standardized residuals have 0.566 (SE 0.024) for VTI, 0.526 (0.024) for GLD and 0.545 (0.020) for XLK. So the default variant has phi 0.9957 against the fit's 0.9821 for VTI (long-run volatility 34.4% a year against 16.8%, half-life of a shock 163 trading days against 38), 0.9956 against 0.9966 for GLD (21.4% against 24.1%), and 1.0001 against 0.9941 for XLK, which has no finite long-run variance.
+- Evidence against the default variant's dynamics: in the fund's own history the residuals are not i.i.d. Large negative residuals come mostly in calm periods. E[z^2 1{z<0}] is 0.679 in the lowest third of filtered volatility and 0.474 in the highest for VTI (difference 0.206, SE 0.062), 0.623 and 0.475 for XLK (0.148, SE 0.050), and 0.550 and 0.565 for GLD (no difference, t = -0.2). Weighted by the filtered variance, as the recursion weights them, the in-sample moment is 0.522 (VTI), 0.524 (GLD) and 0.502 (XLK), close to the t's 1/2. Resampling breaks this link and feeds calm-period crashes into high-volatility states. The filtered volatility averaged 19.3% (VTI) and 26.4% (XLK) a year over the fit windows, against the default variant's 34.4% and unbounded.
+- Alternatives considered: the default variant alone (A5's specification); matching through alpha (VTI's alpha is 0, so it would go negative) or through beta (shortens the memory of all shocks, not only the response to falls); a bootstrap that draws from residuals with filtered volatility near the path's current sigma (keeps the link seen in the data, but each volatility bin needs its own standardization to keep the drift condition, and the bins add a tuning choice).
+- Test and result: `test_fhs_persistence_is_the_mean_variance_update` checks phi as the exact mean over the residual set of the next variance, for both variants. Exploratory comparison, not registered (snippets below the table): per fund, 50,000 paths with `q_schedule(f)` from `rng("test", f)` under each model; European knock-out put from `EuropeanRule` and `option_value`; SEs from the paths; quantile SEs from order statistics; vol is the root mean square of sigma at close 250, annualized. GJR-t and FHS draw different kinds of random numbers from the same seed, so they share no common random numbers and their differences carry independent-sample SEs; the two FHS variants share their index draws.
+
+  | Fund | Model | European value | E[I_N] | I_N 1% | I_N 5% | I_N 50% | Days below -5% | Vol at close 250 |
+  |---|---|---|---|---|---|---|---|---|
+  | VTI | GJR-t | 1.626 (0.028) | 102.51 (0.08) | 49.2 (0.7) | 71.6 (0.3) | 103.86 (0.09) | 0.336% (0.005) | 16.8% |
+  | VTI | FHS, fitted recursion | 2.293 (0.038) | 102.69 (0.09) | 32.1 (0.9) | 65.3 (0.3) | 105.21 (0.08) | 0.847% (0.010) | 25.5% |
+  | VTI | FHS, matched | 1.514 (0.027) | 102.69 (0.08) | 50.4 (0.9) | 72.7 (0.2) | 104.30 (0.09) | 0.409% (0.005) | 16.7% |
+  | GLD | GJR-t | 1.677 (0.022) | 103.50 (0.13) | 56.3 (0.4) | 69.9 (0.2) | 99.68 (0.11) | 0.605% (0.006) | 24.5% |
+  | GLD | FHS, fitted recursion | 1.673 (0.023) | 103.82 (0.12) | 57.6 (0.3) | 70.6 (0.2) | 100.69 (0.12) | 0.562% (0.005) | 22.5% |
+  | GLD | FHS, matched | 1.833 (0.024) | 103.82 (0.12) | 55.3 (0.5) | 69.2 (0.2) | 100.52 (0.11) | 0.657% (0.006) | 24.3% |
+  | XLK | GJR-t | 4.443 (0.054) | 103.38 (0.14) | 19.3 (0.7) | 49.7 (0.4) | 104.18 (0.15) | 1.982% (0.016) | 31.6% |
+  | XLK | FHS, fitted recursion | 5.419 (0.065) | 103.33 (0.16) | 5.9 (0.6) | 39.1 (0.4) | 105.54 (0.15) | 3.046% (0.022) | 45.6% |
+  | XLK | FHS, matched | 4.460 (0.055) | 103.31 (0.14) | 17.0 (0.7) | 49.4 (0.4) | 104.95 (0.16) | 2.092% (0.017) | 30.2% |
+
+  Against GJR-t, the default variant moves the European value by +0.667 (SE 0.047, +41%) for VTI, -0.004 (0.032) for GLD and +0.976 (0.084, +22%) for XLK; the matched variant by -0.113 (0.039, -7%), +0.156 (0.033, +9%) and +0.016 (0.077). Most of the default variant's increase comes from the volatility path, not the tail shape; with the volatility path held to the fit's, the residual shape alone still moves VTI's and GLD's values by 2.9 and 4.8 SE, in opposite directions. Every E[I_N] is within 2.3 SE of its exact value 100 x product of (growth_t - q_t): 102.62 (VTI), 103.78 (GLD), 103.24 (XLK). For reference, the share of historical days with a total return below -5% is 0.31% (VTI, 2001 to 2026), 0.24% (GLD) and 0.64% (XLK); the forward year starts at higher volatility than the historical average, so the simulated shares should be higher.
+
+  Snippets that reproduce these numbers, run from the repository root with `PYTHONPATH=. OMP_NUM_THREADS=1 python3 <file>`. The comparison (nine path sets of 50,000, about 7 s) prints fund, model, European value and SE, mean I_N and SE, the 1%, 5% and 50% quantiles of I_N with SEs, the percentage of days below -5% and its SE, the volatility at close 250, `SimInfo.n_bad`, and the steps with sigma above `bad_sigma`:
+
+  ```python
+  import math, numpy as np
+  from src.config import rng, fund, CONTRACT, FUNDS
+  from src.trading_calendar import contract_calendar
+  from src.distributions import q_schedule
+  from src.models import load_garch_params
+  from src.simulate import fhs_vol, simulate_paths_with_info
+  from src.exercise import EuropeanRule, option_value
+
+  cal = contract_calendar(); N = cal.N; n = 50_000
+
+  def qse(x, p):  # quantile and half the 68% order-statistic interval
+      xs = np.sort(x); k = len(xs); c = math.sqrt(k * p * (1 - p))
+      return round(float(np.quantile(x, p)), 2), round(float((xs[min(int(k * p + c), k - 1)] - xs[max(int(k * p - c), 0)]) / 2), 2)
+
+  for f in FUNDS:
+      terms, q = fund(f), q_schedule(f, cal)
+      for name, vol in [("gjr_t", load_garch_params(f)), ("fhs", fhs_vol(f)),
+                        ("fhs_matched", fhs_vol(f, match_persistence=True))]:
+          paths, si = simulate_paths_with_info(n, cal, CONTRACT["r"], q, vol, rng("test", f))
+          val, se, _ = option_value(paths, EuropeanRule().end(paths, terms["B"], terms["K"]), terms["K"])
+          IN = paths.I[N]
+          share = ((paths.I[1:] + paths.dist[1:]) / paths.I[:-1] - 1 < -0.05).mean(axis=0)
+          vol250 = math.sqrt((paths.sigma[250] ** 2).mean() * 252)
+          at_risk = None if name == "gjr_t" else int((paths.sigma[:-1] > vol.bad_sigma).sum())
+          print(f, name, round(val, 4), round(se, 4), round(IN.mean(), 3), round(IN.std(ddof=1) / math.sqrt(n), 3),
+                [qse(IN, a) for a in (.01, .05, .5)], round(share.mean() * 100, 3),
+                round(share.std(ddof=1) / math.sqrt(n) * 100, 3), round(vol250, 3), si.n_bad, at_risk)
+  ```
+
+  The residual facts above (count, raw mean and SD, E[z^2 1{z<0}] and its SE, both persistences, the moment in the calmest and most volatile thirds and the SE of their difference, the variance-weighted moment, the average filtered volatility):
+
+  ```python
+  import math, numpy as np, pandas as pd
+  from src import data as D, models as M
+  from src.config import FUNDS
+  for f in FUNDS:
+      p = M.load_garch_params(f)
+      r = D.load_fund(f).set_index("date")["total_ret"].dropna()
+      w = r[(r.index >= pd.Timestamp(p.fit_start)) & (r.index <= pd.Timestamp(p.fit_end))].to_numpy()
+      s, _ = M.filter_variance(p, w)
+      z = M.standardized_residuals(p, w); e = w - p.mu_fit
+      zs = (z - z.mean()) / z.std(); y = zs ** 2 * (zs < 0)
+      lab = np.digitize(s, np.quantile(s, [1 / 3, 2 / 3]))
+      lo, hi = y[lab == 0], y[lab == 2]
+      phi_t = p.alpha + p.asym / 2 + p.beta; phi_f = p.alpha + p.asym * y.mean() + p.beta
+      print(f, len(w), round(z.mean(), 4), round(z.std(), 4), round(y.mean(), 4),
+            round(y.std(ddof=1) / math.sqrt(y.size), 4), round(phi_t, 5), round(phi_f, 5),
+            round(lo.mean(), 3), round(hi.mean(), 3),
+            round(math.sqrt(lo.var(ddof=1) / lo.size + hi.var(ddof=1) / hi.size), 3),
+            round(np.sum(e ** 2 * (e < 0)) / np.sum(s ** 2), 4), round(math.sqrt(np.mean(s ** 2) * 252), 3))
+  ```
+- Status: proposed; pending team review. T17 needs the team's choice before it registers `F.sens.Pstar_fhs`.
+- Decided by: proposed by Claude (agent, AI notebook session 16) at Ishaan Agrawal's request; pending team review. AI involvement: Claude Opus 5.5, `ai_notebook/2026-12-07_claude_16_t5_fhs.md`.
