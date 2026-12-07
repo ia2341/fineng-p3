@@ -1,0 +1,19 @@
+key,value,se,unit,fmt,description,script,source_file
+book.joint.n_days,5535.0,,days,.0f,"Dates on which VTI, GLD and XLK all have a return, 2004-11-19 to 2026-11-19",09_book,outputs/tables/book_joint_model.csv
+book.joint.first_year,2004.0,,year,.0f,First year of the common history behind the joint model (GLD's first return),09_book,outputs/tables/book_joint_model.csv
+book.corr.VTI_GLD,0.09047963767769729,0.029357620189716216,,.3f,"Copula correlation VTI-GLD: normal scores of the GJR-GARCH-t residuals, 2004-11-19 to 2026-11-19 (block-bootstrap SE)",09_book,outputs/tables/book_joint_model.csv
+book.corr_recent.VTI_GLD,0.21027783191267907,0.05847517546014281,,.3f,"Copula correlation VTI-GLD, normal scores, last 5 years (2021-11-22 to 2026-11-19)",09_book,outputs/tables/book_joint_model.csv
+book.coexceed.VTI_GLD.lower1_ratio,2.9817156764099404,1.7207471714594404,,.2f,"Days with both VTI and GLD residuals below their 1% quantile, over the Gaussian copula's expected count (3 against 1.0)",09_book,outputs/tables/book_joint_model.csv
+book.coexceed.VTI_GLD.lower5_ratio,1.663486741163466,0.2616304060634107,,.2f,"Days with both VTI and GLD residuals below their 5% quantile, over the Gaussian copula's expected count (33 against 19.8)",09_book,outputs/tables/book_joint_model.csv
+book.corr.VTI_XLK,0.8730238971787228,0.006057944079689706,,.3f,"Copula correlation VTI-XLK: normal scores of the GJR-GARCH-t residuals, 2004-11-19 to 2026-11-19 (block-bootstrap SE)",09_book,outputs/tables/book_joint_model.csv
+book.corr_recent.VTI_XLK,0.8764875390833158,0.013888826381865503,,.3f,"Copula correlation VTI-XLK, normal scores, last 5 years (2021-11-22 to 2026-11-19)",09_book,outputs/tables/book_joint_model.csv
+book.coexceed.VTI_XLK.lower1_ratio,1.3295785541780503,0.1335496147978667,,.2f,"Days with both VTI and XLK residuals below their 1% quantile, over the Gaussian copula's expected count (36 against 27.1)",09_book,outputs/tables/book_joint_model.csv
+book.coexceed.VTI_XLK.lower5_ratio,1.0906306481671262,0.03870161559213581,,.2f,"Days with both VTI and XLK residuals below their 5% quantile, over the Gaussian copula's expected count (179 against 164.1)",09_book,outputs/tables/book_joint_model.csv
+book.corr.GLD_XLK,0.05260788102203201,0.026511323057572377,,.3f,"Copula correlation GLD-XLK: normal scores of the GJR-GARCH-t residuals, 2004-11-19 to 2026-11-19 (block-bootstrap SE)",09_book,outputs/tables/book_joint_model.csv
+book.corr_recent.GLD_XLK,0.14701023407909913,0.050481965940640805,,.3f,"Copula correlation GLD-XLK, normal scores, last 5 years (2021-11-22 to 2026-11-19)",09_book,outputs/tables/book_joint_model.csv
+book.coexceed.GLD_XLK.lower1_ratio,2.5262726552677908,1.977191362409673,,.2f,"Days with both GLD and XLK residuals below their 1% quantile, over the Gaussian copula's expected count (2 against 0.8)",09_book,outputs/tables/book_joint_model.csv
+book.coexceed.GLD_XLK.lower5_ratio,1.8648657884212851,0.31230072211779375,,.2f,"Days with both GLD and XLK residuals below their 5% quantile, over the Gaussian copula's expected count (32 against 17.2)",09_book,outputs/tables/book_joint_model.csv
+book.copula.t_nu,7.0,,,.0f,Degrees of freedom of the best t copula on the profile grid,09_book,outputs/tables/book_joint_model.csv
+book.copula.t_ll_gain,191.1742678901187,,log-likelihood,.0f,"t copula log-likelihood minus the Gaussian copula's, common history",09_book,outputs/tables/book_joint_model.csv
+book.window_test.ll_diff_5y,-21.69612450585153,4.440501542928511,log-likelihood,.1f,"Holdout copula log-likelihood, 5y window minus full history (fit to 2021-11-19, scored on the last 5 years)",09_book,outputs/tables/book_joint_model.csv
+book.window_test.ll_diff_10y,-14.88165917318229,2.949115125297436,log-likelihood,.1f,"Holdout copula log-likelihood, 10y window minus full history (fit to 2021-11-19, scored on the last 5 years)",09_book,outputs/tables/book_joint_model.csv

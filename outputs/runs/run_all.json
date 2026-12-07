@@ -1,13 +1,13 @@
 {
   "quick": false,
   "seconds": {
-    "pytest": 22.7,
-    "00_verify_raw.py": 0.4,
-    "01_check_data.py": 0.4,
-    "02_lattice_grid.py": 6.1,
-    "03_fit_returns.py": 11.2,
-    "98_contract_terms.py": 0.2,
-    "99_collect_numbers.py": 0.2
+    "pytest": 55.7,
+    "02_lattice_grid.py": 52.9,
+    "04_distributions.py": 18.4,
+    "05_baseline_gbm.py": 38.3,
+    "09_book.py": 25.3,
+    "11_lattice_checks.py": 132.0,
+    "99_collect_numbers.py": 0.4
   },
-  "total_seconds": 41.4
+  "total_seconds": 323.0
 }

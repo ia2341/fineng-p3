@@ -3,14 +3,14 @@
   "description": "Distribution schedule per fund and back-check of the projection rule (T10)",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-07T18:34:49.743735+00:00",
-  "seconds": 18.36,
+  "started": "2026-12-07T20:46:28.410613+00:00",
+  "seconds": 17.98,
   "command": "04_distributions.py",
   "git": {
-    "commit": "3d3a583",
-    "uncommitted_changes": false
+    "commit": "acca52f",
+    "uncommitted_changes": true
   },
-  "config_sha256": "8143c8b60598341666d6958919d92749f4affa8a6e291f3f7f454cb265a61083",
+  "config_sha256": "bbe6011769d16c22d588b6be4039ed6dd9089f577e73da4caa44185d0127e243",
   "versions": {
     "python": "3.13.18",
     "numpy": "2.5.3",

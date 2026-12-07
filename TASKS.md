@@ -1,6 +1,6 @@
 # TASKS.md
 
-Task board for parallel work, 5 to 9 Dec 2026. Claim a task by putting your name in its Owner cell, committing this file on its own, and pushing before you start, so two people never take the same task. Pick from wave 1 in priority order. When you finish, mark it done here in the same pull request as the code.
+Task board for parallel work, 5 to 9 Dec 2026. Claim a task by putting your name in its Owner cell, committing this file on its own, and pushing before you start, so two people never take the same task. Pick from wave 1 in priority order. When you finish, mark it done here in the same pull request as the code. From wave 3 on, the team splits the work among themselves and does not record owners here (Ishaan Agrawal, 7 Dec 2026).
 
 ## Rules
 
@@ -11,7 +11,7 @@ Task board for parallel work, 5 to 9 Dec 2026. Claim a task by putting your name
 - Until the distribution model (T10) lands, use a zero distribution schedule. Until the lattice (T2) lands, tests may use a Black-Scholes put delta as a stand-in target.
 - Before pushing: `python -m pytest -q` and `python run_all.py --quick` pass in the Python 3.12 environment from `requirements.txt`.
 - Each decision that shapes a result gets a dated `DECISIONS.md` entry. Each AI session gets a file in `ai_notebook/`.
-- Reserved script numbers, so two branches never create the same one: 01 T3, 02 T2, 03 T4, 04 T10, 05 T11, 06 T13, 07 T14, 08 T15, 09 T16, 10 T17, 98 T8.
+- Reserved script numbers, so two branches never create the same one: 01 T3, 02 T2, 03 T4, 04 T10, 05 T11, 06 T13, 07 T14, 08 T15, 09 T16, 10 T17, 11 T2 follow-up (lattice checks), 98 T8.
 
 ## Wave 1: can start now
 
@@ -166,22 +166,64 @@ Priority 1 is on the critical path. Take those first.
     - `simulate_paths` starts GARCH paths at `params.sigma1`, the forecast at the refit date. For a contract-specific start use `dataclasses.replace(params, sigma1=contracts.paths.sigma[0, j])`.
     - Realized prices carry risk premia, so mean gains_disc need not be zero: report it as the split of X shows it.
 
+## Wave 2b: before wave 3 (7 Dec 2026, evening)
+
+Asked for by Ishaan Agrawal and done by three Claude agents in parallel worktrees, merged on branch `t2-t5-t16-prework` (one pull request). Every choice below is logged in DECISIONS.md as proposed, pending team review.
+
+| Task | Status | Files | Unblocks |
+|---|---|---|---|
+| T2 follow-up: lattice target with distributions and a wider volatility grid | done, branch `t2-vol-grid` | `scripts/02_lattice_grid.py`, `scripts/11_lattice_checks.py` (new), `src/lattice.py` (additions), `tests/test_lattice.py`, `config.toml` `[lattice]` | T13, T14 |
+| T5 follow-up: filtered historical simulation (FHS) in the simulator | done, branch `t5-fhs` | `src/simulate.py` (additions), `tests/test_simulate.py` | T17 (`F.sens.Pstar_fhs`), T16 sensitivity |
+| T16 part 1: joint paths for the book of three | done, branch `t16-joint-paths` | `src/book.py`, `tests/test_book.py`, `scripts/09_book.py` (joint-model stage), `config.toml` `[book]` | T16 hedge stage |
+| Pipeline rerun on the merged code | done, branch `t2-t5-t16-prework` | outputs of 02, 04, 05, 09, 11 and 99 | T14 (05's checks now run with T10's schedule), T18 |
+
+- T2 follow-up. The table now uses `q_schedule(f, cal)` and covers 0.35% to 12% a day (5.6% to 190% a year) in 36 log-spaced volatilities, with levels from 0.05 K to B in 600 log steps.
+  - On 20,000 GJR-GARCH-t `train` paths, the share of live states outside the grid is at most 0.31% for XLK (current sigma; 0.20% at the GARCH average, 0.35% for Leland), at most 0.03% for VTI and zero for GLD. Delta interpolation error in volatility is at most 0.003 away from the exercise boundary.
+  - Script 11 runs after the fits, checks coverage, interpolation and grid error, stops if a clamped share exceeds 0.5%, and now registers `F.lattice.american_value`, `european_value` and `american_delta0` at each fund's GJR-GARCH-t forecast average volatility, with distributions.
+  - What other tasks can call (`src.lattice`): `sigma_grid(sigma_min, sigma_max, n_sigma, spacing="log")`, `table_settings(quick=None)`, and on `LatticeTarget` the property `sigma_range` and the methods `clamped(sigma)` and `clamp_share(sigma)`.
+  - Cost: 02 takes about 55 s; each fund's cache is 63 MB on disk and about 131 MB once loaded.
+- T5 follow-up. `src.simulate.simulate_paths` accepts an `FHSVol`: the fund's GJR-GARCH filter with innovations drawn from its standardized residuals over the fit window (demeaned and rescaled to variance 1 exactly). Constant-volatility and GJR-t paths are unchanged bit for bit.
+  - What other tasks can call: `fhs_vol(fund, *, model="gjr_t", window=None, params=None, match_persistence=False)` and `standardized_residual_set(fund, *, model="gjr_t", window=None, params=None, standardize=True)`.
+  - Found: drawn i.i.d., the skewed residuals lengthen volatility shocks (VTI half-life 38 to about 163 trading days; XLK persistence reaches 1.0001). `match_persistence=True` scales the asymmetry so the variance dynamics match GJR-t. This is an open decision (below).
+- T16 part 1. `src.book.simulate_book_paths(n, cal, r, q_scheds, params, rng, model="gauss_copula_t")` simulates the three funds jointly with the single-fund step; `book_paths(n, rng, model=None)` builds the forward inputs from config. Joint models: `gauss_copula_t` (each fund's own t marginal, proposed base), `common_date_bootstrap` (proposed sensitivity) and `empirical_copula_t` (diagnostic). `fit_joint_model`, `joint_residuals` and the copula helpers are in the same module.
+  - 5,535 common dates, 19 Nov 2004 to 19 Nov 2026. Residual correlations over the full history: VTI-GLD 0.090, VTI-XLK 0.873, GLD-XLK 0.053. The Gaussian copula understates joint left-tail days for VTI and XLK (36 days both below their 1% quantiles against 27.1 expected).
+  - Exploratory, unhedged, European exercise, 50,000 paths: P*_book is about 10.0 (SE 0.27) above the sum of the three P*, almost all from VTI against XLK.
+  - `scripts/09_book.py` holds the joint-model stage and registers `book.corr.*`; a marker comment shows where T16's hedge stage goes. 50,000 joint paths take about 0.9 GB, so batch 200,000.
+
 ## Wave 3: after the models are frozen (Tuesday 8 Dec)
 
-| Task | Owner | Files it owns | Starts after |
-|---|---|---|---|
-| T13 Fit and freeze the exercise rule | | `scripts/06_exercise_rule.py` | T4, T5, T7, T10 |
-| T14 Hedge selection per fund | | `scripts/07_hedge_selection.py` | T6, T11, T13 |
-| T15 Past-contract test, out of sample | | `scripts/08_backtest.py` | T12, T14, quarterly refit from T4 |
-| T16 Book of three | | `scripts/09_book.py`, `src/book.py`, `tests/test_book.py` | T4 (joint model), T5 (joint paths), T14 |
-| T17 Sensitivities and Monte Carlo error | | `scripts/10_sensitivities.py` | T14 |
-| T18 Write the report and deck, clean rebuild, submit | everyone | `report/`, `slides/` | T14 to T17 |
+Owners are not recorded from here on. Each row lists what it is still waiting for; "ready" means nothing in the repository blocks it once `t2-t5-t16-prework` merges.
 
-- T16: the book may trade all three funds (team answer, 7 Dec 2026).
-  - Report the base case (each contract keeps its own T14 hedge) and a book hedge across funds, the course's multi-asset no-trade region tuned on L_book. Design in AGENTS.md, "The book".
-  - Needs joint paths: correlated innovations or common-date residual vectors, drawn with `rng("book")`.
-  - Registers the `book.*` keys in `report/README.md`.
+| Task | Files it owns | Waiting for |
+|---|---|---|
+| T13 Fit and freeze the exercise rule | `scripts/06_exercise_rule.py` | ready |
+| T14 Hedge selection per fund (critical path) | `scripts/07_hedge_selection.py` | T13; open question 5 before `F.hedged.E_C` is registered |
+| T15 Past-contract test, out of sample | `scripts/08_backtest.py` | T14; open question 6 and T12's five past-contract entries |
+| T16 Book of three, hedge stage | `scripts/09_book.py` (below the marker), `src/book.py`, `tests/test_book.py` | T14 for the base case and for tuning; the book-hedge policy itself can be coded now |
+| T17 Sensitivities and Monte Carlo error | `scripts/10_sensitivities.py` | T14; the FHS variant decision before `F.sens.Pstar_fhs` |
+| T18 Write the report and deck, clean rebuild, submit | `report/`, `slides/`, everyone | T13 to T17; every pending DECISIONS.md entry confirmed |
+
+- T13: fit both LSMC bases on the `lsmc` paths and keep the one worth more on independent paths; compare with `F.lattice.american_value`. Registers `F.exercise.*` and writes `exercise_boundary.png`.
+- T14: tune band widths on `train`, report on `test` with paired SEs (Whalley-Wilmott's k well below 1). Log `target.clamp_share(...)` on the paths used, and budget about 131 MB per loaded table. Registers the `hedged`, `unhedged` and `select` keys, `hedge_frontier.png` and `hedge_candidates_F_report.csv`, and sets the final path counts in `config.toml`.
+- T15: decide the minimum history per fund (GLD's early fits sit at the stationarity bound), every trading day or every fifth, whether the exercise rule and hedge parameters are refit each quarter, and whether the hedge target is rebuilt per refit date (pass `table_settings()`; about 8 s per fund) or the forward table is used as a stated approximation. For FHS residuals at a refit date, pass `params=` to `standardized_residual_set`.
+- T16: start at the marker in `scripts/09_book.py` from `joint["joint_model"]`. Use separate train and test streams (for example `rng("book", extra=1)` for training). Register `book.Pstar`, `book.L`, `book.SD_W`, `book.sum_Pstar` and `book.cov.*`; write `book_stress_report.csv` (2008, Feb to Mar 2020) through the T12 harness. Book hedge: the multi-asset no-trade region in AGENTS.md, "The book".
+- T17: starting volatility up and down 25%, FHS, European exercise, distributions times 0.5 and 1.5, and the Monte Carlo error on P* - P. Proposed addition: a one-day gap larger than any in each fund's history (red-team question; item 5). On plain FHS paths `GarchAverageVol` assumes GJR-t persistence; refit the exercise rule on FHS `lsmc` paths.
+- T18: 26 `\todo` notes in the report and 19 in the deck; the AI-use statement; "Expected runtime" in DECISIONS.md; `run_all.py --clean`, then `report/build.py --final` on a Mac with MacTeX; upload naming all three members.
+
+### Decisions still open, and what each blocks
+
+- Open question 5, which E[C] the tables show: blocks T14's `F.hedged.E_C`.
+- Open question 6, DTB3 as the historical short rate, and T12's five past-contract entries: block T15.
+- FHS variance dynamics, plain or `match_persistence=True` (DECISIONS.md, 2026-12-07): blocks T17's `F.sens.Pstar_fhs` and the bootstrap sensitivity in T16.
+- Joint model for the book (Gaussian copula base, common-date bootstrap sensitivity, full-history correlation): blocks T16's reported numbers.
+- The four lattice-table entries: T14 reads the table, so review them before T14's numbers are final.
+- Every other entry still marked proposed or pending (T5, T10 ex-dates and proportional yield, T11, T12, the terms entry): blocks T18's final build.
+
+### Smaller items not on a task
+
+- `src.data_io.load_raw_csv` fails its cutoff assertion when a cutoff falls before a file's first row (T3 follow-up from T10). T15 should not hit it with three years of minimum history. Optional.
+- `build_target`'s defaults (I_lo 0.25 K, 300 levels) are too narrow above about 5% a day, and below I_lo the table uses the deep in-the-money limit at every volatility. Pass `table_settings()` when building a table.
 
 ## Merge order
 
-Merge T1 first, since T11, T12 and every later script call the engine. Then T3, T5 and T2, then T7, T6 and T4. A branch that needs an unmerged module codes against `src/interfaces.py` and rebases once it lands.
+Merge T1 first, since T11, T12 and every later script call the engine. Then T3, T5 and T2, then T7, T6 and T4. A branch that needs an unmerged module codes against `src/interfaces.py` and rebases once it lands. Wave 2b is one pull request (`t2-t5-t16-prework`); merge it before starting T13.

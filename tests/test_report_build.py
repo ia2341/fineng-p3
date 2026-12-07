@@ -55,7 +55,9 @@ def test_every_notebook_entry_converts_to_balanced_latex():
     assert tex.count(r"\subsection*{") == len(files)
     assert _balanced(tex)
     body = "\n".join(line for line in tex.splitlines() if not line.startswith("%"))
-    # no unescaped special character outside URLs
+    # code blocks become verbatim, where special characters are printed as typed
+    body = re.sub(r"\\begin\{verbatim\}.*?\\end\{verbatim\}", "", body, flags=re.S)
+    # no unescaped special character outside URLs and verbatim blocks
     assert not re.search(r"(?<!\\)[_&%#]", re.sub(r"\\(url|href)\{[^}]*\}", "", body))
 
 

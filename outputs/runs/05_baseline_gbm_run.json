@@ -3,14 +3,14 @@
   "description": "Constant-volatility run end to end, with identity checks",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-07T18:29:23.338327+00:00",
-  "seconds": 27.99,
+  "started": "2026-12-07T20:46:47.477578+00:00",
+  "seconds": 37.19,
   "command": "05_baseline_gbm.py",
   "git": {
-    "commit": "5cca3d2",
-    "uncommitted_changes": false
+    "commit": "acca52f",
+    "uncommitted_changes": true
   },
-  "config_sha256": "32b2194c337bef2f9e1e4411d4431c48a37713235ecd7545bb5ce0195b13139c",
+  "config_sha256": "bbe6011769d16c22d588b6be4039ed6dd9089f577e73da4caa44185d0127e243",
   "versions": {
     "python": "3.13.18",
     "numpy": "2.5.3",
@@ -38,17 +38,17 @@
     "fine_width_sd": 10.0,
     "N": 251,
     "u_N": 1.0,
-    "q_sched_source": "zero schedule: src.distributions not on this branch",
+    "q_sched_source": "T10 q_schedule",
     "VTI_sigma_daily": 0.01056474375268983,
-    "VTI_q_sched": "zero (src.distributions not on this branch)",
+    "VTI_q_sched": "src.distributions.q_schedule('VTI', cal): 4 ex-dates, sum 0.01121",
     "VTI_sim_n_bad": 0,
     "VTI_sim_n_nonpositive_level": 0,
     "GLD_sigma_daily": 0.01521292416127446,
-    "GLD_q_sched": "zero (src.distributions not on this branch)",
+    "GLD_q_sched": "src.distributions.q_schedule('GLD', cal): 0 ex-dates, sum 0.00000",
     "GLD_sim_n_bad": 0,
     "GLD_sim_n_nonpositive_level": 0,
     "XLK_sigma_daily": 0.017377162551377428,
-    "XLK_q_sched": "zero (src.distributions not on this branch)",
+    "XLK_q_sched": "src.distributions.q_schedule('XLK', cal): 4 ex-dates, sum 0.00520",
     "XLK_sim_n_bad": 0,
     "XLK_sim_n_nonpositive_level": 0
   },
@@ -139,10 +139,10 @@
     "gbm.n_paths"
   ],
   "notes": [
-    "Distribution schedule: zero for every fund, because src.distributions (T10) is not on this branch. Rerun after T10 merges to pick up its schedule.",
-    "VTI: sigma 0.010565 a day (longrun); q_sched zero (src.distributions not on this branch); simulator bad draws 0, redrawn 0 of 50200000",
-    "GLD: sigma 0.015213 a day (longrun); q_sched zero (src.distributions not on this branch); simulator bad draws 0, redrawn 0 of 50200000",
-    "XLK: sigma 0.017377 a day (longrun); q_sched zero (src.distributions not on this branch); simulator bad draws 0, redrawn 0 of 50200000",
+    "Distribution schedule: src.distributions.q_schedule(fund, cal) (T10).",
+    "VTI: sigma 0.010565 a day (longrun); q_sched src.distributions.q_schedule('VTI', cal): 4 ex-dates, sum 0.01121; simulator bad draws 0, redrawn 0 of 50200000",
+    "GLD: sigma 0.015213 a day (longrun); q_sched src.distributions.q_schedule('GLD', cal): 0 ex-dates, sum 0.00000; simulator bad draws 0, redrawn 0 of 50200000",
+    "XLK: sigma 0.017377 a day (longrun); q_sched src.distributions.q_schedule('XLK', cal): 4 ex-dates, sum 0.00520; simulator bad draws 0, redrawn 0 of 50200000",
     "All 81 checks passed (3 rows reported without pass or fail)."
   ]
 }
