@@ -1,8 +1,8 @@
 {
   "quick": false,
   "seconds": {
-    "pytest": 31.6,
-    "02_lattice_grid.py": 33.4
+    "06_exercise_rule.py": 103.1,
+    "99_collect_numbers.py": 0.3
   },
-  "total_seconds": 65.0
+  "total_seconds": 103.5
 }

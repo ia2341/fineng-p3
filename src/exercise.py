@@ -7,6 +7,7 @@
                                    the payoff (the exact rule when volatility is constant)
     knockout_time(I, B)            first close t >= 1 with I_t >= B (N + 1 if none)
     option_value(paths, ending, K) mean discounted payoff and its standard error
+    load_frozen_rule(fund)         the rule scripts/06_exercise_rule.py fitted and froze (T13)
 
 Every rule implements src.interfaces.ExerciseRule: end(paths, B, K) -> Ending. The contract
 (AGENTS.md, handout section 2): the option dies at the first close t >= 1 with I_t >= B; while
@@ -300,3 +301,36 @@ class LatticeRule:
             return sol.value(t, x) <= (K - x) + self.tol
 
         return _forward(paths, B, K, decide)
+
+
+# --------------------------------------------------------------------------------------
+# the frozen rule (T13)
+# --------------------------------------------------------------------------------------
+
+def frozen_rule_path(fund_name: str, quick: bool | None = None) -> Path:
+    """outputs/cache/06_exercise_rule_<fund>[_quick].npz, written by scripts/06_exercise_rule.py."""
+    from src.config import PATHS, quick_mode
+    q = quick_mode() if quick is None else quick
+    return PATHS["cache"] / f"06_exercise_rule_{fund_name}{'_quick' if q else ''}.npz"
+
+
+def load_frozen_rule(fund_name: str, quick: bool | None = None) -> LSMCRule:
+    """The fund's frozen exercise rule, as scripts/06_exercise_rule.py saved it.
+
+    Every later script ends the forward contracts with this rule (rule.end(paths, B, K)), so
+    the hedged and the unhedged book face the same holder. It refuses a file fitted for
+    another fund or for other contract terms than config.toml's.
+    """
+    from src.config import fund
+    path = frozen_rule_path(fund_name, quick)
+    if not path.exists():
+        raise FileNotFoundError(f"{path} missing; run scripts/06_exercise_rule.py first")
+    rule = LSMCRule.load(path)
+    terms = fund(fund_name)
+    if rule.meta.get("fund") != fund_name:
+        raise ValueError(f"{path} holds a rule for {rule.meta.get('fund')!r}, not {fund_name!r}")
+    if not (np.isclose(rule.B, terms["B"]) and np.isclose(rule.K, terms["K"])
+            and rule.N == int(terms["N"])):
+        raise ValueError(f"{path}: rule fitted for B = {rule.B}, K = {rule.K}, N = {rule.N}; "
+                         f"config.toml has B = {terms['B']}, K = {terms['K']}, N = {terms['N']}")
+    return rule

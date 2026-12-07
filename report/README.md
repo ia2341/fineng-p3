@@ -39,6 +39,7 @@ Register each with `run.number(key, value, se=..., fmt=..., unit=...)` in the sc
 | `F.unhedged.{E_C, SD_W, E_W, L}` | `07_hedge_selection` (T14) | The same statistics for H = 0, under the same exercise rule; with SE |
 | `F.select.dL_runner_up` | `07_hedge_selection` (T14) | L of the runner-up minus L of the chosen hedge, paired SE (`src.engine.compare`) |
 | `F.exercise.{value_european, value_lsmc, value_lattice}` | `06_exercise_rule` (T13) | Option value under each rule; SE for the two Monte Carlo values |
+| `F.exercise.{early_premium, dvalue_sigma_basis, dvalue_lattice_rule, cv_gap, cv_gap_pct, pct_*, european_*}` and others | `06_exercise_rule` (T13, registered) | For the exercise and limits text: early-exercise premium, value of watching volatility, the gap to the exact rule at constant volatility, how the options end, the model-gap values; full list in `TASKS.md`, T13 |
 | `F.backtest.{n_contracts, mean_X, sd_X, model_sd_W, mean_payoff, mean_gains, mean_costs}` | `08_backtest` (T15) | Past-contract test, out of sample; block-bootstrap SE on `mean_X` |
 | `F.sens.{Pstar_vol_up, Pstar_vol_down, Pstar_fhs, Pstar_european, Pstar_dist_half, Pstar_dist_up}` | `10_sensitivities` (T17) | P* when one input changes (GLD has no distribution rows) |
 | `book.{Pstar, L, SD_W, sum_Pstar}`, `book.cov.{VTI_GLD, VTI_XLK, GLD_XLK}` | `09_book` (T16) | Book of three; `cov.*` are the gamma Cov(W_i, W_j) terms |
