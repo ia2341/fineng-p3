@@ -1,0 +1,27 @@
+# 2026-12-07, Claude (Opus 5.5), session 10: team answers and the plan for what is left
+
+- Run by: Ishaan Agrawal, in the team's Claude project, with the repository folder on his computer connected. Full transcript in the project's chat history.
+- Prompts (summary):
+  - What is left to do?
+  - Then, the team's answers:
+    - the book may trade all three funds;
+    - `config.toml` stays;
+    - Wonjun Jo downloaded all the data.
+  - Update AGENTS.md accordingly. Pull request #6 (T8 and T9) had been merged and pulled.
+- Output, on branch `docs-team-answers` (from `main` at 3367096):
+  - `AGENTS.md`:
+    - Status rewritten: done and merged, team answers, what is left in order, what the team still owes.
+    - The hedge-instruments rule and "The book" in the working plan updated: a book hedge across all three funds, designed as the course's multi-asset no-trade region (1116 Lecture, pp. 31-32, 60).
+    - Open questions 3, 9 and 10 marked answered; question 11 (return model confirmation) added.
+    - Schedule rewritten for 7 to 9 Dec, with an ordered list of cuts.
+  - `DECISIONS.md`:
+    - new entry for the book decision;
+    - the settings-file entry marked confirmed;
+    - the raw-data entry names Wonjun Jo.
+  - `TASKS.md`: T16 scope and files updated.
+  - `data/raw/SOURCES.md` and a comment in `config.toml` name Wonjun Jo as the downloader.
+- Checks:
+  - The five files edited matched `main` by SHA-256 before editing.
+  - `tests/test_config.py` and `tests/test_data_io.py` still pass after the `config.toml` comment change; contract values and raw-file hashes are unchanged.
+- Decisions: none by Claude; the three answers are the team's.
+- Errors found or decisions overruled: none.

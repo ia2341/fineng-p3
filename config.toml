@@ -39,7 +39,7 @@ raw_dir = "data/raw"
 processed_dir = "data/processed"
 
 # Raw files are saved untouched. The loader checks each hash before reading.
-# "retrieved" comes from the file timestamp on Ishaan's computer; confirm who downloaded each file.
+# Downloaded by Wonjun Jo (confirmed 7 Dec 2026). "retrieved" is the file timestamp on Ishaan's computer.
 [data.raw.VTI_prices]
 file = "VTI.csv"
 source = "Yahoo Finance, VTI historical data, daily, CSV download"
