@@ -4,28 +4,62 @@ Context for AI agents and team members working on 15.456 Project 3, "Hedge the P
 
 ## Status
 
-Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 9 (T8 and T9).
+Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 10 (team answers recorded; plan for what is left).
 
 - Team: Wonjun Jo, Shaurik Deshpande, Ishaan Agrawal. Language: Python 3.12 (DECISIONS.md, 2026-12-05).
-- Done (session 1): this file, from the handout and the syllabus. Calendar for the contract window checked by script (N = 251, u_N = 1). Split history checked for VTI and XLK against cited sources.
-- Done (session 2): repository scaffold. `config.toml`, `requirements.txt`, `run_all.py`, `src/config.py`, `src/runlog.py`, `src/data_io.py`, `scripts/00_verify_raw.py`, `scripts/99_collect_numbers.py`, `scripts/_template.py`, `tests/`, `DECISIONS.md`, `ai_notebook/`. Raw price files (Yahoo, 5 Dec) and DTB3 (FRED, 28 Nov) moved unchanged into `data/raw/` with hashes. The close on 19 Nov 2026 matches S_0 for all three funds.
-- Scaffold committed as c5be31d and rebuilt on Ishaan's Mac with the pinned versions (Python 3.12.4, numpy 2.4.6); all checks passed.
-- Parallel work: `TASKS.md` is the task board (owners, files each task owns, done criteria, merge order). `src/interfaces.py` fixes the shared shapes, units and sign conventions. Read both before writing code.
-- Dividend files for VTI and XLK added to `data/raw/` by Wonjun Jo (commit 94709aa), hashed into `config.toml` in T3.
-- T1 done in branch `t1-engine` (session 3, pending pull-request review): `src/trading_calendar.py`, `src/engine.py`, with tests. The API is listed under T1 in `TASKS.md`.
-- T3 and T4 done in branch `T3-T4` (session 6, pending pull-request review): `src/data.py`, `src/models.py`, `scripts/01_check_data.py`, `scripts/03_fit_returns.py`, with tests. All 54 data checks pass or are notes. Return model proposed: GJR-GARCH-t on full history for each fund, filtered historical simulation as the alternative; starting volatility at 19 Nov 2026 is 28% (VTI), 25% (GLD) and 47% (XLK) a year. The team still has to confirm the model choice (`DECISIONS.md`).
-- T6 done in branch `t6-policies` (session 7, pending pull-request review): `src/policies.py`, `tests/test_policies.py`. API and follow-ups under T6 in `TASKS.md`. Two follow-ups: T2's volatility grid (0.5% to 3% a day) is clamped on 15% of live XLK GARCH states and should be extended; the Whalley-Wilmott multiplier k must be fitted over values well below 1.
-- T7 done in branch `T7` (session 8, pending pull-request review): `src/exercise.py` with `EuropeanRule`, `LSMCRule` and `LatticeRule`, tested against the lattice and the lecture's 8-path example. Base-case holder: value-maximizing LSMC (open question 4, answered). On GARCH paths the rule that sees volatility (`x3_sigma`) is worth clearly more than the price-only rule; T13 makes the final choice.
-- T8 and T9 done in branch `t8-t9-report-decks` (session 9, pending pull-request review). T8: `report/` and `slides/` templates with every number read through macros, `report/build.py`, `scripts/98_contract_terms.py`; both compile, and `report/README.md` names every number key, figure and table T13 to T17 must write. T9: all five decks and both readings read; the course-topics section below now cites deck, frame and page, with a list of course conventions to keep.
-- Next: T10 distributions; then T11, T12 and T13; then T14 to T17, registering the keys in `report/README.md`.
-- Not started: book, past-contract test; report and deck text (templates exist).
-- Lecture decks and readings: all read (T9, 7 Dec 2026). See "Course topics and their use here" and "Course conventions" below before writing model or report text.
 - Due: Wed 9 Dec 2026, 9:00 am. One Canvas upload, by any member, naming every team member. Some teams are called to present that afternoon.
-- Waiting on the team: answers to the open questions near the end of this file.
+
+### Done and merged on `main` (pull requests #1 to #6)
+
+- Scaffold (c5be31d): `config.toml`, `run_all.py`, run records, the number registry, hash-checked raw data. Rebuilt on Ishaan's Mac with the pinned versions.
+- T1 calendar and account engine (#1). T2 lattice and T5 simulator (#2). T3 data checks and T4 return models (#3). T6 hedge policies (#4). T7 exercise rules (#5). T8 report and deck templates, T9 lecture decks (#6). Each task's API and follow-ups are under it in `TASKS.md`.
+- What these established:
+  - All 54 data checks pass or are notes.
+  - Proposed return model: GJR-GARCH-t on each fund's full history. Volatility at 19 Nov 2026 is 28% (VTI), 25% (GLD) and 47% (XLK) a year.
+  - The LSMC exercise rule is within 1.06 SE of the lattice's exact rule at constant volatility; the rule that also sees volatility (`x3_sigma`) is worth more on GARCH paths.
+  - The Whalley-Wilmott band with k = 1 is wide for these puts.
+  - The report and deck compile; 95 number keys await T13 to T17 (`report/README.md`).
+
+### Team answers, 7 Dec 2026 (recorded in DECISIONS.md)
+
+- The book of three may trade all three funds and cash. Each contract priced alone is still hedged with its own fund (open question 3). This widens T16: see "The book" in the working plan.
+- `config.toml` stays the settings file (open question 9).
+- Wonjun Jo downloaded every raw data file; `second_source_closes.csv` was typed in by Claude from cited pages (open question 10).
+
+### Left to do, in order
+
+1. Now, in parallel:
+   - T10 distribution schedule.
+   - T11 constant-volatility run, end to end.
+   - T12 past-contract harness.
+   - T2 follow-up: extend the lattice's volatility grid above 3% a day, which 15% of live XLK GARCH states and 24% of Leland volatilities exceed.
+   - Wonjun confirms the return model and estimation windows (open questions 7 and 11).
+2. T13: fit and freeze the exercise rule (after T10 and the model confirmation).
+3. T14: hedge selection per fund (after T11 and T13). This is the critical path; it registers most of the report's numbers.
+4. In parallel, after T14:
+   - T15 past-contract test, out of sample.
+   - T16 book of three, including a book hedge across all three funds.
+   - T17 sensitivities and Monte Carlo error.
+5. T18 write-up and submission:
+   - fill the `\todo` text and write the AI-use statement;
+   - a named team member confirms each DECISIONS.md entry still marked pending or "to confirm";
+   - run `python run_all.py --clean`, then `python report/build.py --final` with no missing keys;
+   - upload.
+
+See "Schedule to the deadline" for timing and what to cut if time runs short.
+
+### Waiting on the team
+
+- Open questions 5 (which E[C] the tables show), 6 (DTB3 as the historical short rate), 7 and 11 (Wonjun: estimation windows and return model).
+- Owners for T10 to T17 (open question 8).
+
+### Reading
+
+- Lecture decks and readings: all read (T9). See "Course topics and their use here" and "Course conventions" below before writing model or report text.
 
 ## The assignment in brief
 
-On Thu 19 Nov 2026 the desk sold an institutional client three one-year OTC puts, one each on VTI, GLD and XLK. Each put can be exercised at any close (American style) and dies the first close the fund's reference level reaches its knock-out level. The desk hedges each put by trading only that fund and cash, paying 50 bp on every trade, and chooses the hedge to minimize a mean-variance loss on the final P&L. The risk committee wants, per fund: the hedge design and why, its cost and leftover risk next to the unhedged book, the required premium P* against the premium received P, a test on past data, and when to trust the hedge. For the three positions held in one book it wants P*_book against $12.67 and any further advice.
+On Thu 19 Nov 2026 the desk sold an institutional client three one-year OTC puts, one each on VTI, GLD and XLK. Each put can be exercised at any close (American style) and dies the first close the fund's reference level reaches its knock-out level. The desk hedges each put on its own by trading only that fund and cash (for the three held as one book it may trade all three funds; team answer, 7 Dec 2026), paying 50 bp on every trade, and chooses the hedge to minimize a mean-variance loss on the final P&L. The risk committee wants, per fund: the hedge design and why, its cost and leftover risk next to the unhedged book, the required premium P* against the premium received P, a test on past data, and when to trust the hedge. For the three positions held in one book it wants P*_book against $12.67 and any further advice.
 
 Grading (handout section 9) looks at logical coherence from data to model to hedge to price, with report numbers matching the code; at thoroughness, meaning the next skeptical question is already answered; and at the quality of decisions, each argued against the alternatives considered.
 
@@ -45,7 +79,7 @@ Anything not stated in sources 1 to 3 and not recorded in DECISIONS.md is an ass
 
 - Information cutoff. Every estimate, parameter, model choice, exercise rule and hedge parameter behind the forward-looking numbers may use only information available at the close of Thu 19 Nov 2026. Later data now exists on Yahoo, so cut it off in code at load time and assert it.
 - No risk premia in E and Var. At every close t < N, E_t[I_{t+1} + δ_{t+1}] = exp(r (u_{t+1} - u_t)) I_t. Everything else about the funds (volatility, tails, distributions, correlation) comes from data and must be defended.
-- Hedge instruments: the fund and cash. No options, futures or other funds. Whether the combined book may trade all three funds is an open question.
+- Hedge instruments: each contract priced alone is hedged with its own fund and cash. The book of three may trade all three funds and cash (team answer, 7 Dec 2026; DECISIONS.md). No options, futures or other funds.
 - A decision at close t may use information up to and including close t. The holder's exercise rule obeys the same constraint and is the same rule for the hedged and the unhedged book.
 - Every number in the report and the deck is read from a file a script wrote. Nobody types a result by hand.
 - Random seeds are fixed and recorded. One command rebuilds every output from the saved raw data.
@@ -252,9 +286,23 @@ Proposals only. Nothing below is decided until a team member logs it in DECISION
 
 ### The book
 
-- Simulate the three funds jointly: common-date residual bootstrap, or a correlation model on standardized residuals fit over the common history (GLD's start, around late 2004, limits it; confirm from the data).
-- Base case: each contract keeps its own hedge. Then re-tune the band parameters to minimize L_book.
-- Report P*_book next to $12.67, the gap P*_book minus the sum of the P*_i split by fund pair, the correlation matrix of the W_i, and how the book fared in stressed historical windows such as 2008 and February to March 2020.
+- Simulate the three funds jointly with `rng("book")`. Two ways:
+  - a common-date residual bootstrap (whole cross-fund vectors of standardized residuals);
+  - a correlation model on standardized residuals, fit over the common history (GLD starts in Nov 2004).
+
+  T5's simulator draws one fund at a time, so T16 adds the joint draw.
+- Base case: each contract keeps its own T14 hedge in its own fund, and W_book = W_VTI + W_GLD + W_XLK on the joint paths.
+- Book hedge across all three funds (allowed since 7 Dec 2026). Each fund's position still aims at that fund's put delta, but the decision to trade is taken on the book's risk.
+  - This is the course's multi-asset no-trade region: 1116 Lecture, "Three assets: the no-trade region" (p. 31), "Many assets: tune a few directions" (p. 32) and Appendix A2 (p. 60).
+  - Penalize the vector of hedge errors e = H - Delta (one entry per fund, in units of each fund's I) by e' P e. Take P as a scale times the covariance of the funds' one-day moves in dollars, and charge c I_i on each fund's trade.
+  - The region stretches along error combinations that offset, such as VTI against XLK, so the book should trade less than three separate bands at the same risk.
+  - Solve the three-variable problem at each close with a few sweeps of coordinate descent (soft-threshold per fund), vectorized across paths.
+  - Tune the scale, or two scales along the top eigen-directions, on training paths to minimize L_book. Report on test paths with a paired SE against the base case.
+- Report:
+  - P*_book next to $12.67, under the base case and under the book hedge;
+  - the gap P*_book minus the sum of the P*_i, split by fund pair;
+  - the correlation matrix of the W_i;
+  - how the book fared in stressed historical windows such as 2008 and February to March 2020.
 
 ### Past-contract test (item 4)
 
@@ -389,7 +437,7 @@ Dead ends get entries too.
 
 - Keep `ai_notebook/` with one dated file per session: tool and model, who ran it, the prompts (or a summary with a link to the full transcript), what came back, how it was checked, errors found and decisions overruled.
 - The syllabus asks to keep drafts, version history and agent session records until grades are posted.
-- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1), `2026-12-05_claude_04_t5_simulator.md` (T5), `2026-12-05_claude_05_t2_lattice.md` (T2), `2026-12-05_claude_06_t3_t4.md` (T3 and T4), `2026-12-05_claude_07_t6_policies.md` (T6) `2026-12-05_claude_08_t7_exercise.md` (T7) and `2026-12-07_claude_09_t8_t9.md` (T8 and T9). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
+- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1), `2026-12-05_claude_04_t5_simulator.md` (T5), `2026-12-05_claude_05_t2_lattice.md` (T2), `2026-12-05_claude_06_t3_t4.md` (T3 and T4), `2026-12-05_claude_07_t6_policies.md` (T6) `2026-12-05_claude_08_t7_exercise.md` (T7) `2026-12-07_claude_09_t8_t9.md` (T8 and T9) and `2026-12-07_claude_10_team_answers.md` (team answers, plan). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
 
 ## Writing style
 
@@ -403,22 +451,36 @@ Record each answer in DECISIONS.md and update this list.
 
 1. Answered 5 Dec: lecture decks and `course_kit/` added. Still welcome: code or reports from Projects 1 and 2 worth reusing.
 2. Answered 5 Dec: Python 3.12.
-3. Book hedge: may the combined book trade all three funds, or does each contract keep trading only its own fund? Section 3 describes "the fund and a cash account". Assumed own fund only; worth asking the TA.
+3. Answered 7 Dec (team): the book of three may trade all three funds and cash; each contract priced alone uses its own fund only (DECISIONS.md, 2026-12-07).
 4. Answered 5 Dec (T7, Wonjun Jo): the value-maximizing LSMC rule is the base case, European exercise the sensitivity, and the lattice rule the constant-volatility check (DECISIONS.md).
 5. E[C]: undiscounted sum as the handout literally defines it, with the discounted sum shown alongside?
 6. Historical short rate for the past-contract test: 3-month T-bill from FRED (DTB3)? The team has downloaded DTB3; confirm it as the choice and the conversion from discount basis. Implemented in T3 as -ln(1 - d * 91/360) * 365/91 (DECISIONS.md); still to confirm.
 7. Partly answered 5 Dec (T4): full history for all three funds, XLK's 1999 to 2002 included, because it beat the last 10 years (and XLK from 2003) on the 2021 to 2026 holdout (DECISIONS.md). Pending Wonjun Jo's confirmation.
-8. Partly answered 5 Dec: members are Wonjun Jo, Shaurik Deshpande and Ishaan Agrawal; the repository is github.com/ia2341/fineng-p3, with the AI notebook in `ai_notebook/`. Still open: who owns which part.
-9. Settings file: `config.toml` (standard-library `tomllib`) instead of the `config.yaml` first proposed. Confirm.
-10. Who downloaded each raw file, for `data/raw/SOURCES.md` and DECISIONS.md.
+8. Partly answered: members are Wonjun Jo, Shaurik Deshpande and Ishaan Agrawal; the repository is github.com/ia2341/fineng-p3, with the AI notebook in `ai_notebook/`. T1 to T9 owners are in `TASKS.md`. Still open: owners for T10 to T17.
+9. Answered 7 Dec (team): `config.toml` stays the settings file.
+10. Answered 7 Dec: Wonjun Jo downloaded every raw file (prices, dividends, DTB3); `second_source_closes.csv` was typed in by Claude from cited pages (`data/raw/SOURCES.md`).
+11. Return model for the forward simulation: GJR-GARCH-t on full history, with filtered historical simulation as the alternative, is proposed (DECISIONS.md, 2026-12-05). Wonjun Jo to confirm before T13 freezes the paths.
 
 ## Schedule to the deadline
 
-- Sat 5 Dec: download and check data, calendar, account engine with tests, constant-volatility baseline, unhedged numbers.
-- Sun 6 Dec: return and distribution models, exercise rule, delta grids, hedge candidates and selection.
-- Mon 7 Dec: joint simulation and book numbers, out-of-sample past-contract test, sensitivities, Monte Carlo error.
-- Tue 8 Dec: report, deck, DECISIONS.md, AI appendix; rebuild everything from a clean checkout and confirm every number matches.
-- Wed 9 Dec, before 9:00 am: upload. Afternoon: possible presentation.
+- Sat 5 to Mon 7 Dec, done: T1 to T9, merged in pull requests #1 to #6.
+- Mon 7 Dec, evening:
+  - T10, T11 and T12 in parallel, plus the T2 volatility-grid extension;
+  - Wonjun confirms the return model and estimation windows.
+- Tue 8 Dec, morning: T13 (freeze the exercise rule), then T14 (hedge selection, the critical path).
+- Tue 8 Dec, afternoon:
+  - T15, T16 and T17 in parallel;
+  - draft the contract, data and model sections and the AI-use statement, whose numbers already exist.
+- Tue 8 Dec, evening:
+  - write the remaining `\todo` text from the numbers;
+  - a team member confirms each pending DECISIONS.md entry;
+  - run `python run_all.py --clean`, then `python report/build.py --final` with no missing keys.
+- Wed 9 Dec, before 9:00 am: upload the report PDF, deck PDF, code with DECISIONS.md, data, and the AI appendix, with every member named. Afternoon: possible presentation.
+- If time runs short, cut in this order and log each cut in DECISIONS.md:
+  1. past contracts every fifth trading day, with quarterly refits;
+  2. fewer test paths, as long as the SE on P* stays well below |P* - P|;
+  3. drop the deep-hedging stretch goal;
+  4. report the cross-fund book hedge as a sensitivity rather than tuning it.
 
 ## Questions to expect from the red team
 

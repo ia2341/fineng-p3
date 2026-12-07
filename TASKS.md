@@ -134,16 +134,21 @@ Priority 1 is on the critical path. Take those first.
 - T11: unhedged and daily-delta results through the engine at constant volatility. Tests: discounted hedging gains average zero, the E[W] identity holds, L = P* - P, and lattice and Monte Carlo agree on the European and American values.
 - T12: one `Paths` per past trade date, with its own calendar, dates and DTB3 cash growth; a block bootstrap for standard errors; the split of X into option payoff, hedging gains and costs.
 
-## Wave 3: after the models are frozen (Sunday evening)
+## Wave 3: after the models are frozen (Tuesday 8 Dec)
 
 | Task | Owner | Files it owns | Starts after |
 |---|---|---|---|
 | T13 Fit and freeze the exercise rule | | `scripts/06_exercise_rule.py` | T4, T5, T7, T10 |
 | T14 Hedge selection per fund | | `scripts/07_hedge_selection.py` | T6, T11, T13 |
 | T15 Past-contract test, out of sample | | `scripts/08_backtest.py` | T12, T14, quarterly refit from T4 |
-| T16 Book of three | | `scripts/09_book.py` | T4 (joint model), T5 (joint paths), T14 |
+| T16 Book of three | | `scripts/09_book.py`, `src/book.py`, `tests/test_book.py` | T4 (joint model), T5 (joint paths), T14 |
 | T17 Sensitivities and Monte Carlo error | | `scripts/10_sensitivities.py` | T14 |
 | T18 Write the report and deck, clean rebuild, submit | everyone | `report/`, `slides/` | T14 to T17 |
+
+- T16: the book may trade all three funds (team answer, 7 Dec 2026).
+  - Report the base case (each contract keeps its own T14 hedge) and a book hedge across funds, the course's multi-asset no-trade region tuned on L_book. Design in AGENTS.md, "The book".
+  - Needs joint paths: correlated innovations or common-date residual vectors, drawn with `rng("book")`.
+  - Registers the `book.*` keys in `report/README.md`.
 
 ## Merge order
 

@@ -143,15 +143,15 @@ Format: decision, alternatives considered, test and result (script, output file,
 - Decision: `config.toml`, read with the standard-library `tomllib` (Python 3.11 and later).
 - Alternatives considered: `config.yaml` as `AGENTS.md` first proposed, which needs PyYAML, a package outside the course environment; a Python settings module, which would let code creep into the settings.
 - Test and result: `tests/test_config.py` checks every contract value against the handout, that the book premium equals 3.20 + 3.04 + 6.43 = 12.67, and that the holiday list gives N = 251 trading days and u_N = 1.
-- Status: kept, pending team confirmation.
-- Decided by: proposed by Claude, to be confirmed by a team member; AI involvement: `ai_notebook/2026-12-05_claude_02_repo_setup.md`.
+- Status: kept; confirmed by the team on 7 Dec 2026 (open question 9).
+- Decided by: proposed by Claude, confirmed by the team (relayed by Ishaan Agrawal, 7 Dec 2026); AI involvement: `ai_notebook/2026-12-05_claude_02_repo_setup.md`.
 
 ### 2026-12-05 - Raw data snapshot
 - Decision: use the Yahoo Finance daily CSVs for VTI, GLD and XLK (retrieved 5 Dec 2026) and FRED DTB3 (retrieved 28 Nov 2026), stored unchanged in `data/raw/` with their SHA-256 in `config.toml`.
 - Alternatives considered: downloading in code at run time (the result would change with each download and could not be checked against a hash).
 - Test and result: `scripts/00_verify_raw.py` writes `outputs/tables/raw_inventory.csv`. The `Close` on 19 Nov 2026 equals the handout's S_0 for all three funds (`tests/test_data_io.py`). The price files carry no distributions, which step 3 must add.
 - Status: kept; distribution files still to add.
-- Decided by: team (files downloaded by a team member, name to confirm); AI involvement: Claude moved the files into `data/raw/` and recorded hashes (`ai_notebook/2026-12-05_claude_02_repo_setup.md`).
+- Decided by: team; every file downloaded by Wonjun Jo (confirmed 7 Dec 2026, open question 10); AI involvement: Claude moved the files into `data/raw/` and recorded hashes (`ai_notebook/2026-12-05_claude_02_repo_setup.md`).
 
 ### 2026-12-05 - Account engine: one recursion for forward and past contracts, driven by a cash index
 - Decision: `src/engine.py` implements the handout's recursion once, with interest entering as per-step cash growth factors (`growth[t]`, cumulated into G_t) instead of a fixed r. Forward contracts use growth = exp(r (u_t - u_{t-1})), so W = V_N / G_N = exp(-r u_N) V_N, exactly the handout's W. Past contracts pass growth from the historical short rate, so W is the final balance divided by what one dollar of cash grew to, as handout item 4 asks. The engine refuses inputs that break the contract: a position held at or after tau, an option ending before N without exercise or knock-out, or an option alive and in the money at N that was not exercised.
@@ -336,3 +336,10 @@ Format: decision, alternatives considered, test and result (script, output file,
 - Test and result: none needed; `report/sections/01_contract.tex` states both.
 - Status: kept, pending team confirmation.
 - Decided by: proposed by Claude from the decks; team to confirm. AI involvement: `ai_notebook/2026-12-07_claude_09_t8_t9.md`.
+
+### 2026-12-07 - The book of three may trade all three funds
+- Decision: each contract priced on its own is hedged with its own fund and cash, as handout section 3 describes ("the fund and a cash account"). The three contracts held as one book may hold positions in all three funds and cash. Answers open question 3.
+- Alternatives considered: own fund only for the book as well, the earlier working assumption, under which P*_book comes only from adding the three stand-alone hedged books on joint paths.
+- Test and result: to come in T16. It reports P*_book under the base case (each contract keeps its own T14 hedge) and under a book hedge across all three funds (the course's multi-asset no-trade region, AGENTS.md, "The book"), with a paired standard error on the difference.
+- Status: kept.
+- Decided by: team (relayed by Ishaan Agrawal, 7 Dec 2026). AI involvement: none in the decision; Claude recorded it (`ai_notebook/2026-12-07_claude_10_team_answers.md`).

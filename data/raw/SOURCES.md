@@ -12,7 +12,7 @@ Files in this folder are kept exactly as downloaded. `src/data_io.py` checks eac
 | `XLK dividends.csv` | Yahoo Finance, XLK historical data, "Dividends only", CSV download, https://finance.yahoo.com/quote/XLK/history/ | 5 Dec 2026 | 85 | 1999-12-17 to 2026-09-21 | `a7d9df860534cea08b2725bad6b1834af150f4865b3bba990cee35b527fd5a68` |
 | `second_source_closes.csv` | Closes transcribed row by row from FinancialContent historical quotes (https://www.financialcontent.com/quote/NY:VTI/historical, and the GLD and XLK pages) and StockAnalysis price history (https://stockanalysis.com/etf/vti/history/, and the GLD and XLK pages); URL in each row | 5 Dec 2026 | 19 | 2025-10-10 to 2026-11-19 | `2438cfa949ae81d2ae9481feb4b179db6808029249c69f68a90b086cee6d02ff` |
 
-Retrieval dates of the price files are the file timestamps on Ishaan Agrawal's computer; who downloaded each: to confirm. The two dividend files were downloaded by Wonjun Jo and committed on 5 Dec 2026 (commit 94709aa). `second_source_closes.csv` was not downloaded: Claude read the six pages through a web-fetch tool on 5 Dec 2026 and typed the 19 closes in, with each row's URL (see DECISIONS.md, "Second source for the closing price").
+Wonjun Jo downloaded every file in this folder except `second_source_closes.csv` (confirmed 7 Dec 2026). Retrieval dates of the price files are the file timestamps on Ishaan Agrawal's computer. The two dividend files were committed on 5 Dec 2026 (commit 94709aa). `second_source_closes.csv` was not downloaded: Claude read the six pages through a web-fetch tool on 5 Dec 2026 and typed the 19 closes in, with each row's URL (see DECISIONS.md, "Second source for the closing price").
 
 ## Columns
 
