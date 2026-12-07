@@ -157,3 +157,17 @@ n_paths = { lsmc = 50000, train = 20000, test = 200000 }
 [simulation.quick]
 # Used when run_all.py --quick (or P3_QUICK=1) is set. Not for reported numbers.
 n_paths = { lsmc = 5000, train = 2000, test = 10000 }
+
+[backtest]
+# Past-contract test (handout item 4). src/backtest.py builds the contracts; scripts/08_backtest.py
+# (T15) runs them. Each past contract lives N = 251 trading days (rows of the price file) from its
+# trade date and ends on or before the cutoff above. DECISIONS.md, 2026-12-07, past-contract entries.
+step = 1                  # trading days between consecutive trade dates (5 = every fifth day)
+# Daily returns known at the trade date, about three years, so the first refit has some data.
+# GLD fits on fewer than five years sit at the stationarity bound (DECISIONS.md); pending T15.
+min_history_days = 756
+# Bootstrap block in trading days of trade dates: one year, the span over which two contracts'
+# lives overlap. Contracts per block = round(block_days / step) (src.backtest.default_block_len).
+block_days = 251
+n_boot = 2000             # block-bootstrap draws, from rng("backtest", fund)
+refit_months = 3          # T15 refits every 3 calendar months (src.backtest.refit_dates)
