@@ -1,13 +1,8 @@
 {
   "quick": false,
   "seconds": {
-    "pytest": 55.7,
-    "02_lattice_grid.py": 52.9,
-    "04_distributions.py": 18.4,
-    "05_baseline_gbm.py": 38.3,
-    "09_book.py": 25.3,
-    "11_lattice_checks.py": 132.0,
-    "99_collect_numbers.py": 0.4
+    "pytest": 31.6,
+    "02_lattice_grid.py": 33.4
   },
-  "total_seconds": 323.0
+  "total_seconds": 65.0
 }

@@ -3,20 +3,20 @@
   "description": "Lattice value, delta and gamma table of the knock-out put",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-07T20:45:35.682389+00:00",
-  "seconds": 52.32,
+  "started": "2026-12-07T16:08:44.718364-05:00",
+  "seconds": 32.95,
   "command": "02_lattice_grid.py",
   "git": {
-    "commit": "acca52f",
+    "commit": "bffed3f",
     "uncommitted_changes": true
   },
   "config_sha256": "bbe6011769d16c22d588b6be4039ed6dd9089f577e73da4caa44185d0127e243",
   "versions": {
-    "python": "3.13.18",
-    "numpy": "2.5.3",
-    "scipy": "1.18.1",
-    "pandas": "3.0.5",
-    "matplotlib": "3.11.2"
+    "python": "3.12.4",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.0.3",
+    "matplotlib": "3.10.9"
   },
   "inputs": [
     {
@@ -63,10 +63,10 @@
   "params": {
     "sigma_grid": [
       0.0035,
-      0.003871938241221114,
+      0.0038719382412211144,
       0.00428340164109441,
-      0.004738590461903634,
-      0.005242151319694371,
+      0.004738590461903635,
+      0.005242151319694372,
       0.005799224617426384,
       0.0064154970187554556,
       0.007097259498102655,
@@ -143,9 +143,9 @@
       ]
     },
     "build_seconds": {
-      "VTI": 8.19,
-      "GLD": 8.04,
-      "XLK": 7.89
+      "VTI": 5.23,
+      "GLD": 5.25,
+      "XLK": 5.26
     },
     "cache_mb": {
       "VTI": 63.3,

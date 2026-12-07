@@ -304,4 +304,4 @@ lattice.n_I,600.0,,points,.0f,"Points in log I in the lattice delta table, from 
 lattice.n_sigma,36.0,,volatilities,.0f,Volatilities in the lattice delta table,02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
 lattice.sigma_max_ann,190.49409439665047,,percent,.0f,"Highest volatility in the lattice delta table, annualized",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
 lattice.sigma_min_ann,5.556077753235641,,percent,.1f,"Lowest volatility in the lattice delta table, annualized",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
-lattice.sigma_step_pct,10.626806892031816,,percent,.1f,"Ratio step between neighbouring volatilities in the lattice delta table, minus one",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
+lattice.sigma_step_pct,10.626806892031835,,percent,.1f,"Ratio step between neighbouring volatilities in the lattice delta table, minus one",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
