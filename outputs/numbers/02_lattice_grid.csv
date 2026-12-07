@@ -1,10 +1,7 @@
 key,value,se,unit,fmt,description,script,source_file
-VTI.lattice.american_value,0.7232347310632906,,USD,.3f,"American knock-out put value at t=0, constant vol 1.0% a day, zero distributions (placeholders until T4 and T10)",02_lattice_grid,outputs/tables/02_lattice_grid_values.csv
-VTI.lattice.european_value,0.6911590594366874,,USD,.3f,"European knock-out put value at t=0, constant vol 1.0% a day, zero distributions (placeholders until T4 and T10)",02_lattice_grid,outputs/tables/02_lattice_grid_values.csv
-VTI.lattice.american_delta0,-0.09874765420440516,,,.4f,"American knock-out put delta dV/dI at t=0, I=I0, constant vol 1.0% a day",02_lattice_grid,outputs/tables/02_lattice_grid_values.csv
-GLD.lattice.american_value,0.7324452381561809,,USD,.3f,"American knock-out put value at t=0, constant vol 1.0% a day, zero distributions (placeholders until T4 and T10)",02_lattice_grid,outputs/tables/02_lattice_grid_values.csv
-GLD.lattice.european_value,0.7001369400816552,,USD,.3f,"European knock-out put value at t=0, constant vol 1.0% a day, zero distributions (placeholders until T4 and T10)",02_lattice_grid,outputs/tables/02_lattice_grid_values.csv
-GLD.lattice.american_delta0,-0.09714722770439128,,,.4f,"American knock-out put delta dV/dI at t=0, I=I0, constant vol 1.0% a day",02_lattice_grid,outputs/tables/02_lattice_grid_values.csv
-XLK.lattice.american_value,0.7393757474238671,,USD,.3f,"American knock-out put value at t=0, constant vol 1.0% a day, zero distributions (placeholders until T4 and T10)",02_lattice_grid,outputs/tables/02_lattice_grid_values.csv
-XLK.lattice.european_value,0.7069140032874848,,USD,.3f,"European knock-out put value at t=0, constant vol 1.0% a day, zero distributions (placeholders until T4 and T10)",02_lattice_grid,outputs/tables/02_lattice_grid_values.csv
-XLK.lattice.american_delta0,-0.09582871196352448,,,.4f,"American knock-out put delta dV/dI at t=0, I=I0, constant vol 1.0% a day",02_lattice_grid,outputs/tables/02_lattice_grid_values.csv
+lattice.sigma_min_ann,5.556077753235641,,percent,.1f,"Lowest volatility in the lattice delta table, annualized",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
+lattice.sigma_max_ann,190.49409439665052,,percent,.0f,"Highest volatility in the lattice delta table, annualized",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
+lattice.n_sigma,36.0,,volatilities,.0f,Volatilities in the lattice delta table,02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
+lattice.sigma_step_pct,10.626806892031816,,percent,.1f,"Ratio step between neighbouring volatilities in the lattice delta table, minus one",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
+lattice.n_I,600.0,,points,.0f,"Points in log I in the lattice delta table, from I_lo to B",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
+lattice.I_lo,4.25,,USD,.2f,Lowest level in the lattice delta table; below it the table uses the deep in-the-money limit,02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
