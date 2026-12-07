@@ -235,3 +235,121 @@ def test_distribution_schedule_is_validated():
     for bad in (good[:-1], bad_t0, -good):
         with pytest.raises(ValueError):
             forward_factor(U, R, bad)
+
+
+# ------------------------------------------------------------------------------------------
+# T2 follow-up (7 Dec 2026): the configured grid, the distribution schedule, interpolation
+# ------------------------------------------------------------------------------------------
+
+from src.config import CFG  # noqa: E402
+from src.distributions import q_schedule  # noqa: E402
+from src.lattice import sigma_grid, table_settings  # noqa: E402
+
+FULL = table_settings(quick=False)
+CHECKS = CFG["lattice"]["checks"]
+
+
+def _configured_target(f, sigmas, american=True):
+    """A table over some volatilities with the configured log-I grid and lattice settings."""
+    t = fund(f)
+    return build_target(K, float(t["B"]), R, CAL, sigmas, q_sched=q_schedule(f, CAL),
+                        american=american, n_I=int(FULL["n_I"]),
+                        I_lo=float(FULL["I_lo_frac"]) * K,
+                        nodes_per_sd=int(FULL["nodes_per_sd"]), width_sd=float(FULL["width_sd"]))
+
+
+def test_configured_grid_properties():
+    s = FULL["sigmas"]
+    assert FULL["spacing"] == "log" and len(s) == FULL["n_sigma"]
+    assert s[0] == FULL["sigma_min"] and s[-1] == FULL["sigma_max"]
+    ratio = s[1:] / s[:-1]
+    assert np.allclose(ratio, ratio[0]) and ratio[0] < 1.11     # equal ratio steps of under 11%
+    # ends chosen in DECISIONS.md (2026-12-07): below the lowest GJR-GARCH-t floor
+    # sqrt(omega / (1 - beta)) of the three fits (GLD, 0.399% a day) and above the 99.5th
+    # percentile of XLK's live volatilities (10.2% a day); 11_lattice_checks.py re-checks both
+    assert s[0] <= 0.0035 and s[-1] >= 0.12
+    # the log-I step is no coarser than T2's original table (300 points from 0.25 K to 112)
+    t2_step = np.log(112.0 / (0.25 * K)) / 299
+    for f in FUNDS:
+        step = np.log(float(fund(f)["B"]) / (FULL["I_lo_frac"] * K)) / (FULL["n_I"] - 1)
+        assert step <= t2_step * 1.0001, (f, step, t2_step)
+    assert FULL["I_lo_frac"] <= 0.05 and FULL["nodes_per_sd"] >= 8 and FULL["width_sd"] >= 8
+    assert FULL["sigma_min"] <= FULL["base_sigma"] <= FULL["sigma_max"]
+
+
+def test_quick_settings_keep_the_grid_ends():
+    q = table_settings(quick=True)
+    assert q["quick"] and not FULL["quick"]
+    assert q["sigma_min"] == FULL["sigma_min"] and q["sigma_max"] == FULL["sigma_max"]
+    assert q["n_sigma"] <= FULL["n_sigma"] and q["n_I"] <= FULL["n_I"]
+    assert set(CFG["lattice"]["quick"]) <= set(FULL)          # only overrides known keys
+
+
+def test_sigma_grid_spacings_and_errors():
+    g = sigma_grid(0.004, 0.1, 5)
+    assert np.allclose(g[1:] / g[:-1], 25 ** 0.25) and g[0] == 0.004 and g[-1] == 0.1
+    assert np.allclose(np.diff(sigma_grid(0.004, 0.1, 5, "linear")), 0.024)
+    for bad in ((0.0, 0.1, 5), (0.1, 0.01, 5), (0.01, 0.1, 1)):
+        with pytest.raises(ValueError):
+            sigma_grid(*bad)
+    with pytest.raises(ValueError):
+        sigma_grid(0.01, 0.1, 5, "cubic")
+
+
+def test_table_with_distribution_schedule_matches_solve_lattice():
+    """VTI's T10 schedule (four ex-dates): the table at a grid volatility reproduces a direct
+    solve with the same schedule, and differs from a zero schedule by far more."""
+    s = np.array([0.011, 0.013])
+    q = q_schedule("VTI", CAL)
+    assert np.count_nonzero(q) == 4
+    tgt = _configured_target("VTI", s)
+    B = float(fund("VTI")["B"])
+    sol = solve_lattice(s[0], K, B, R, CAL, q_sched=q)
+    sol0 = solve_lattice(s[0], K, B, R, CAL)
+    I = np.array([70.0, 84.0, 92.5, 100.0, 108.0])
+    for t in (0, 20, 21, 22, 120, 230):
+        sv = np.full(I.shape, s[0])
+        assert np.allclose(tgt.opt_delta(t, I, sv), np.minimum(sol.delta(t, I), 0), atol=2e-3)
+        assert np.allclose(tgt.value(t, I, sv), sol.value(t, I), atol=5e-3)
+    assert float(tgt.value(0, 100.0, s[0])) - float(sol0.value(0, 100.0)) > 0.05
+    assert abs(float(tgt.opt_delta(0, 100.0, s[0])) - float(sol0.delta(0, 100.0))) > 0.005
+
+
+@pytest.mark.parametrize("k", [10, 33])   # brackets near 1.3% and 9% a day
+def test_interpolation_between_configured_volatilities(k):
+    """At the midpoint between two neighbouring configured volatilities the table's delta
+    is within max_interp_err of a direct solve, away from the exercise boundary."""
+    s = FULL["sigmas"][k:k + 2]
+    m = float(np.sqrt(s[0] * s[1]))
+    tgt = _configured_target("XLK", s)
+    sol = solve_lattice(m, K, tgt.B, R, CAL, q_sched=q_schedule("XLK", CAL))
+    I = np.array([88.0, 95.0, 100.0, 106.0, 112.0])     # above the exercise boundary
+    for t in (0, 30, 100, 180, 225):
+        err = np.abs(tgt.opt_delta(t, I, np.full(I.shape, m)) - np.minimum(sol.delta(t, I), 0))
+        assert err.max() < CHECKS["max_interp_err"], (t, err)
+
+
+def test_tail_below_I_lo_is_accurate_at_the_top_volatility():
+    """Below I_lo the table uses the deep in-the-money limit. At sigma_max that limit must
+    hold, which is why I_lo is 0.05 K: at 0.25 K (T2's original) it misses by about 0.29."""
+    s = np.array([FULL["sigmas"][-1]])
+    tgt = _configured_target("XLK", s)
+    sol = solve_lattice(s[0], K, tgt.B, R, CAL, q_sched=q_schedule("XLK", CAL))
+    I = np.linspace(0.5, 0.999, 6) * float(np.exp(tgt.logI[0]))
+    for t in (1, 60, 150, 240):
+        err = np.abs(tgt.opt_delta(t, I, s[0]) - np.minimum(sol.delta(t, I), 0))
+        assert err.max() < CHECKS["max_interp_err"], (t, err)
+    old = build_target(K, tgt.B, R, CAL, s, q_sched=q_schedule("XLK", CAL), n_I=100)
+    I_old = np.array([0.9 * 0.25 * K])
+    assert abs(float(old.opt_delta(60, I_old, s[0])[0]) - float(sol.delta(60, I_old)[0])) > 0.05
+
+
+def test_clamp_helpers(target):
+    lo, hi = target.sigma_range
+    assert (lo, hi) == (0.008, 0.02)
+    s = np.array([[0.001, 0.008], [0.015, 0.05]])
+    assert target.clamped(s).tolist() == [[True, False], [False, True]]
+    assert target.clamp_share(s) == 0.5 and target.clamp_share(0.01) == 0.0
+    assert not target.clamped(None)
+    assert target.meta["sigma_min"] == lo and target.meta["sigma_max"] == hi
+    assert target.meta["n_sigma"] == 4
