@@ -118,6 +118,21 @@ from2003_start = 2003-01-01
 window = { VTI = "full", GLD = "full", XLK = "full" }
 model = "gjr_t"
 
+[distributions]
+# Distribution schedule (T10): src/distributions.py, scripts/04_distributions.py, DECISIONS.md
+# 2026-12-07. On a projected ex-date t the distribution is dist_t = q * I_{t-1}, and q_t = 0 on
+# every other close. An event's yield is its cash distribution per share over the fund's close
+# on the trading day before the ex-date. GLD pays none, so its schedule is all zeros.
+n_last = 4               # project the fund's last four ex-dates on or before the as-of date
+shift = "52w"            # move each forward by whole 52-week steps (same weekday) until it is
+                         # after the trade date, then to the next trading day; "1y" = whole years
+slot_gap_days = 28       # two of those ex-dates within 28 days of each other modulo 364 days fall
+                         # in the same week of the year: keep only the more recent
+yield_rule = "cash_spot" # q = mean cash distribution of those ex-dates over the close at the as-of
+                         # date; "mean" = mean of their yields, "last" = the latest event's yield
+scale_down = 0.5         # sensitivity runs (T17): every q times 0.5, and times 1.5
+scale_up = 1.5
+
 [calendar]
 # Contract window only. Past dates use the trading days present in the price data.
 source = "NYSE Group 2026-2028 holiday and early closings calendar, ICE press release"

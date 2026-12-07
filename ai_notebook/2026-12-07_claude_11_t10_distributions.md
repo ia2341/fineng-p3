@@ -1,0 +1,31 @@
+# 2026-12-07, Claude (Opus 5.5), session 11: T10 distribution schedule
+
+- Tool and model: Claude Opus 5.5, run as the T10 agent started from Ishaan Agrawal's Claude session, which orchestrated three agents (T10, T11, T12) in parallel, each in its own git worktree of `ia2341/fineng-p3`. Worked in Claude's cloud workspace on branch `t10-distributions` from `main` at e2cbe22. Full transcript in Ishaan Agrawal's session.
+- Instructions (summary), from the orchestrator's brief and `AGENTS.md`, "Working plan > Distributions":
+  - Project the 2027 ex-dates from each fund's last four; set the per-event yield q from the last year; return `q_sched` of shape (N+1,) with dist_t = q I_{t-1}; GLD zero, confirmed in the data; half-down and half-up scalings for T17.
+  - Keep a fixed signature that T11, T13, T15 and T17 code against: `q_schedule(fund_name, cal=None, *, scale=1.0, asof=None)`, plus `event_history`, `per_event_yield` and `projected_ex_dates`. It must work for any calendar and any as-of date, using only data dated on or before it.
+  - Decide the projection rule on evidence: for each past year, project the next year's ex-dates and yields from data up to that date and compare with what was paid (date error in trading days, yield error, number of events), against at least one alternative.
+  - Write `scripts/04_distributions.py` with three tables and registered numbers, tests, DECISIONS.md entries, a TASKS.md status, this notebook and the pull-request text. Do not edit T2's `scripts/02_lattice_grid.py`; report what it should call.
+- Sources read before coding: `/home/claude/wt/ref/BRIEF_COMMON.md`, `AGENTS.md`, `TASKS.md`, `src/interfaces.py`, `src/config.py`, `src/runlog.py`, `scripts/_template.py`, `src/data.py`, `src/data_io.py`, `src/simulate.py`, `src/lattice.py` (`forward_factor`, `build_target`), `src/trading_calendar.py`, `scripts/02_lattice_grid.py`, and the full dividend histories of VTI and XLK.
+- Output, on branch `t10-distributions`:
+  - `src/distributions.py`: `q_schedule`, `projected_ex_dates`, `per_event_yield`, `event_history`, `recent_events`, `asof_close`, `schedule_table`, and the pure functions the back-check uses (`select_sources`, `shift_past`, `close_index`, `project_events`, `yield_of`).
+  - `scripts/04_distributions.py`: the forward schedule, the events behind it, and the back-check; four tables and 97 registered numbers.
+  - `tests/test_distributions.py`: 18 tests, about 1 s.
+  - `config.toml` `[distributions]`; three DECISIONS.md entries; the T10 status in TASKS.md.
+- What the data showed, and the choices it led to:
+  - XLK paid once a year until 2005 (December 1999 and 2002 to 2004), twice in 2006, then quarterly. The literal "last four" rule would credit an annual payer four distributions a year, three of them on one close. The slot rule (keep one ex-date per week of the year) fixes that and changes nothing for a quarterly payer.
+  - 52-week steps beat calendar-year steps for XLK (mean absolute date error 1.00 against 1.49 trading days, difference SE 0.11) and lose slightly for VTI (1.91 against 1.72, SE 0.16). Kept 52-week steps.
+  - The yield rule: AGENTS.md's default (mean of the last four yields) was beaten by the last four cash distributions over the latest close in 10 of 12 as-of months for VTI and all 12 for XLK. The latest event's yield, the brief's suggested alternative, looked better at the 19 Nov as-of date but is the worst rule from January to March. Proposed the cash-over-latest-close rule as a change from AGENTS.md, flagged for the team; it moves the forward q by 0.003 (VTI) and 0.002 (XLK) percentage points per event.
+  - A fixed cash amount tracks the realized yield better still (given the realized close), so distributions follow cash more than price; the simulator cannot represent it, and the half-up run covers the effect of a 20% fall.
+- Checks:
+  - Five deliberate code errors each fail a test: yield measured against the ex-date's own close, no `asof` filter, 365-day steps, slot rule off, rounding to the previous trading day.
+  - A tampered loader that ignores the cutoff and alters closes and distributions after `asof` leaves the result unchanged.
+  - The back-check calls the public `q_schedule` at each annual as-of date and asserts it equals the back-check's own projection.
+  - With `simulate_paths`, the drift condition holds at every ex-date close within 5 SE (4,000 paths).
+  - Exploratory lattice run at 1.5% a day: distributions raise the American knock-out put's value (VTI 2.165 with none, 2.333 with the schedule), the sign AGENTS.md expects.
+  - Full suite in Claude's workspace (Python 3.13.18, numpy 2.5.3, pandas 3.0.5): 232 passed, 1 skipped. `python3 run_all.py --quick` completes. The committed outputs were produced there and should be regenerated on the team setup (Python 3.12) after merging.
+- Errors found and fixed during the session:
+  - `src.data_io.load_raw_csv` fails its "cutoff not applied" assertion when the cutoff is before a file's first row, because the empty frame's last date is NaT. Found when the back-check first asked for XLK's dividends before 17 Dec 1999. `src/distributions.py` skips loading when `asof` precedes the first ex-date (the result is "no events" either way); the fix in `src/data_io.py` is left to T3 as a follow-up.
+  - A window with no projected and no paid event produced no row in the check table, which misaligned one paired comparison (NaN); such windows now get a row.
+- Decisions left for the team: the three DECISIONS.md entries of 2026-12-07 on distributions, in particular the yield rule (`yield_rule = "cash_spot"` against AGENTS.md's `"mean"`).
+- Decisions recorded: DECISIONS.md 2026-12-07, "Distributions: a proportional yield on projected ex-dates, zero for GLD", "Projected ex-dates: the last four, moved by 52-week steps, one per week of the year", "Per-event yield: the last four distributions over the latest close (a change from AGENTS.md)".
