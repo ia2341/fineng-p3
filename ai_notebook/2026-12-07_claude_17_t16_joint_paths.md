@@ -39,12 +39,14 @@
   # gap = gamma * sum_{i<j} Cov(W_i, W_j); SE from the influence values (W_i - mean)(W_j - mean) - Cov
   ```
 
+  ```
   | Joint model | P*_book | Sum of P*_i | Gap (SE) | VTI-XLK term | corr(W_VTI, W_XLK) |
   |---|---|---|---|---|---|
   | Gaussian copula, full history | 39.19 | 29.17 | 10.01 (0.27) | 9.60 (0.26) | 0.63 |
   | Gaussian copula, last 5 years | 39.98 | 29.16 | 10.81 (0.29) | 9.69 (0.26) | 0.63 |
   | Empirical copula, t marginals | 39.41 | 28.84 | 10.56 (0.28) | 9.94 (0.26) | 0.67 |
   | Common-date bootstrap | 59.64 | 41.66 | 17.98 (0.44) | 17.12 (0.41) | 0.66 |
+  ```
 
   Before any hedge the book costs about 10 more than the three contracts priced alone, almost all from VTI against XLK. The dependence model moves this by about 0.5; the bootstrap's marginals by about 7.
 - The bootstrap's marginals: the GJR filters were fit with a symmetric t, but the residuals are skewed, so alpha + asym E[z^2 1{z<0}] + beta is 0.9957 (VTI), 0.9956 (GLD) and 1.0001 (XLK) under the empirical residuals, against 0.9821, 0.9966 and 0.9941 under the t. This applies to any filtered historical simulation with these filters, including the single-fund version being added to `src/simulate.py` in parallel.
