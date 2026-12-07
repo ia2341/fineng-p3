@@ -9,8 +9,8 @@ GLD.garch.fit_start_year,2004.0,,year,.0f,GLD: first year of the estimation wind
 GLD.garch.half_life,201.97331785271857,,trading days,.0f,GLD: half-life of a volatility shock,03_fit_returns,outputs/tables/garch_fits.csv
 GLD.garch.nu,5.461548148895953,0.3970163869240438,,.3f,GLD: GJR-GARCH-t nu (robust SE),03_fit_returns,outputs/tables/garch_fits.csv
 GLD.garch.persistence,0.9965740071503996,,,.4f,GLD: alpha + asym/2 + beta,03_fit_returns,outputs/tables/garch_fits.csv
-GLD.garch.sigma1_ann,24.88823803835481,,percent,.1f,"GLD: GJR-GARCH-t volatility for the first step after 19 Nov 2026, annualized",03_fit_returns,outputs/tables/garch_fits.csv
-GLD.garch.uncond_vol_ann,24.14976842689085,,percent,.1f,"GLD: GJR-GARCH-t long-run volatility, annualized",03_fit_returns,outputs/tables/garch_fits.csv
+GLD.garch.sigma1_ann,24.888238038354817,,percent,.1f,"GLD: GJR-GARCH-t volatility for the first step after 19 Nov 2026, annualized",03_fit_returns,outputs/tables/garch_fits.csv
+GLD.garch.uncond_vol_ann,24.149768426890855,,percent,.1f,"GLD: GJR-GARCH-t long-run volatility, annualized",03_fit_returns,outputs/tables/garch_fits.csv
 GLD.holdout.left1_rate,0.9569377990430622,,percent,.2f,GLD: share of holdout days below the gjr_t 1% VaR,03_fit_returns,outputs/tables/return_model_holdout.csv
 GLD.holdout.ll_gain_vs_const_normal,166.72661277670022,,log-likelihood,.0f,GLD: holdout log-likelihood of gjr_t minus constant-volatility normal,03_fit_returns,outputs/tables/return_model_holdout.csv
 GLD.holdout.n,1254.0,,days,.0f,GLD: one-step-ahead forecasts in the holdout,03_fit_returns,outputs/tables/return_model_holdout.csv

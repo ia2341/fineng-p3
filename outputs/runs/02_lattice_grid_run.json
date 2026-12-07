@@ -3,16 +3,16 @@
   "description": "Lattice value and delta grid of the knock-out put, constant vol",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-05T17:28:01.747194-05:00",
-  "seconds": 5.33,
+  "started": "2026-12-07T10:51:34.634876-05:00",
+  "seconds": 5.79,
   "command": "02_lattice_grid.py",
   "git": {
-    "commit": "7faa2dd",
+    "commit": "89b9d6c",
     "uncommitted_changes": true
   },
   "config_sha256": "9b166a395407f6d52c87c84a94c7ac1b54e705d20642ffe53961663baff5f644",
   "versions": {
-    "python": "3.12.9",
+    "python": "3.12.4",
     "numpy": "2.4.6",
     "scipy": "1.17.1",
     "pandas": "3.0.3",
