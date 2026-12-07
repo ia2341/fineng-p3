@@ -330,6 +330,39 @@ Format: decision, alternatives considered, test and result (script, output file,
 - Status: kept; a script owner may rename a key by changing the template in the same pull request.
 - Decided by: proposed by Claude; reviewer to confirm. AI involvement: `ai_notebook/2026-12-07_claude_09_t8_t9.md`.
 
+### 2026-12-07 - Constant-volatility run: each fund's GJR-GARCH-t long-run volatility (T11)
+- Decision: `scripts/05_baseline_gbm.py` simulates each fund at one constant daily volatility with normal innovations, the long-run volatility of its GJR-GARCH-t fit to 19 Nov 2026, sqrt(omega / (1 - alpha - asym/2 - beta)), with alpha + asym/2 + beta the persistence for symmetric innovations (`config.toml`, `[baseline] vol = "longrun"`). VTI 1.056% a day (16.8% a year), GLD 1.521% (24.1%), XLK 1.738% (27.6%). The run checks the pipeline; the reported model stays GJR-GARCH-t (T13, T14).
+- Alternatives considered:
+  - `"sigma1"`, the fit's volatility for the first step after 19 Nov 2026: VTI 1.767% a day (28.1% a year), GLD 1.568% (24.9%), XLK 2.970% (47.2%). It would hold XLK at 47% for a year although a volatility shock has a half-life of 117 trading days in its fit, and XLK's value sits just under the 3% a day top of T2's cached delta table (this script builds its own one-volatility table, so the cap would not bind here).
+  - `"term_avg"`, the fit's forecast average volatility over the 251 steps from sigma1: VTI 19.8%, GLD 24.6%, XLK 39.1% a year. It is the constant volatility closest to the GARCH run, so a comparison of the two models should use it; the config accepts it.
+- Test and result: the identities hold at any volatility, so the choice moves the levels in `outputs/tables/baseline_gbm_summary.csv` and not the checks. All three values per fund are in `outputs/tables/baseline_gbm_vol.csv`.
+- Status: proposed; pending team confirmation.
+- Decided by: proposed by Claude (agent in Ishaan Agrawal's session); to be confirmed by a named team member. AI involvement: Claude Opus 5.5, `ai_notebook/2026-12-07_claude_12_t11_baseline.md`.
+
+### 2026-12-07 - Constant-volatility run end to end: identity checks and results (T11)
+- Decision: for each fund, one set of 200,000 `test` paths (`rng("test", fund)`, common random numbers) carries the unhedged book and the daily delta hedge, each under the lattice's exact American rule (`LatticeRule`) and under European exercise. The daily delta reads the delta of the lattice solved for the same exercise style, volatility, rate and distribution schedule. The distribution schedule is `src.distributions.q_schedule(fund, cal)` when T10's module is present and zero otherwise; the run record says which (`q_sched` in `outputs/runs/05_baseline_gbm_run.json`). The outputs committed with this entry use the zero schedule, because T10 was built in parallel. `outputs/tables/baseline_gbm_checks.csv` holds one row per check, and the script stops with an error if any fails:
+  - mean discounted hedging gains zero within 3 SE (exactly zero unhedged);
+  - E[W] identity, mean W = P - mean payoff_disc - mean C_disc + mean gains_disc, to 1e-10;
+  - L = P* - P to 1e-10, from W and X = W - P, and P* = payoff + costs - gains + risk;
+  - unhedged C = 0 and W = P - payoff_disc on every path;
+  - Monte Carlo against the lattice at t = 0, I = 100: American (lattice rule), European, and the early-exercise premium paired on the same paths, each within 3 SE plus the lattice's grid error (value change from 8 to 16 nodes per SD);
+  - daily delta lowers SD(W) against the unhedged book by more than 3 paired SE, and no simulator draw was redrawn.
+  The paired difference in L between the two is reported without a pass or fail. The summary table gives E[C] undiscounted and discounted (open question 5), SD(W), E[W], L and P* with SEs, and P* split into payoff, costs, gains and risk.
+- Alternatives considered: lognormal steps that match the lattice exactly (would not test T5's simulator, which every reported number uses); a check at T2's cached multi-volatility table (adds the table's volatility interpolation to the comparison; the one-volatility table here isolates the identities).
+- Test and result: all 81 checks pass (`scripts/05_baseline_gbm.py`, about 30 s and 2 GB at 200,000 paths per fund).
+  - Mean discounted gains of daily delta: z = -0.74, 1.53 and -0.89 (VTI, GLD, XLK) under the lattice rule. The exact identities hold to 7e-14.
+  - American value, Monte Carlo against lattice: VTI 0.866 (SE 0.006) against 0.869; GLD 2.349 (0.012) against 2.330; XLK 3.225 (0.014) against 3.235. European: 0.826 (0.006) against 0.832; 2.280 (0.013) against 2.255; 3.137 (0.016) against 3.143. The largest |z| is 1.94 (GLD, European). The lattice's grid error is below 1.4e-5.
+  - Early-exercise premium, paired: 0.040 (SE 0.003) against 0.037; 0.069 (0.006) against 0.075; 0.088 (0.008) against 0.092.
+  - The lattice's step is lognormal and T5's is the gross return 1 + sigma z. In an exploratory run on 400,000 paired paths the two gave European knock-out values within 0.0011 to 0.0023 of each other at 1.06% to 1.74% a day, against SEs of 0.006 to 0.016 here. `tests/test_identities.py::test_lattice_and_simulator_step_forms_agree` keeps the comparison at 1.2% a day with distributions: gap 0.0010 (SE 0.0004).
+  - `tests/test_identities.py` (39 tests, about 12 s) repeats the checks for VTI's contract at 1.2% a day with a zero and a synthetic four-ex-date schedule (0.4% each). The checks have power: an account that leaves out the distributions gives mean gains 15 SE from zero, one that earns no interest 31 to 32 SE, and a lattice without the distributions misses the Monte Carlo value by 14 SE.
+- Results under the lattice rule, dollars per contract (unhedged, then daily delta):
+  - VTI: P* 1.521 and 2.136 (SE 0.010 and 0.003); E[C] 0 and 1.185 (discounted 1.164); SD(W) 2.559 and 1.008. Daily delta raises L by 0.615 (paired SE 0.010): its costs exceed the risk charge it removes.
+  - GLD: P* 5.008 and 3.948; E[C] 1.507 (1.481); SD(W) 5.157 and 1.162; daily delta lowers L by 1.060 (0.024).
+  - XLK: P* 7.305 and 5.018; E[C] 1.668 (1.639); SD(W) 6.388 and 1.188; daily delta lowers L by 2.287 (0.031).
+  - Most of daily delta's remaining SD(W) is the spread of its trading costs: SD of discounted costs 0.98, 1.10 and 1.10, against 0.21, 0.34 and 0.41 for the hedging error (gains minus discounted payoff). For T14 this argues for bands that trade less.
+- Status: kept, pending review; rerun after T10 merges so the outputs use its distribution schedule.
+- Decided by: proposed by Claude (agent in Ishaan Agrawal's session); to be confirmed by a named team member. AI involvement: Claude Opus 5.5, `ai_notebook/2026-12-07_claude_12_t11_baseline.md`.
+
 ### 2026-12-07 - Terms the report uses, from the lecture decks
 - Decision: the report keeps the handout's notation and adds two conventions from the decks (`AGENTS.md`, "Course conventions"). The handout's gamma = 0.2 per dollar is an absolute risk aversion, the lectures' Gamma (119 Lecture, pp. 29-31; 1116 Lecture, p. 7), and L is minus the exponential-utility certainty equivalent to second order. The expectation is "the no-risk-premia model", not a risk-neutral measure: with daily trading, fat tails and costs the market is incomplete and no single pricing measure is implied.
 - Alternatives considered: calling it the risk-neutral measure, as 1116 Lecture (p. 35) does for complete-market pricing, which would invite the question of which Q.
