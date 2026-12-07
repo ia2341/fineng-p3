@@ -126,9 +126,9 @@ Priority 1 is on the critical path. Take those first.
 
 | Task | Owner | Files it owns | Starts after |
 |---|---|---|---|
-| T10 Distribution schedule | | `src/distributions.py`, `scripts/04_distributions.py`, `tests/test_distributions.py` | T3 with dividend files |
-| T11 Constant-volatility run, end to end | | `scripts/05_baseline_gbm.py`, `tests/test_identities.py` | T1, T2, T5, T6 (`DailyDelta`), T7 (`EuropeanRule`) |
-| T12 Past-contract harness | | `src/backtest.py`, `tests/test_backtest.py` | T1, T3 |
+| T10 Distribution schedule | Ishaan Agrawal (Claude agent); done, branch `t10-distributions` | `src/distributions.py`, `scripts/04_distributions.py`, `tests/test_distributions.py` | T3 with dividend files |
+| T11 Constant-volatility run, end to end | Ishaan Agrawal (Claude agent); done, branch `t11-baseline-gbm` | `scripts/05_baseline_gbm.py`, `tests/test_identities.py` | T1, T2, T5, T6 (`DailyDelta`), T7 (`EuropeanRule`) |
+| T12 Past-contract harness | Ishaan Agrawal (Claude agent); done, branch `t12-backtest-harness` | `src/backtest.py`, `tests/test_backtest.py` | T1, T3 |
 
 - T10: project the 2027 ex-dates from each fund's last four, set the per-event yield q from the last year, and return `q_sched` of shape (N+1,). Include the half-up and half-down scalings for the sensitivity runs.
   - Status: done in branch `t10-distributions`; three DECISIONS.md entries (2026-12-07) proposed, pending team confirmation. As of 19 Nov 2026: VTI pays on 21 Dec 2026, 29 Mar, 25 Jun and 27 Sep 2027 (closes 21, 86, 148, 212) at q = 0.280% of I_{t-1} each, 1.12% over the year; XLK on 21 Dec 2026, 22 Mar, 21 Jun and 20 Sep 2027 (closes 21, 82, 144, 207) at 0.130%, 0.52%; GLD nothing (asserted from the data). q is the last four distributions' mean cash amount over the close at the as-of date, a change from AGENTS.md's mean of yields that won the back-check (`scripts/04_distributions.py`, every past year from 2002 for VTI and 2005 for XLK). What other tasks can call (`src.distributions`):
