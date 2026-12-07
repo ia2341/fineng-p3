@@ -1,0 +1,42 @@
+% Item 4: why the committee should believe these numbers (T11, T15, T17).
+\section{Evidence for the numbers}
+\label{sec:evidence}
+
+\subsection{Checks on the machinery}
+\todo{The account engine reproduces a hand-worked example to $10^{-12}$
+(\texttt{tests/test\_engine.py}); discounted hedging gains average zero, which tests the drift and
+distribution handling; the lattice and Monte Carlo agree at constant volatility; the LSMC rule is
+within its error of the lattice's exact rule.} Mean discounted hedging gains on the test paths:
+VTI \pv{VTI.hedged.E_gains_disc}, GLD \pv{GLD.hedged.E_gains_disc}, XLK \pv{XLK.hedged.E_gains_disc}.
+
+\subsection{Monte Carlo error}
+\todo{Paths used, and the standard error on \Pstar\ next to $\Pstar - P$: could it flip the verdict?}
+
+\subsection{Contracts written in the funds' past}
+\todo{Design: a contract on every fifth trading day with a full 251-day life ending by
+19 November 2026; models, distributions, exercise rule and hedge parameters refit quarterly with
+data up to each trade date only (out of sample); cash at the DTB3 rate. Effective sample size
+from the overlap, and the block bootstrap.}
+
+\begin{table}[h]
+\centering\small
+\caption{Past contracts, out of sample. $X = W - P$ in dollars per contract; block-bootstrap
+standard errors in brackets. Realized prices carry risk premia, so the hedge's gains are not
+expected to average zero here.}
+\label{tab:backtest}
+\begin{tabular}{l r r r r r r r}
+\toprule
+Fund & Contracts & Mean $X$ & SD $X$ & Model SD$(W)$ & Payout & Hedging gains & Costs \\
+\midrule
+VTI & \pn{VTI.backtest.n_contracts} & \pv{VTI.backtest.mean_X} & \pn{VTI.backtest.sd_X} & \pn{VTI.backtest.model_sd_W} & \pn{VTI.backtest.mean_payoff} & \pn{VTI.backtest.mean_gains} & \pn{VTI.backtest.mean_costs} \\
+GLD & \pn{GLD.backtest.n_contracts} & \pv{GLD.backtest.mean_X} & \pn{GLD.backtest.sd_X} & \pn{GLD.backtest.model_sd_W} & \pn{GLD.backtest.mean_payoff} & \pn{GLD.backtest.mean_gains} & \pn{GLD.backtest.mean_costs} \\
+XLK & \pn{XLK.backtest.n_contracts} & \pv{XLK.backtest.mean_X} & \pn{XLK.backtest.sd_X} & \pn{XLK.backtest.model_sd_W} & \pn{XLK.backtest.mean_payoff} & \pn{XLK.backtest.mean_gains} & \pn{XLK.backtest.mean_costs} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\outfig{0.85\linewidth}{backtest_X.png}{realized $X$ by trade date, with the model's predicted band}
+\caption{Realized $X$ of past contracts against the model's prediction.}
+\end{figure}

@@ -1,0 +1,59 @@
+% macros.tex: shared by report/main.tex and slides/deck.tex. Load it BEFORE numbers.tex.
+%
+% Every number in the report and the deck comes from outputs/numbers.csv through
+% report/numbers.tex (written by scripts/99_collect_numbers.py). Use:
+%   \pv{VTI.hedged.Pstar}    value with its standard error, e.g. 3.41 (0.02)
+%   \pn{VTI.hedged.Pstar}    value only, in math mode so negatives get a proper minus
+%   \pnum{key}, \pse{key}    raw value and raw standard error (text mode)
+% A key that no script has registered prints as a red ??key?? while drafting. In final mode
+% (python report/build.py --final) it stops the build, as does any \todo left in the text.
+
+\makeatletter
+\newif\iffinal
+\IfFileExists{generated/mode.tex}{\input{generated/mode.tex}}{%
+  \IfFileExists{../report/generated/mode.tex}{\input{../report/generated/mode.tex}}{\finalfalse}}
+
+\newcommand{\missingnum}[1]{\textcolor{red}{\textbf{??\texttt{\detokenize{#1}}??}}}
+\newcommand{\@numerror}[1]{\PackageError{numbers}{No number registered for key
+  \detokenize{#1}}{Run the script that registers it, then scripts/99_collect_numbers.py}}
+
+% Defined here first, so the \providecommand versions in numbers.tex do not replace them.
+\newcommand{\pnum}[1]{\@ifundefined{pnum@#1}%
+  {\iffinal\@numerror{#1}\fi\missingnum{#1}}{\csname pnum@#1\endcsname}}
+\newcommand{\pse}[1]{\@ifundefined{pse@#1}%
+  {\iffinal\@numerror{#1 (standard error)}\fi\missingnum{#1 se}}{\csname pse@#1\endcsname}}
+\newcommand{\pn}[1]{\ensuremath{\@ifundefined{pnum@#1}{\text{\pnum{#1}}}{\pnum{#1}}}}
+\newcommand{\pv}[1]{\pn{#1}\@ifundefined{pse@#1}{}{\ (\ensuremath{\pse{#1}})}}
+
+% Text still to write. Visible while drafting, an error in final mode.
+\newcommand{\todo}[1]{\iffinal\PackageError{todo}{Unfinished text: #1}{Write it or remove the todo}\fi
+  \textcolor{orange!80!black}{[\textit{To write: #1}]}}
+
+% Both the report (report/) and the deck (slides/) sit one level below the repository root.
+\providecommand{\figdir}{../outputs/figures}
+\providecommand{\tabdir}{../outputs/tables}
+
+% A table a script writes as outputs/tables/<name>.csv, already rounded for print; header and
+% cells are printed as they are (csvsimple, respect all). \outtable{name}{what it shows}
+\newcommand{\outtable}[2]{\IfFileExists{\tabdir/#1.csv}%
+  {\begin{center}\small\csvautobooktabular[respect all]{\tabdir/#1.csv}\end{center}}%
+  {\iffinal\PackageError{tables}{Missing table #1.csv}{Run the script that writes it}\fi
+   \begin{center}\fbox{\parbox{0.8\linewidth}{\centering\small\textcolor{gray}{%
+     Table \texttt{\detokenize{#1}.csv}: #2}}}\end{center}}}
+
+% A figure a script writes into outputs/figures/; a framed placeholder until it exists.
+% \outfig{width}{file name}{what the figure will show}
+\newcommand{\outfig}[3]{\IfFileExists{\figdir/#2}%
+  {\includegraphics[width=#1]{\figdir/#2}}%
+  {\iffinal\PackageError{figures}{Missing figure #2}{Run the script that writes it}\fi
+   \fbox{\parbox[c][0.28\textheight][c]{#1}{\centering\small\textcolor{gray}{%
+     Figure \texttt{\detokenize{#2}}: #3}}}}}
+\makeatother
+
+% Notation (handout). Units: dollars per contract.
+\newcommand{\EC}{\ensuremath{E[C]}}
+\newcommand{\SDW}{\ensuremath{\mathrm{SD}(W)}}
+\newcommand{\EW}{\ensuremath{E[W]}}
+\newcommand{\Pstar}{\ensuremath{P^{*}}}
+\newcommand{\Pbook}{\ensuremath{P^{*}_{\mathrm{book}}}}
+\newcommand{\dist}{\ensuremath{\delta}}

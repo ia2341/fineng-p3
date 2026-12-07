@@ -14,3 +14,19 @@ data/processed/*
 # records stay tracked so the submission shows the evidence behind the report.
 outputs/cache/*
 !outputs/cache/.gitkeep
+
+# Report and deck builds (report/build.py). Generated inputs and LaTeX intermediates are
+# rebuilt on every build; commit the final PDFs with `git add -f` when submitting.
+report/generated/
+report/*.pdf
+slides/*.pdf
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.out
+*.toc
+*.nav
+*.snm
+*.vrb
+*.synctex.gz

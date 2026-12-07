@@ -1,4 +1,7 @@
 key,value,se,unit,fmt,description,script,source_file
+GLD.B,114.0,,USD,.0f,GLD knock-out level,98_contract_terms,config.toml
+GLD.P,3.04,,USD,.2f,GLD premium received,98_contract_terms,config.toml
+GLD.S0,335.18,,USD,.2f,GLD close on 19 Nov 2026,98_contract_terms,config.toml
 GLD.garch.alpha,0.0643748613656234,0.008302202449671,,.3f,GLD: GJR-GARCH-t alpha (robust SE),03_fit_returns,outputs/tables/garch_fits.csv
 GLD.garch.asym,-0.0359122338600299,0.008339706125139,,.3f,GLD: GJR-GARCH-t asym (robust SE),03_fit_returns,outputs/tables/garch_fits.csv
 GLD.garch.beta,0.950155262714791,0.0061302578043542,,.3f,GLD: GJR-GARCH-t beta (robust SE),03_fit_returns,outputs/tables/garch_fits.csv
@@ -6,8 +9,8 @@ GLD.garch.fit_start_year,2004.0,,year,.0f,GLD: first year of the estimation wind
 GLD.garch.half_life,201.97331785271857,,trading days,.0f,GLD: half-life of a volatility shock,03_fit_returns,outputs/tables/garch_fits.csv
 GLD.garch.nu,5.461548148895953,0.3970163869240438,,.3f,GLD: GJR-GARCH-t nu (robust SE),03_fit_returns,outputs/tables/garch_fits.csv
 GLD.garch.persistence,0.9965740071503996,,,.4f,GLD: alpha + asym/2 + beta,03_fit_returns,outputs/tables/garch_fits.csv
-GLD.garch.sigma1_ann,24.888238038354817,,percent,.1f,"GLD: GJR-GARCH-t volatility for the first step after 19 Nov 2026, annualized",03_fit_returns,outputs/tables/garch_fits.csv
-GLD.garch.uncond_vol_ann,24.149768426890855,,percent,.1f,"GLD: GJR-GARCH-t long-run volatility, annualized",03_fit_returns,outputs/tables/garch_fits.csv
+GLD.garch.sigma1_ann,24.88823803835481,,percent,.1f,"GLD: GJR-GARCH-t volatility for the first step after 19 Nov 2026, annualized",03_fit_returns,outputs/tables/garch_fits.csv
+GLD.garch.uncond_vol_ann,24.14976842689085,,percent,.1f,"GLD: GJR-GARCH-t long-run volatility, annualized",03_fit_returns,outputs/tables/garch_fits.csv
 GLD.holdout.left1_rate,0.9569377990430622,,percent,.2f,GLD: share of holdout days below the gjr_t 1% VaR,03_fit_returns,outputs/tables/return_model_holdout.csv
 GLD.holdout.ll_gain_vs_const_normal,166.72661277670022,,log-likelihood,.0f,GLD: holdout log-likelihood of gjr_t minus constant-volatility normal,03_fit_returns,outputs/tables/return_model_holdout.csv
 GLD.holdout.n,1254.0,,days,.0f,GLD: one-step-ahead forecasts in the holdout,03_fit_returns,outputs/tables/return_model_holdout.csv
@@ -15,6 +18,9 @@ GLD.lattice.american_delta0,-0.0971472277043912,,,.4f,"American knock-out put de
 GLD.lattice.american_value,0.7324452381561809,,USD,.3f,"American knock-out put value at t=0, constant vol 1.0% a day, zero distributions (placeholders until T4 and T10)",02_lattice_grid,outputs/tables/02_lattice_grid_values.csv
 GLD.lattice.european_value,0.7001369400816552,,USD,.3f,"European knock-out put value at t=0, constant vol 1.0% a day, zero distributions (placeholders until T4 and T10)",02_lattice_grid,outputs/tables/02_lattice_grid_values.csv
 GLD.realized_vol_20d_ann,29.005881370528723,,percent,.1f,"GLD: SD of the last 20 daily total returns to 19 Nov 2026, annualized",03_fit_returns,outputs/tables/garch_fits.csv
+VTI.B,112.0,,USD,.0f,VTI knock-out level,98_contract_terms,config.toml
+VTI.P,3.2,,USD,.2f,VTI premium received,98_contract_terms,config.toml
+VTI.S0,352.41,,USD,.2f,VTI close on 19 Nov 2026,98_contract_terms,config.toml
 VTI.garch.alpha,2.948535309145624e-15,0.0087254301013697,,.3f,VTI: GJR-GARCH-t alpha (robust SE),03_fit_returns,outputs/tables/garch_fits.csv
 VTI.garch.asym,0.2078147386960072,0.0208555278502797,,.3f,VTI: GJR-GARCH-t asym (robust SE),03_fit_returns,outputs/tables/garch_fits.csv
 VTI.garch.beta,0.8782391116673882,0.0124793503274383,,.3f,VTI: GJR-GARCH-t beta (robust SE),03_fit_returns,outputs/tables/garch_fits.csv
@@ -31,6 +37,9 @@ VTI.lattice.american_delta0,-0.0987476542044051,,,.4f,"American knock-out put de
 VTI.lattice.american_value,0.7232347310632906,,USD,.3f,"American knock-out put value at t=0, constant vol 1.0% a day, zero distributions (placeholders until T4 and T10)",02_lattice_grid,outputs/tables/02_lattice_grid_values.csv
 VTI.lattice.european_value,0.6911590594366874,,USD,.3f,"European knock-out put value at t=0, constant vol 1.0% a day, zero distributions (placeholders until T4 and T10)",02_lattice_grid,outputs/tables/02_lattice_grid_values.csv
 VTI.realized_vol_20d_ann,23.36045510097269,,percent,.1f,"VTI: SD of the last 20 daily total returns to 19 Nov 2026, annualized",03_fit_returns,outputs/tables/garch_fits.csv
+XLK.B,118.0,,USD,.0f,XLK knock-out level,98_contract_terms,config.toml
+XLK.P,6.43,,USD,.2f,XLK premium received,98_contract_terms,config.toml
+XLK.S0,160.69,,USD,.2f,XLK close on 19 Nov 2026,98_contract_terms,config.toml
 XLK.garch.alpha,0.0233920844583275,0.0064977652462082,,.3f,XLK: GJR-GARCH-t alpha (robust SE),03_fit_returns,outputs/tables/garch_fits.csv
 XLK.garch.asym,0.1344395808727545,0.0159334081603316,,.3f,XLK: GJR-GARCH-t asym (robust SE),03_fit_returns,outputs/tables/garch_fits.csv
 XLK.garch.beta,0.9035051427727182,0.0098520537078544,,.3f,XLK: GJR-GARCH-t beta (robust SE),03_fit_returns,outputs/tables/garch_fits.csv
@@ -47,6 +56,12 @@ XLK.lattice.american_delta0,-0.0958287119635244,,,.4f,"American knock-out put de
 XLK.lattice.american_value,0.7393757474238671,,USD,.3f,"American knock-out put value at t=0, constant vol 1.0% a day, zero distributions (placeholders until T4 and T10)",02_lattice_grid,outputs/tables/02_lattice_grid_values.csv
 XLK.lattice.european_value,0.7069140032874848,,USD,.3f,"European knock-out put value at t=0, constant vol 1.0% a day, zero distributions (placeholders until T4 and T10)",02_lattice_grid,outputs/tables/02_lattice_grid_values.csv
 XLK.realized_vol_20d_ann,44.04796653300615,,percent,.1f,"XLK: SD of the last 20 daily total returns to 19 Nov 2026, annualized",03_fit_returns,outputs/tables/garch_fits.csv
+book.premium,12.67,,USD,.2f,Premium received for the three contracts,98_contract_terms,config.toml
+contract.K,85.0,,USD,.0f,"Strike, all funds",98_contract_terms,config.toml
+contract.N,251.0,,trading days,.0f,Closes after the trade date,98_contract_terms,config.toml
+contract.c_bp,50.0,,bp,.0f,Trading cost on the value traded,98_contract_terms,config.toml
+contract.gamma,0.2,,per USD,.1f,Risk aversion in L = -E[W] + (gamma/2) Var(W),98_contract_terms,config.toml
+contract.r_pct,3.71,,percent,.2f,Continuously compounded cash rate per year,98_contract_terms,config.toml
 data.DTB3.r_cc_at_cutoff,4.24011061548201,,percent,.2f,DTB3 at 2026-11-19 as a continuously compounded rate,01_check_data,outputs/tables/data_checks.csv
 data.DTB3.rows_used,19014.0,,rows,.0f,Rows of DTB3.csv dated on or before 2026-11-19,00_verify_raw,outputs/tables/raw_inventory.csv
 data.GLD.first_date_year,2004.0,,year,.0f,First year of GLD's price history,01_check_data,outputs/tables/data_checks.csv

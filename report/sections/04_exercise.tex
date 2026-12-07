@@ -1,0 +1,29 @@
+% The holder's exercise rule (T7, T13).
+\section{The holder's exercise rule}
+\label{sec:exercise}
+
+\todo{The rule we assume and why: least-squares Monte Carlo on the same model, fitted on separate
+paths and frozen (1116 Lecture, ``Results: out-of-sample pricing''); the basis chosen in T13; the
+same rule for the hedged and the unhedged book. A frozen rule's value is a lower bound on the
+best holder's, so state the gap to the lattice's exact rule.}
+
+\begin{table}[h]
+\centering\small
+\caption{Option value under each exercise rule (USD per contract).}
+\label{tab:exercise}
+\begin{tabular}{l r r r}
+\toprule
+Fund & European (exercise at $N$ only) & LSMC rule (fresh paths) & Lattice, constant volatility \\
+\midrule
+VTI & \pv{VTI.exercise.value_european} & \pv{VTI.exercise.value_lsmc} & \pn{VTI.exercise.value_lattice} \\
+GLD & \pv{GLD.exercise.value_european} & \pv{GLD.exercise.value_lsmc} & \pn{GLD.exercise.value_lattice} \\
+XLK & \pv{XLK.exercise.value_european} & \pv{XLK.exercise.value_lsmc} & \pn{XLK.exercise.value_lattice} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\outfig{0.7\linewidth}{exercise_boundary.png}{exercise boundary in $(t, I)$ per fund}
+\caption{Exercise boundary of the frozen rule.}
+\end{figure}

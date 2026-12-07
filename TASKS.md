@@ -11,7 +11,7 @@ Task board for parallel work, 5 to 9 Dec 2026. Claim a task by putting your name
 - Until the distribution model (T10) lands, use a zero distribution schedule. Until the lattice (T2) lands, tests may use a Black-Scholes put delta as a stand-in target.
 - Before pushing: `python -m pytest -q` and `python run_all.py --quick` pass in the Python 3.12 environment from `requirements.txt`.
 - Each decision that shapes a result gets a dated `DECISIONS.md` entry. Each AI session gets a file in `ai_notebook/`.
-- Reserved script numbers, so two branches never create the same one: 01 T3, 02 T2, 03 T4, 04 T10, 05 T11, 06 T13, 07 T14, 08 T15, 09 T16, 10 T17.
+- Reserved script numbers, so two branches never create the same one: 01 T3, 02 T2, 03 T4, 04 T10, 05 T11, 06 T13, 07 T14, 08 T15, 09 T16, 10 T17, 98 T8.
 
 ## Wave 1: can start now
 
@@ -26,8 +26,8 @@ Priority 1 is on the critical path. Take those first.
 | T2 Lattice value and delta | 2 | Shaurik Deshpande (Claude); done, branch `shaurik-branch` | `src/lattice.py`, `scripts/02_lattice_grid.py`, `tests/test_lattice.py` | None (build a `ContractCalendar` with `np.busday_offset` until T1 merges) |
 | T7 Exercise rules | 2 | Wonjun Jo (Claude); done, branch `T7` | `src/exercise.py`, `tests/test_exercise.py` | None (`course_kit/lsm/` has the lecture's LSMC code) |
 | T6 Hedge policies | 2 | Ishaan Agrawal (Claude); done, branch `t6-policies` | `src/policies.py`, `tests/test_policies.py` | None |
-| T8 Report and deck skeletons | 3 | | `report/main.tex`, `report/sections/`, `slides/deck.tex` | None |
-| T9 Lecture decks into AGENTS.md | 3 | | `AGENTS.md`, sections "Course topics" and "Source documents" | None |
+| T8 Report and deck skeletons | 3 | Ishaan Agrawal (Claude); done, branch `t8-t9-report-decks` | `report/main.tex`, `report/sections/`, `slides/deck.tex` | None |
+| T9 Lecture decks into AGENTS.md | 3 | Ishaan Agrawal (Claude); done, branch `t8-t9-report-decks` | `AGENTS.md`, sections "Course topics" and "Source documents" | None |
 
 ### T1 Calendar and account engine
 
@@ -106,11 +106,21 @@ Priority 1 is on the critical path. Take those first.
 - Beamer deck: a title slide plus six slides; the first after the title follows handout section 7 (per fund: hedge in one sentence, headline numbers, P* against P, write again or not; then P*_book against $12.67).
 - Decision to log: LaTeX and Beamer, so every number comes from `\pnum{...}`, versus another tool.
 - Done when: both compile with placeholder numbers from the current `outputs/numbers.csv`.
+- Status: done in branch `t8-t9-report-decks`. Both compile (18-page report, 7-frame deck) with today's 85 registered numbers; the 95 keys still missing show as red placeholders.
+  - Files: `report/main.tex`, `report/macros.tex`, `report/sections/*.tex` (one per handout item, plus data, model, exercise rule and two appendices), `slides/deck.tex`, `report/build.py`, `report/README.md`, `scripts/98_contract_terms.py` (registers the contract terms so the report reads them from a file), `tests/test_report_build.py`.
+  - Build: `python report/build.py` after `run_all.py`; `--final` refuses any missing number, figure, table or `\todo`. Needs MacTeX (`latexmk`) for the PDFs.
+  - The appendix lists every registered number with its script, and includes the `ai_notebook/` entries converted to LaTeX.
+- Follow-ups for other tasks: `report/README.md`, "Number keys the templates expect", names every key, figure and table T13 to T17 must write, with the script that should write it (for example `F.hedged.Pstar` with its SE from `07_hedge_selection`). `report/generated/missing_keys.txt`, rewritten by each build, lists the keys still missing.
 
 ### T9 Lecture decks into AGENTS.md
 
 - Read the five lecture decks and the two readings in the Claude project. Map each course method we use to its deck and frame title, and flag any course convention that differs from `AGENTS.md`'s plan (LSMC basis, the no-trade results in `Kritzman-Page-Optimal_Rebalancing_2009.pdf` and `KMP_suboptimality_cost_derivation.pdf`, notation).
 - Done when: the course-topics table in `AGENTS.md` cites decks instead of the syllabus outline.
+- Status: done in branch `t8-t9-report-decks`. All five decks and both readings read. `AGENTS.md` now maps each method to deck, frame title and page, and lists the course conventions to keep. Those that touch other tasks:
+  - The handout's gamma is the decks' absolute risk aversion Gamma.
+  - Call the expectation "the no-risk-premia model", not risk-neutral.
+  - An LSMC rule's value is a lower bound on the best holder's (T13 and the limits section).
+  - A one-step penalty band (half-width 2.5 units of I) is far too wide, so T14 must tune band widths by simulation.
 
 ## Wave 2: starts when its inputs merge
 

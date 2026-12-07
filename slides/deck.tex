@@ -1,0 +1,137 @@
+% Deck for the risk committee: a title slide and six slides (handout section 7).
+% Build with:  python report/build.py   (add --final to submit). Numbers come from
+% report/numbers.tex, like the report's.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamercolor{frametitle}{fg=black}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs,tabularx}
+\usepackage[l3]{csvsimple}
+
+\input{../report/macros.tex}
+\input{../report/numbers.tex}
+% On slides, a missing number shows as a short red ?? so drafts keep their layout; the keys
+% still missing are listed in report/generated/missing_keys.txt.
+\renewcommand{\missingnum}[1]{\textcolor{red}{\textbf{??}}}
+\renewcommand{\todo}[1]{\iffinal\PackageError{todo}{Unfinished text: #1}{Write it or remove the todo}\fi
+  \textcolor{orange!80!black}{[\textit{#1}]}}
+
+\title{Hedge the put, defend the price}
+\subtitle{Three knock-out puts on VTI, GLD and XLK: hedge, cost, and required premium}
+\author{Wonjun Jo \and Shaurik Deshpande \and Ishaan Agrawal}
+\institute{15.456 Financial Engineering, MIT Sloan}
+\date{9 December 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+% 1. Recommendation: per fund the hedge in one sentence, headline numbers, P* against P and
+%    whether to write again; then P*_book against $12.67 (handout section 7).
+\begin{frame}{Recommendation}
+\footnotesize
+\begin{tabularx}{\linewidth}{l X r r r r l}
+\toprule
+Fund & Hedge & \SDW\ hedged / unhedged & \EC & $P$ & \Pstar & Write again? \\
+\midrule
+VTI & \todo{one sentence} & \pn{VTI.hedged.SD_W} / \pn{VTI.unhedged.SD_W} & \pn{VTI.hedged.E_C} & \pn{VTI.P} & \pv{VTI.hedged.Pstar} & \todo{yes/no} \\
+GLD & \todo{one sentence} & \pn{GLD.hedged.SD_W} / \pn{GLD.unhedged.SD_W} & \pn{GLD.hedged.E_C} & \pn{GLD.P} & \pv{GLD.hedged.Pstar} & \todo{yes/no} \\
+XLK & \todo{one sentence} & \pn{XLK.hedged.SD_W} / \pn{XLK.unhedged.SD_W} & \pn{XLK.hedged.E_C} & \pn{XLK.P} & \pv{XLK.hedged.Pstar} & \todo{yes/no} \\
+\midrule
+Book & \todo{each keeps its own hedge?} & \pn{book.SD_W} & & \pn{book.premium} & \pv{book.Pstar} & \todo{yes/no} \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+Dollars per contract; Monte Carlo standard errors in brackets. The premium covers the cost when
+$\Pstar \le P$.
+\end{frame}
+
+% 2. Data and model
+\begin{frame}{Data and model}
+\small
+\begin{itemize}
+\item Daily closes and distributions to 19 Nov 2026: VTI from \pn{data.VTI.first_date_year},
+  GLD from \pn{data.GLD.first_date_year}, XLK from \pn{data.XLK.first_date_year};
+  \pn{data.checks.n} data checks, \pn{data.checks.n_fail} failed.
+\item GJR-GARCH with Student-$t$ errors, fitted on each fund's full history; expected total
+  return set to the cash rate (no risk premia).
+\item Volatility now against long run, a year: VTI \pn{VTI.garch.sigma1_ann}\% against
+  \pn{VTI.garch.uncond_vol_ann}\%, GLD \pn{GLD.garch.sigma1_ann}\% against
+  \pn{GLD.garch.uncond_vol_ann}\%, XLK \pn{XLK.garch.sigma1_ann}\% against
+  \pn{XLK.garch.uncond_vol_ann}\%.
+\item \todo{distributions, and the model's weak spot: its 1\% left tail is breached too often
+  for XLK}
+\end{itemize}
+\end{frame}
+
+% 3. Exercise rule and hedge design
+\begin{frame}{Exercise rule and hedge design}
+\small
+\begin{columns}[T]
+\column{0.48\linewidth}
+\begin{itemize}
+\item \todo{holder's rule: LSMC on the same model, frozen, the same for hedged and unhedged}
+\item \todo{candidates tried, and the chosen hedge per fund with its tuned parameter}
+\item \todo{why: the runner-up's $L$ is higher by \pv{VTI.select.dL_runner_up} (VTI), \dots}
+\end{itemize}
+\column{0.5\linewidth}
+\outfig{\linewidth}{hedge_frontier.png}{cost against SD$(W)$ per candidate}
+\end{columns}
+\end{frame}
+
+% 4. Cost and risk against the unhedged book, with the P* split
+\begin{frame}{Cost, risk left, and what the premium pays for}
+\footnotesize
+\begin{tabular}{l r r r r r r}
+\toprule
+Fund & \EC & \SDW & Payout & Costs & Risk left & \Pstar \\
+\midrule
+VTI & \pn{VTI.hedged.E_C} & \pn{VTI.hedged.SD_W} & \pn{VTI.hedged.Pstar_payoff} & \pn{VTI.hedged.Pstar_costs} & \pn{VTI.hedged.Pstar_risk} & \pn{VTI.hedged.Pstar} \\
+GLD & \pn{GLD.hedged.E_C} & \pn{GLD.hedged.SD_W} & \pn{GLD.hedged.Pstar_payoff} & \pn{GLD.hedged.Pstar_costs} & \pn{GLD.hedged.Pstar_risk} & \pn{GLD.hedged.Pstar} \\
+XLK & \pn{XLK.hedged.E_C} & \pn{XLK.hedged.SD_W} & \pn{XLK.hedged.Pstar_payoff} & \pn{XLK.hedged.Pstar_costs} & \pn{XLK.hedged.Pstar_risk} & \pn{XLK.hedged.Pstar} \\
+\bottomrule
+\end{tabular}
+
+\medskip
+Unhedged \SDW: VTI \pn{VTI.unhedged.SD_W}, GLD \pn{GLD.unhedged.SD_W}, XLK
+\pn{XLK.unhedged.SD_W}. \todo{one line: what the hedge removes and what it costs}
+\end{frame}
+
+% 5. Historical test
+\begin{frame}{Contracts written in the funds' past}
+\small
+\begin{columns}[T]
+\column{0.42\linewidth}
+\begin{itemize}
+\item \todo{design: trade dates, out-of-sample refits, cash at DTB3}
+\item Mean $X$: VTI \pv{VTI.backtest.mean_X}, GLD \pv{GLD.backtest.mean_X}, XLK
+  \pv{XLK.backtest.mean_X}
+\item \todo{realized SD of $X$ against the model's SD$(W)$}
+\end{itemize}
+\column{0.56\linewidth}
+\outfig{\linewidth}{backtest_X.png}{realized $X$ by trade date}
+\end{columns}
+\end{frame}
+
+% 6. Limits and advice
+\begin{frame}{Limits and advice}
+\small
+\begin{itemize}
+\item \todo{the input that moves \Pstar\ most (starting volatility $\pm25\%$, model, exercise rule)}
+\item \todo{when not to rely on the hedge: overnight gaps, volatility outside the model, a better
+  holder}
+\item Book: \Pbook\ $=$ \pv{book.Pstar} against \pn{book.premium} received;
+  \todo{price as a book or one at a time}
+\end{itemize}
+\end{frame}
+
+\end{document}

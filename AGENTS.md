@@ -4,7 +4,7 @@ Context for AI agents and team members working on 15.456 Project 3, "Hedge the P
 
 ## Status
 
-Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), eighth agent session (T7, run by Wonjun Jo); session 7 was T6, run by Ishaan Agrawal.
+Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 9 (T8 and T9).
 
 - Team: Wonjun Jo, Shaurik Deshpande, Ishaan Agrawal. Language: Python 3.12 (DECISIONS.md, 2026-12-05).
 - Done (session 1): this file, from the handout and the syllabus. Calendar for the contract window checked by script (N = 251, u_N = 1). Split history checked for VTI and XLK against cited sources.
@@ -16,9 +16,10 @@ Last updated: Sat 5 Dec 2026, by Claude (Opus 5.5), eighth agent session (T7, ru
 - T3 and T4 done in branch `T3-T4` (session 6, pending pull-request review): `src/data.py`, `src/models.py`, `scripts/01_check_data.py`, `scripts/03_fit_returns.py`, with tests. All 54 data checks pass or are notes. Return model proposed: GJR-GARCH-t on full history for each fund, filtered historical simulation as the alternative; starting volatility at 19 Nov 2026 is 28% (VTI), 25% (GLD) and 47% (XLK) a year. The team still has to confirm the model choice (`DECISIONS.md`).
 - T6 done in branch `t6-policies` (session 7, pending pull-request review): `src/policies.py`, `tests/test_policies.py`. API and follow-ups under T6 in `TASKS.md`. Two follow-ups: T2's volatility grid (0.5% to 3% a day) is clamped on 15% of live XLK GARCH states and should be extended; the Whalley-Wilmott multiplier k must be fitted over values well below 1.
 - T7 done in branch `T7` (session 8, pending pull-request review): `src/exercise.py` with `EuropeanRule`, `LSMCRule` and `LatticeRule`, tested against the lattice and the lecture's 8-path example. Base-case holder: value-maximizing LSMC (open question 4, answered). On GARCH paths the rule that sees volatility (`x3_sigma`) is worth clearly more than the price-only rule; T13 makes the final choice.
-- Next: T10 distributions; then T11, T12 and T13; T8 report skeleton and T9 lecture decks any time.
-- Not started: book, past-contract test, report, slides.
-- Lecture decks and `course_kit/` (lecture code) are now available. Read so far: `1116 Lecture_DP_Numerical`, frames on the no-trade band (for T6) and on least-squares Monte Carlo (for T7). The rest is unread. Read the relevant deck before each modelling step and refine the course-topics table below.
+- T8 and T9 done in branch `t8-t9-report-decks` (session 9, pending pull-request review). T8: `report/` and `slides/` templates with every number read through macros, `report/build.py`, `scripts/98_contract_terms.py`; both compile, and `report/README.md` names every number key, figure and table T13 to T17 must write. T9: all five decks and both readings read; the course-topics section below now cites deck, frame and page, with a list of course conventions to keep.
+- Next: T10 distributions; then T11, T12 and T13; then T14 to T17, registering the keys in `report/README.md`.
+- Not started: book, past-contract test; report and deck text (templates exist).
+- Lecture decks and readings: all read (T9, 7 Dec 2026). See "Course topics and their use here" and "Course conventions" below before writing model or report text.
 - Due: Wed 9 Dec 2026, 9:00 am. One Canvas upload, by any member, naming every team member. Some teams are called to present that afternoon.
 - Waiting on the team: answers to the open questions near the end of this file.
 
@@ -34,7 +35,7 @@ In order of authority:
 
 1. `hedging_brief.pdf`, the assignment handout. Final word on the contract, the account, the objective, notation and deliverables.
 2. `syllabus-15.456-2026v2.pdf`. Course topics, AI policy, team-work rules, allowed languages (R or Python).
-3. Lecture slides and course code, added to the Claude project and the repository on 5 Dec 2026: `119 Lecture_DP_Intro`, `114 Lecture_DP_CompleteMarket`, `1116 Lecture_DP_Numerical`, `1123 Lecture_DP_Numerical_RL`, `1130 Lecture_Equilibrium_II`, the readings `Kritzman-Page-Optimal_Rebalancing_2009.pdf` and `KMP_suboptimality_cost_derivation.pdf`, and `course_kit/` (the replication code for the numerical DP lecture: LSMC American put, Asian option, Kritzman rebalancing and no-trade regions, margin DP). Take notation from the handout first and from these second; do not invent course conventions. The topic map below still comes from the syllabus outline and should be refined once the decks are read.
+3. Lecture slides and course code, added to the Claude project and the repository on 5 Dec 2026: `119 Lecture_DP_Intro`, `114 Lecture_DP_CompleteMarket`, `1116 Lecture_DP_Numerical`, `1123 Lecture_DP_Numerical_RL`, `1130 Lecture_Equilibrium_II`, the readings `Kritzman-Page-Optimal_Rebalancing_2009.pdf` and `KMP_suboptimality_cost_derivation.pdf`, and `course_kit/` (the replication code for the numerical DP lecture: LSMC American put, Asian option, Kritzman rebalancing and no-trade regions, margin DP). Take notation from the handout first and from these second; do not invent course conventions. All five decks and both readings were read on 7 Dec 2026 (T9); the course-topics section below maps each method we use to its deck, frame and page.
 4. `tropes.md`. Style rules for all prose.
 5. Outside sources. Allowed when cited. Any data used must be justified and cited.
 
@@ -154,19 +155,35 @@ Submission checklist (handout section 7):
 
 ## Course topics and their use here
 
-Taken from the syllabus outline only. The lecture decks are now in the project (see Source documents); refine this table once an agent or team member has read them.
+Mapped from the lecture decks on 7 Dec 2026 (T9). Frame titles are quoted as printed and page numbers are the deck's own, so a reader can find each one. Only the five decks and two readings listed under Source documents are in the project; for syllabus topics they do not cover (Monte Carlo methods, Black-Scholes-Merton, stochastic volatility, interest-rate models), cite a standard reference when the report needs one.
 
-| Syllabus topic | Use in this project |
-|---|---|
-| Monte Carlo simulation | Simulate fund paths; estimate E[W], Var(W), L and P* with standard errors |
-| Risk-neutral pricing; relating physical and risk-neutral probabilities; martingales | The no-risk-premia rule: physical dynamics with the drift replaced so the discounted total return is a martingale, while volatility and tails stay physical |
-| Derivative pricing, hedging and replication; Black-Scholes-Merton; dynamic trading and replication in continuous time | Model deltas, discrete-hedging error, the daily delta-hedge benchmark |
-| Stochastic volatility | Return-model choice, and the volatility risk the fund alone cannot hedge |
-| Least Squares Monte Carlo for derivatives with early exercise | The holder's exercise rule |
-| Expected utility and portfolio decisions; dynamic programming; grid-based and simulation methods | Choosing a hedge under costs by mean-variance; policy search; lattice or PDE grids for value and delta |
-| Optimal order execution; dynamic strategies with liquidity risk; market frictions | Proportional trading costs and the no-trade region they create |
-| Incomplete markets, limits to arbitrage | Why P* exceeds a frictionless option value: costs plus risk the hedge cannot remove |
-| Interest rate models | Constant r for the forward numbers; a historical short rate in the past-contract test |
+| Course method | Deck and frames | Use in this project | Where |
+|---|---|---|---|
+| Bellman equation, backward induction, principle of optimality | 119 DP Intro: "Principle of optimality" (pp. 18-19), "Bellman equation" (p. 23), "Why does Bellman equation work?" (pp. 24-25) | The hedge is a dynamic program with state (t, I_t, sigma_t, H_{t-1}, alive). The T6 policies are approximate solutions scored by simulation, not a solved Bellman recursion | `src/policies.py` |
+| State augmentation | 119: "Formulation: state augmentation" (pp. 27-28) | The knock-out flag and the inherited position H_{t-1} are extra state variables; with trading costs the inherited holding must be part of the state | `src/policies.py`, `src/engine.py` |
+| Portfolio choice with proportional costs under exponential utility | 119: "Portfolio choice, transaction costs" (pp. 29-31) | Same structure as our problem: a cost tau |Delta| on each trade and terminal exponential utility with absolute risk aversion Gamma, which the handout's gamma plays | report, model section |
+| Replication and delta hedging | 114 Complete Markets: "CRRA utility: replication" (p. 16), "BSM, CRRA: replication" (p. 29), "Dynamically complete markets" and its rank condition (pp. 21-23) | Daily delta is the replication benchmark. Our market is incomplete (daily trading, fat-tailed daily returns, costs), so residual risk remains and is charged at (gamma/2) Var(W) | `DailyDelta`; the P* split |
+| Approximate DP by a parameterized policy tuned by simulation (Markowitz-van Dijk, MvD) | 1116 Numerical: "Approximate DP techniques" (p. 22), "Portfolio choice with trading costs" (p. 23), "Approximate DP" (p. 24), "Approximate DP: tuning the penalty" (p. 25); KMP (2009) eqs. 5-7 and 12 | Band policies whose parameter is tuned on training paths and reported on fresh paths. `FixedBand(w)` with w tuned is the one-asset case of the MvD rule | T6 policies, T14 |
+| No-trade band | 1116: "Two assets: the no-trade region" (p. 30), "Appendix A1: the no-trade band" (pp. 58-59) | Hold inside the band, trade to its nearest edge outside; half-width tau / (2 penalty) | `_band` in `src/policies.py` |
+| Suboptimality cost | `KMP_suboptimality_cost_derivation.pdf`; 1116 p. 23 | CEC = (gamma/2) delta' Sigma delta. A hedge error H - Delta costs about (gamma/2) (H - Delta)^2 Var_t(I_{t+1} - I_t) per step; this is what a band trades against cost | T14 reasoning |
+| Least-squares Monte Carlo for early exercise | 1116: "Early-exercise option pricing" through "Illustration: the exercise decision" (pp. 35-47) | The holder's rule: basis 1, x, x^2, x^3 with x = I/K, in-the-money paths only, fitted on separate paths | `src/exercise.py` (T7), T13 |
+| Out-of-sample valuation of a fitted rule | 1116: "Results: out-of-sample pricing" (p. 51); 1123: "Soft training and hard-rule evaluation" (p. 39) | Freeze the rule and value it on fresh paths; a feasible rule's value estimates a lower bound on the optimal holder's value | T7, T13, T14 |
+| Extra state in the regression | 1116: "Results: two specifications" (p. 50) | Adding the current price to the Asian option's regression raised its value 38%; the same argument supports adding sigma_t to the LSMC basis (`x3_sigma`) | T7, T13 |
+| Grid checks | 1116: "Numerical example: parameters" (p. 18) | "Widen the state grids and refine the state and control spacing; compare policies near the states of interest": the test for T2's lattice and its volatility grid | `src/lattice.py` |
+| Policy learning by pathwise gradient | 1123 RL: "Policy training: a pathwise (differentiable-simulator) gradient" (p. 19), "Agent architecture: a sliding network" (p. 26), "American put: RL vs. least-squares Monte Carlo" (p. 42) | How the stretch goal (a neural hedge trained on L, Buehler et al. 2019) would be trained. Not in the plan; it needs an autodiff package outside `requirements.txt` | not started |
+| State prices and risk premia | 114: "State-price density in the BSM model" (p. 25); 1130 Equilibrium II: "Option prices with tail risk" (pp. 27-29), "Risk and prices of CDO tranches, p.6" (p. 56) | Why listed put prices are no guide to P (handout section 5): out-of-the-money puts pay in high state-price states and carry a risk premium, and a senior claim's price is mostly risk premium. P* instead prices the desk's own cost and residual risk under the handout's no-risk-premia expectation | report: item 3 and advice |
+| Myopic and hedging demand | 119: "Stochastic investment opportunities, p.4" (p. 53); 1130: "Optimal portfolio policy" (p. 34) | Not used for the hedge | none |
+
+### Course conventions, and where our plan must take care
+
+- Risk aversion. The decks write gamma for relative (CRRA) risk aversion and Gamma for absolute (CARA) risk aversion (119 pp. 29-31; 1116 p. 7). The handout's gamma = 0.2 per dollar is absolute, so it is the decks' Gamma. The report keeps the handout's symbol and says this once.
+- Mean-variance and exponential utility. The course scores policies by exponential utility or by a mean-variance loss (1116 p. 23). For normally distributed W the CARA certainty equivalent is E[W] - (Gamma/2) Var(W), so the handout's L is minus that certainty equivalent to second order. T6 uses this mapping for Whalley-Wilmott.
+- Measure. 1116 prices early exercise "under Q" (p. 35). The handout's expectation (drift replaced, volatility and tails from data) is one model's expectation in an incomplete market, not a unique Q. Call it "the no-risk-premia model" in the report, not "risk-neutral".
+- An LSMC value is a lower bound. A frozen, fitted rule is feasible, so its value on fresh paths estimates a lower bound on the optimal stopping value (1116 p. 51; 1123 p. 39). A holder who exercises better than our rule costs the desk more. The working plan's defense of the LSMC rule ("maximizes the desk's expected discounted payout") should read "close to the maximum, with the gap measured": T7 put LSMC within 1.06 SE of the lattice's exact rule at constant volatility. Report the gap in the limits section.
+- Tune on one path set, report on another (1116 p. 25, "Tune, then evaluate"; Appendix A5, p. 65). The plan already does this with the `train` and `test` seeds.
+- LSMC prices fitted and valued on the same paths are in-sample and biased up (1116 p. 44, "in-sample"; p. 51). Report out-of-sample values only.
+- A one-step penalty gives far too wide a band. Appendix A1's half-width tau / (2 penalty) with tau = c I_t and only the one-day suboptimality cost (gamma/2) I_t^2 sigma^2 gives c / (gamma I_t sigma^2): 2.5 units of I at I = 100 and 1% a day, against a delta near -0.1. The continuation penalty carries the remaining life's risk, which is why KMP tune it by simulation (1116 p. 25) and why Whalley-Wilmott's band (0.075 at the same point) is much narrower. T14 tunes w or k by simulation; do not use the one-step formula.
+- Notation clashes. In the decks B is the money-market account (114) and pi the state-price density (114, 1130); phi is a portfolio weight, while our H is a position in units of I; delta is the subjective discount rate in 1130, while here it is the distribution. The handout's symbols win (Source documents).
 
 ## Working plan
 
@@ -315,15 +332,17 @@ fineng-p3/
   src/policies.py     T6: hedge policies (unhedged, daily delta, bands, Leland, scaled target)
   src/exercise.py     T7: European, LSMC and lattice exercise rules
   src/...             to come (owners in TASKS.md): distributions, backtest
-  scripts/            00_verify_raw.py, 99_collect_numbers.py, _template.py; steps 01 to 98 to come
+  scripts/            numbered steps run in order by run_all.py; 98_contract_terms.py registers the
+                      contract terms; 99_collect_numbers.py runs last; _template.py to copy
   tests/              test_config.py, test_data_io.py, test_runlog.py; engine and identity tests to come
   outputs/tables/     CSV behind every number in the report and deck
   outputs/figures/
   outputs/numbers/    one registry CSV per script; merged into outputs/numbers.csv
   outputs/runs/       one run record per script
   outputs/cache/      large intermediate arrays (not tracked)
-  report/             report source and PDF; numbers.tex is generated
-  slides/             deck source and PDF
+  report/             main.tex, macros.tex, sections/, build.py, README.md (number keys the
+                      templates expect); numbers.tex and generated/ are written by scripts
+  slides/             deck.tex (Beamer, title + six slides)
   ai_notebook/        one record per AI session
   course_kit/         lecture replication code, for reference and reuse
 ```
@@ -335,6 +354,7 @@ fineng-p3/
 - Random draws come from `rng(purpose, fund)`, one stream per path set (`lsmc`, `train`, `test`, `bootstrap`, `backtest`, `book`) and per fund. Every policy scored on a set uses the same call, so all are compared on common random numbers. Use `fund=None` for joint draws across funds.
 - Load raw data only through `load_raw_csv(name, record=run)`. It checks the hash, drops rows after 19 Nov 2026, and logs the date range used. The past-contract test passes an earlier `cutoff=` for each refit.
 - Each script is `scripts/NN_<name>.py`, copied from `_template.py`, and runs inside one `RunRecord`. Save tables and figures with `run.save_table` and `run.save_figure`; register every number the report or deck may quote with `run.number(key, value, se=..., unit=..., desc=..., source=...)`. Keys look like `VTI.hedged.Pstar`.
+- The report and deck read numbers only through `\pv{key}` and `\pn{key}` (`report/macros.tex`). Register the keys listed in `report/README.md` exactly; `python report/build.py` lists any still missing in `report/generated/missing_keys.txt`.
 - `scripts/99_collect_numbers.py` runs last. It merges the registry into `outputs/numbers.csv`, writes `report/numbers.tex` (`\pnum{key}`, `\pse{key}`), and rewrites the number map in DECISIONS.md.
 - `--quick` runs (small path counts) write `*_quick` files that never reach the report.
 - Shapes, units and signs follow `src/interfaces.py`: time-indexed arrays are `(N+1, n)` with time first, as in `course_kit/lsm`; volatility is per trading day; `dist` is the distribution; `opt_delta` is the long put's delta (<= 0), so the desk's delta hedge is `H = opt_delta`; `gamma` is only the risk aversion and the GARCH asymmetry is `asym`.
@@ -369,7 +389,7 @@ Dead ends get entries too.
 
 - Keep `ai_notebook/` with one dated file per session: tool and model, who ran it, the prompts (or a summary with a link to the full transcript), what came back, how it was checked, errors found and decisions overruled.
 - The syllabus asks to keep drafts, version history and agent session records until grades are posted.
-- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1), `2026-12-05_claude_04_t5_simulator.md` (T5), `2026-12-05_claude_05_t2_lattice.md` (T2), `2026-12-05_claude_06_t3_t4.md` (T3 and T4), `2026-12-05_claude_07_t6_policies.md` (T6) and `2026-12-05_claude_08_t7_exercise.md` (T7). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
+- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1), `2026-12-05_claude_04_t5_simulator.md` (T5), `2026-12-05_claude_05_t2_lattice.md` (T2), `2026-12-05_claude_06_t3_t4.md` (T3 and T4), `2026-12-05_claude_07_t6_policies.md` (T6) `2026-12-05_claude_08_t7_exercise.md` (T7) and `2026-12-07_claude_09_t8_t9.md` (T8 and T9). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
 
 ## Writing style
 

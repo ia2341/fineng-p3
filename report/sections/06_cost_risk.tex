@@ -1,0 +1,25 @@
+% Item 2: cost and risk left, next to the unhedged book (T14).
+\section{Cost and risk left}
+\label{sec:costrisk}
+
+\begin{table}[h]
+\centering\small
+\caption{The chosen hedge against the unhedged book, on the test paths. Dollars per contract;
+standard errors in brackets. $E[C]$ is the undiscounted sum of trading costs.}
+\label{tab:costrisk}
+\begin{tabular}{l l r r r r}
+\toprule
+Fund & Book & \EC & \SDW & \EW & $L$ \\
+\midrule
+VTI & hedged   & \pv{VTI.hedged.E_C} & \pv{VTI.hedged.SD_W} & \pv{VTI.hedged.E_W} & \pv{VTI.hedged.L} \\
+    & unhedged & \pn{VTI.unhedged.E_C} & \pv{VTI.unhedged.SD_W} & \pv{VTI.unhedged.E_W} & \pv{VTI.unhedged.L} \\
+GLD & hedged   & \pv{GLD.hedged.E_C} & \pv{GLD.hedged.SD_W} & \pv{GLD.hedged.E_W} & \pv{GLD.hedged.L} \\
+    & unhedged & \pn{GLD.unhedged.E_C} & \pv{GLD.unhedged.SD_W} & \pv{GLD.unhedged.E_W} & \pv{GLD.unhedged.L} \\
+XLK & hedged   & \pv{XLK.hedged.E_C} & \pv{XLK.hedged.SD_W} & \pv{XLK.hedged.E_W} & \pv{XLK.hedged.L} \\
+    & unhedged & \pn{XLK.unhedged.E_C} & \pv{XLK.unhedged.SD_W} & \pv{XLK.unhedged.E_W} & \pv{XLK.unhedged.L} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{What the hedge buys: how much of the unhedged SD$(W)$ it removes and what that costs in
+$E[C]$, per fund.}
