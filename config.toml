@@ -128,6 +128,18 @@ holidays = [
 ]
 early_closes = [2026-11-27, 2026-12-24]   # still trading days
 
+[baseline]
+# T11, scripts/05_baseline_gbm.py: the pipeline end to end at constant volatility, on the
+# test path set (DECISIONS.md, 2026-12-07). Checks only; the reported model is GJR-GARCH-t.
+# vol: "longrun" is sqrt(omega / (1 - alpha - asym/2 - beta)) of the fund's GJR-GARCH-t fit;
+# "sigma1" is that fit's volatility for the first step after 19 Nov 2026; "term_avg" is the
+# fit's forecast average volatility over the N steps from sigma1.
+vol = "longrun"
+z_max = 3.0                # Monte Carlo checks pass when |z| <= z_max
+identity_tol = 1e-10       # exact identities (E[W] split, L = P* - P, unhedged W), in USD
+fine_nodes_per_sd = 16     # finer lattice grid, to measure the lattice's own grid error
+fine_width_sd = 10.0
+
 [seeds]
 # One seed per path set. src/config.rng(purpose, fund) mixes in the fund index, so each
 # fund gets its own stream and every policy scored on a set sees the same paths.
