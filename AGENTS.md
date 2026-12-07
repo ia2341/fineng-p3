@@ -30,14 +30,18 @@ Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 14 (status review ag
 ### Left to do, in order
 
 1. Merge the `t2-t5-t16-prework` pull request.
-2. T13: fit and freeze the exercise rule. Nothing blocks it.
+2. Now, in parallel (nothing blocks any of them):
+   - T13: fit and freeze the exercise rule;
+   - T16's book-hedge policy (code and tests on joint paths; tuning waits for T14);
+   - team answers: open questions 5 and 6, T12's five past-contract entries, the FHS variant and the book's joint model;
+   - T18 part 1: draft the contract, data and model sections and the AI-use statement, whose numbers already exist.
 3. T14: hedge selection per fund, the critical path; it registers most of the report's numbers. Needs T13, and open question 5 before `F.hedged.E_C`.
 4. In parallel, after T14:
    - T15 past-contract test, out of sample (needs open question 6 and T12's entries confirmed);
    - T16 hedge stage: base case on joint paths, then the book hedge across all three funds (the book-hedge policy code can start now);
    - T17 sensitivities and Monte Carlo error (needs the FHS variant decision for `F.sens.Pstar_fhs`).
-5. T18 write-up and submission:
-   - fill the `\todo` text and write the AI-use statement;
+5. T18 part 2, write-up and submission:
+   - fill the remaining `\todo` text and finish the AI-use statement;
    - a named team member confirms each DECISIONS.md entry still marked proposed or pending;
    - run `python run_all.py --clean`, then `python report/build.py --final` with no missing keys;
    - upload.

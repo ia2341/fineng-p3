@@ -199,16 +199,21 @@ Owners are not recorded from here on. Each row lists what it is still waiting fo
 | T13 Fit and freeze the exercise rule | `scripts/06_exercise_rule.py` | ready |
 | T14 Hedge selection per fund (critical path) | `scripts/07_hedge_selection.py` | T13; open question 5 before `F.hedged.E_C` is registered |
 | T15 Past-contract test, out of sample | `scripts/08_backtest.py` | T14; open question 6 and T12's five past-contract entries |
-| T16 Book of three, hedge stage | `scripts/09_book.py` (below the marker), `src/book.py`, `tests/test_book.py` | T14 for the base case and for tuning; the book-hedge policy itself can be coded now |
+| T16 book-hedge policy (the multi-asset no-trade region) | `src/book.py`, `tests/test_book.py` | ready to code and test on joint paths; tuning it needs T14 |
+| T16 Book of three, hedge stage | `scripts/09_book.py` (below the marker) | T14 for the base case; the book-hedge policy above; the joint-model decision |
 | T17 Sensitivities and Monte Carlo error | `scripts/10_sensitivities.py` | T14; the FHS variant decision before `F.sens.Pstar_fhs` |
-| T18 Write the report and deck, clean rebuild, submit | `report/`, `slides/`, everyone | T13 to T17; every pending DECISIONS.md entry confirmed |
+| Team answers: open questions 5 and 6, T12's five past-contract entries, the FHS variant, the book's joint model | DECISIONS.md, AGENTS.md | ready (team decisions, no code) |
+| T18 part 1: draft the sections whose numbers exist (contract, data checks, model and distributions) and the AI-use statement | `report/sections/01_contract.tex` to `03_model.tex`, `report/sections/appendix_ai.tex` | ready; the model-risk paragraph waits for the FHS variant |
+| T18 part 2: the remaining text, the deck, clean rebuild, submit | `report/`, `slides/`, everyone | T13 to T17; every pending DECISIONS.md entry confirmed |
 
 - T13: fit both LSMC bases on the `lsmc` paths and keep the one worth more on independent paths; compare with `F.lattice.american_value`. Registers `F.exercise.*` and writes `exercise_boundary.png`.
 - T14: tune band widths on `train`, report on `test` with paired SEs (Whalley-Wilmott's k well below 1). Log `target.clamp_share(...)` on the paths used, and budget about 131 MB per loaded table. Registers the `hedged`, `unhedged` and `select` keys, `hedge_frontier.png` and `hedge_candidates_F_report.csv`, and sets the final path counts in `config.toml`.
 - T15: decide the minimum history per fund (GLD's early fits sit at the stationarity bound), every trading day or every fifth, whether the exercise rule and hedge parameters are refit each quarter, and whether the hedge target is rebuilt per refit date (pass `table_settings()`; about 8 s per fund) or the forward table is used as a stated approximation. For FHS residuals at a refit date, pass `params=` to `standardized_residual_set`.
+- T16 book-hedge policy: penalize the vector of hedge errors e = H - Delta by e' P e, with P a scale times the covariance of the funds' one-day moves in dollars, charge c I_i on each fund's trade, and solve at each close by a few sweeps of coordinate descent, vectorized across paths (AGENTS.md, "The book"; 1116 Lecture pp. 31, 32 and 60). It can be written and tested on `book_paths` now; the scale is tuned on training paths once T14 fixes each fund's own hedge.
 - T16: start at the marker in `scripts/09_book.py` from `joint["joint_model"]`. Use separate train and test streams (for example `rng("book", extra=1)` for training). Register `book.Pstar`, `book.L`, `book.SD_W`, `book.sum_Pstar` and `book.cov.*`; write `book_stress_report.csv` (2008, Feb to Mar 2020) through the T12 harness. Book hedge: the multi-asset no-trade region in AGENTS.md, "The book".
 - T17: starting volatility up and down 25%, FHS, European exercise, distributions times 0.5 and 1.5, and the Monte Carlo error on P* - P. Proposed addition: a one-day gap larger than any in each fund's history (red-team question; item 5). On plain FHS paths `GarchAverageVol` assumes GJR-t persistence; refit the exercise rule on FHS `lsmc` paths.
-- T18: 26 `\todo` notes in the report and 19 in the deck; the AI-use statement; "Expected runtime" in DECISIONS.md; `run_all.py --clean`, then `report/build.py --final` on a Mac with MacTeX; upload naming all three members.
+- T18 part 1: the `\todo` notes in `02_data.tex` and `03_model.tex` and the AI-use statement need only numbers already registered (data checks, GARCH fits, holdout, distribution schedule) and the notebook. Write the model-risk paragraph once the FHS variant is chosen.
+- T18 part 2: the rest of the 26 `\todo` notes in the report and the 19 in the deck; the AI-use statement; "Expected runtime" in DECISIONS.md; `run_all.py --clean`, then `report/build.py --final` on a Mac with MacTeX; upload naming all three members.
 
 ### Decisions still open, and what each blocks
 
