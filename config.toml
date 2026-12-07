@@ -219,6 +219,30 @@ fine_nodes_per_sd = 16     # refined lattice for the grid-error check at the gri
 fine_width_sd = 12.0
 ref_vol = "term_avg"       # volatility behind F.lattice.american_value: "term_avg", "longrun" or "sigma1"
 
+[exercise]
+# The holder's exercise rule (T13): scripts/06_exercise_rule.py, DECISIONS.md 2026-12-07. For each
+# basis, LSMC (src.exercise.LSMCRule) is fitted on n_paths("lsmc") GJR-GARCH-t paths from
+# rng("lsmc", fund), with the fund's distribution schedule. The basis worth more on the selection
+# paths is frozen and saved to outputs/cache/06_exercise_rule_<fund>.npz, which later scripts
+# read with src.exercise.load_frozen_rule(fund). Reported values come from n_paths("test") paths
+# from rng("test", fund), the same paths T14 scores its hedges on.
+bases = ["x3", "x3_sigma"]       # candidate bases (src.exercise.BASES; DECISIONS.md 2026-12-05)
+select_extra = 1301              # selection paths: rng("train", fund, extra=select_extra), kept
+n_select = 200000                # apart from the lsmc and test paths
+n_select_quick = 10000
+fit_fractions = [0.125, 0.25, 0.5, 1.0]  # fit-size check: fits on the first share of the lsmc
+                                 # paths, each valued on the selection paths
+check_vol = "term_avg"           # constant-volatility check, and F.exercise.value_lattice: the
+                                 # fit's forecast average volatility over the N steps from sigma1
+                                 # ("term_avg"), or "longrun" or "sigma1"
+check_extra = 1302               # constant-volatility check: fit on rng("lsmc", fund, extra), value
+                                 # on rng("test", fund, extra), the lsmc and test path counts
+gap_extra = 1303                 # model-gap table: European values under simpler variants of the
+                                 # fit, n_paths("test") paths each from rng("train", fund, extra)
+z_max = 3.0                      # Monte Carlo checks pass when |z| <= z_max (full size only)
+boundary_quantiles = [0.1, 0.5, 0.9]  # figure: the frozen rule's boundary at these quantiles of
+                                 # sigma over the live, in-the-money (close, path) test states
+
 [seeds]
 # One seed per path set. src/config.rng(purpose, fund) mixes in the fund index, so each
 # fund gets its own stream and every policy scored on a set sees the same paths.
@@ -231,7 +255,9 @@ book = 45600606        # joint paths for the book of three
 
 [simulation]
 # Provisional. Step 8 sets the final counts so the standard error on P* is small next to P* - P.
-n_paths = { lsmc = 50000, train = 20000, test = 200000 }
+# lsmc: 200,000 (T13, DECISIONS.md 2026-12-07): fits on 50,000 paths gave up 0.004 to 0.015 of
+# value on fresh paths against fits on 200,000 (outputs/tables/exercise_fit_size.csv).
+n_paths = { lsmc = 200000, train = 20000, test = 200000 }
 
 [simulation.quick]
 # Used when run_all.py --quick (or P3_QUICK=1) is set. Not for reported numbers.

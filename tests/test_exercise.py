@@ -283,3 +283,30 @@ def test_guards(garch_sets):
         X.LSMCRule.fit(fit, B, K, "laguerre")
     with pytest.raises(ValueError):
         X.LatticeRule(solve_lattice(SIGMA, K, B, R, CAL, american=False))
+
+
+# ------------------------------------------------------------------ the frozen rule (T13)
+
+def test_frozen_rule_round_trip_and_guards(garch_sets, tmp_path, monkeypatch):
+    q, fit, ev = garch_sets
+    monkeypatch.setattr(X, "frozen_rule_path", lambda f, quick=None: tmp_path / f"{f}.npz")
+    with pytest.raises(FileNotFoundError):
+        X.load_frozen_rule("GLD")
+    rule = X.LSMCRule.fit(fit, B, K, "x3_sigma", meta={"fund": "GLD"})
+    rule.save(tmp_path / "GLD.npz")
+    back = X.load_frozen_rule("GLD")
+    a, b = rule.end(ev, B, K), back.end(ev, B, K)
+    np.testing.assert_array_equal(a.tau, b.tau)
+    np.testing.assert_array_equal(a.exercised, b.exercised)
+    rule.save(tmp_path / "VTI.npz")             # GLD's rule under VTI's name
+    with pytest.raises(ValueError):
+        X.load_frozen_rule("VTI")
+    wrong = X.LSMCRule.fit(fit, 118.0, K, "x3", meta={"fund": "GLD"})
+    wrong.save(tmp_path / "GLD.npz")            # XLK's barrier in GLD's file
+    with pytest.raises(ValueError):
+        X.load_frozen_rule("GLD")
+
+
+def test_frozen_rule_path_names():
+    assert X.frozen_rule_path("XLK", quick=False).name == "06_exercise_rule_XLK.npz"
+    assert X.frozen_rule_path("XLK", quick=True).name == "06_exercise_rule_XLK_quick.npz"
