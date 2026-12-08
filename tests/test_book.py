@@ -340,3 +340,276 @@ def test_t_copula_loglik_matches_scipy():
     u = stats.t.cdf(x, nu)
     direct = stats.multivariate_t(np.zeros(3), R, df=nu).logpdf(x) - stats.t.logpdf(x, nu).sum(axis=1)
     np.testing.assert_allclose(BK.t_copula_loglik(u, R, nu), direct, rtol=1e-8, atol=1e-8)
+
+
+# --------------------------------------------------------------------------------------
+# T16 hedge stage: the Student-t copula
+# --------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("nu_src,nu", [(6.9, 5.4615), (6.9, 7.94), (4.0, 60.0), (12.0, 7.23), (6.9, np.inf)])
+def test_t_to_std_t_matches_exact(nu_src, nu):
+    x = np.concatenate([np.random.default_rng(2).standard_t(nu_src, 100000) * 1.5,
+                        np.linspace(-20, 20, 40001), [0.0, 15.999999, 16.0, -16.0, 40.0]])
+    a, b = BK.t_to_std_t(x, nu_src, nu), BK.t_to_std_t_exact(x, nu_src, nu)
+    assert np.max(np.abs(a - b) / np.maximum(np.abs(b), 1e-3)) < 1e-8
+    assert np.all(np.diff(BK.t_to_std_t(np.sort(x), nu_src, nu)) >= 0)
+    # the map is G_nu^{-1}(T_nu_src(x))
+    p = np.array([1e-6, 0.01, 0.3, 0.99])
+    xs = stats.t.ppf(p, nu_src)
+    ref = stats.norm.ppf(p) if np.isinf(nu) else stats.t.ppf(p, nu) * np.sqrt((nu - 2) / nu)
+    np.testing.assert_allclose(BK.t_to_std_t_exact(xs, nu_src, nu), ref, rtol=1e-8)
+
+
+@pytest.fixture(scope="module")
+def tcop_paths(inputs):
+    cal, r, q, params = inputs
+    return BK.simulate_book_paths(N_JOINT, cal, r, q, params, rng("book"), "t_copula_t")
+
+
+def test_t_copula_fit_on_residuals():
+    model = BK.fit_joint_model("t_copula_t")
+    assert model.estimator == "kendall" and 4 < model.copula_nu < 12
+    np.testing.assert_allclose(model.corr, BK.copula_corr(BK.joint_residuals().z, "kendall"), atol=1e-14)
+    assert np.allclose(model.chol @ model.chol.T, model.corr)
+
+
+def test_t_copula_nu_recovered_on_simulated_data():
+    R = np.array([[1.0, 0.2, 0.85], [0.2, 1.0, 0.1], [0.85, 0.1, 1.0]])
+    z = BK.draw_innovations(BK.t_copula_model(R, 5.0), 6000, np.random.default_rng(8), nu=(6.0, 6.0, 6.0))
+    Rk = BK.copula_corr(z, "kendall")
+    fit = BK.fit_t_copula_nu(BK.pseudo_obs(z), Rk)
+    assert abs(fit["nu"] - 5.0) < 4 * fit["se"] and fit["loglik"] > fit["gauss_loglik"]
+    # Gaussian data: nu runs high and the gain over the Gaussian copula is small
+    zg = BK.draw_innovations(BK.gauss_copula_model(R), 6000, np.random.default_rng(9), nu=(6.0, 6.0, 6.0))
+    fg = BK.fit_t_copula_nu(BK.pseudo_obs(zg), BK.copula_corr(zg, "kendall"))
+    assert fg["nu"] > 25 and fg["loglik"] - fg["gauss_loglik"] < 10
+
+
+def test_t_copula_paths_drift_and_marginals(tcop_paths, inputs):
+    """Drift exact per fund; each fund's innovations are its own unit-variance t (KS test)."""
+    paths, info = tcop_paths
+    cal, r, q, params = inputs
+    closes = np.arange(5, 251, 12)[:20]
+    for f, p in paths.items():
+        p.validate()
+        ratio = _gross_ratio(p)
+        zscore = (ratio.mean(axis=1) - 1.0) / (ratio.std(axis=1, ddof=1) / np.sqrt(N_JOINT))
+        assert np.all(np.abs(zscore) < Z_TOL), f
+        nu = params[f].nu
+        z = _innovations(p)[closes - 1].ravel()
+        assert stats.kstest(z / np.sqrt((nu - 2) / nu), stats.t(nu).cdf).pvalue > 1e-3, f
+    assert info.model == "t_copula_t" and info.n_redrawn_vectors < 1e-4 * info.n_draws
+
+
+def test_t_copula_correlation_and_tail_dependence(tcop_paths, inputs):
+    """Kendall's tau of the simulated innovations gives back the copula correlation, and the
+    joint lower tail is fatter than a Gaussian copula's at the same correlation, as the t
+    copula's own formula says."""
+    paths, _ = tcop_paths
+    model = BK.fit_joint_model("t_copula_t")
+    closes = np.arange(1, 252, 5)
+    z = np.column_stack([_innovations(paths[f])[closes - 1].ravel() for f in FUNDS])
+    Rk = BK.copula_corr(z[:200000], "kendall")
+    off = ~np.eye(3, dtype=bool)
+    assert np.all(np.abs(Rk - model.corr)[off] < 0.01), (Rk, model.corr)
+    rho, nu = model.corr[0, 2], model.copula_nu
+    emp = BK.coexceedance(z, 0.01)[0, 2]
+    t_mod = BK.t_copula_coexceedance(rho, nu, 0.01)
+    g_mod = BK.gauss_copula_coexceedance(rho, 0.01)
+    se = np.sqrt(t_mod / len(z)) * 3      # overlapping closes: generous
+    assert abs(emp - t_mod) < Z_TOL_ONE * se and emp > g_mod + 2 * se, (emp, t_mod, g_mod)
+    # tail dependence: present for small nu, vanishing as nu grows
+    assert BK.t_copula_tail_dependence(0.87, 4.0) > 0.5 > BK.t_copula_tail_dependence(0.87, 200.0) * 10
+    # lambda against simulation at a deep quantile: P(U2 < p | U1 < p) -> lambda
+    zz = BK.draw_innovations(BK.t_copula_model(np.array([[1, 0.5], [0.5, 1.0]]), 3.0, ("a", "b")),
+                             2_000_000, np.random.default_rng(4), nu=(np.inf, np.inf))
+    p = 1e-3
+    cond = BK.coexceedance(zz, p)[0, 1] / p
+    lam = BK.t_copula_tail_dependence(0.5, 3.0)
+    assert abs(cond - lam) < 0.08, (cond, lam)
+
+
+# --------------------------------------------------------------------------------------
+# T16 hedge stage: the book hedge (multi-asset no-trade region)
+# --------------------------------------------------------------------------------------
+
+R3 = np.array([[1.0, 0.09, 0.88], [0.09, 1.0, 0.05], [0.88, 0.05, 1.0]])
+
+
+def _states(n=4000, seed=0):
+    g = np.random.default_rng(seed)
+    D = np.column_stack([g.uniform(1.5, 2.5, n), g.uniform(1.2, 2.0, n), g.uniform(2, 3.5, n)])
+    cost = 0.005 * g.uniform(80, 120, (n, 3))
+    tgt = -g.uniform(0, 0.5, (n, 3))
+    prev = tgt + g.normal(0, 0.15, (n, 3))
+    return prev, tgt, D, cost
+
+
+def test_penalty_shape():
+    np.testing.assert_allclose(BK.penalty_shape(R3, 1.7), 1.7 * R3)
+    np.testing.assert_allclose(BK.penalty_shape(R3, (1.7, 1.7)), 1.7 * R3, atol=1e-12)
+    Q = BK.penalty_shape(R3, (2.0, 0.5))
+    mu, U = np.linalg.eigh(R3)
+    np.testing.assert_allclose(U[:, -1] @ Q @ U[:, -1], 2.0 * mu[-1], rtol=1e-12)
+    np.testing.assert_allclose(U[:, 0] @ Q @ U[:, 0], 0.5 * mu[0], rtol=1e-12)
+    with pytest.raises(ValueError):
+        BK.penalty_shape(R3, 0.0)
+
+
+def test_solve_close_is_the_minimum():
+    """KKT conditions hold, and no random perturbation lowers the objective."""
+    prev, tgt, D, cost = _states()
+    Q = BK.penalty_shape(R3, 1.0)
+    alive = np.ones_like(prev, dtype=bool)
+    h, sweeps = BK.solve_close(prev, tgt, D, Q, cost, alive)
+    P = D[:, :, None] * Q[None] * D[:, None, :]
+    g = 2 * np.einsum("nij,nj->ni", P, h - tgt)
+    trade = np.abs(h - prev) > 1e-12
+    np.testing.assert_allclose(np.where(trade, g + cost * np.sign(h - prev), 0), 0, atol=1e-7)
+    assert np.all(np.where(trade, True, np.abs(g) <= cost * (1 + 1e-7)))
+    J = BK.book_objective(h, prev, tgt, D, Q, cost)
+    rng_ = np.random.default_rng(1)
+    for scale in (1e-3, 1e-2, 1e-1):
+        hp = h + rng_.normal(0, scale, h.shape)
+        assert np.all(BK.book_objective(hp, prev, tgt, D, Q, cost) >= J - 1e-12)
+    assert sweeps < 200
+    assert trade.any() and (~trade).any()        # both kinds of state occur
+
+
+def test_solve_close_no_trade_inside_region():
+    """A previous position inside the region (every fund's optimality condition holds at it)
+    is kept exactly."""
+    prev, tgt, D, cost = _states(seed=3)
+    Q = BK.penalty_shape(R3, 1.0)
+    alive = np.ones_like(prev, dtype=bool)
+    P = D[:, :, None] * Q[None] * D[:, None, :]
+    g = 2 * np.einsum("nij,nj->ni", P, prev - tgt)
+    inside = np.all(np.abs(g) <= cost, axis=1)
+    assert 0.05 < inside.mean() < 0.95
+    h, _ = BK.solve_close(prev, tgt, D, Q, cost, alive)
+    np.testing.assert_array_equal(h[inside], prev[inside])
+    assert np.all(np.any(h[~inside] != prev[~inside], axis=1))
+
+
+def test_solve_close_separate_bands_when_uncorrelated():
+    prev, tgt, D, cost = _states(seed=5)
+    kap = 0.8
+    alive = np.ones_like(prev, dtype=bool)
+    h, sweeps = BK.solve_close(prev, tgt, D, BK.penalty_shape(np.eye(3), kap), cost, alive)
+    half = cost / (2 * kap * D * D)
+    np.testing.assert_allclose(h, np.clip(prev, tgt - half, tgt + half), rtol=0, atol=1e-14)
+    assert sweeps <= 2           # one sweep solves it; a second finds nothing left to move
+
+
+def test_solve_close_dead_fund_is_zero_and_ignored():
+    prev, tgt, D, cost = _states(n=500, seed=7)
+    Q = BK.penalty_shape(R3, 1.0)
+    alive = np.ones_like(prev, dtype=bool)
+    alive[:, 2] = False
+    h, _ = BK.solve_close(prev, tgt, D, Q, cost, alive)
+    assert np.all(h[:, 2] == 0.0)
+    # the same as the two-fund problem with the dead fund's error fixed at 0
+    h2, _ = BK.solve_close(prev[:, :2], tgt[:, :2], D[:, :2], Q[:2, :2], cost[:, :2], alive[:, :2])
+    np.testing.assert_allclose(h[:, :2], h2, atol=1e-9)
+
+
+@pytest.fixture(scope="module")
+def small_book(inputs):
+    """300 joint paths, the frozen exercise rules, the lattice tables and the chosen hedges."""
+    from src.exercise import load_frozen_rule
+    from src.hedge_choice import load_chosen_spec
+    from src.lattice import load_target
+    from src.config import fund
+    cal, r, q, params = inputs
+    paths, _ = BK.simulate_book_paths(300, cal, r, q, params, rng("book", extra=7), "t_copula_t")
+    specs = {f: load_chosen_spec(f) for f in FUNDS}
+    targets = {f: load_target(f) for f in FUNDS}
+    rules = {f: load_frozen_rule(f) for f in FUNDS}
+    ends = {f: rules[f].end(paths[f], fund(f)["B"], fund(f)["K"]) for f in FUNDS}
+    k_t, vol = BK.hedge_target_inputs(specs, params)
+    return {"paths": paths, "specs": specs, "targets": targets, "rules": rules, "ends": ends,
+            "k_target": k_t, "vol": vol, "params": params}
+
+
+def test_anchored_band_at_zero_lam_is_the_base_case(small_book):
+    b = small_book
+    H = BK.AnchoredBookBand(FUNDS, R3, 0.0, b["k_target"], b["vol"], b["specs"]).positions(
+        b["paths"], b["ends"], b["targets"])
+    for f in FUNDS:
+        base = b["specs"][f].policy(b["params"][f]).positions(b["paths"][f], b["ends"][f], b["targets"][f])
+        np.testing.assert_allclose(H[f], base, rtol=0, atol=1e-11)
+    # and lam > 0 changes the positions
+    H1 = BK.AnchoredBookBand(FUNDS, R3, 0.5, b["k_target"], b["vol"], b["specs"]).positions(
+        b["paths"], b["ends"], b["targets"])
+    assert any(np.abs(H1[f] - H[f]).max() > 1e-3 for f in FUNDS)
+
+
+@pytest.mark.parametrize("kind", ["covariance", "anchored"])
+def test_book_hedge_zero_from_tau_and_engine_accepts(kind, small_book):
+    from src.config import fund
+    from src.engine import run_account
+    b = small_book
+    pol = (BK.BookBand(FUNDS, R3, 1.0, b["k_target"], b["vol"]) if kind == "covariance" else
+           BK.AnchoredBookBand(FUNDS, R3, 0.5, b["k_target"], b["vol"], b["specs"]))
+    H = pol.positions(b["paths"], b["ends"], b["targets"])
+    for f in FUNDS:
+        tau = b["ends"][f].tau
+        after = np.arange(H[f].shape[0])[:, None] >= tau[None, :]
+        assert np.all(H[f][after] == 0.0)
+        assert np.any(H[f] != 0.0) and np.mean(H[f][~after] < 0) > 0.5   # mostly short, as the delta
+        t = fund(f)
+        run_account(b["paths"][f], H[f], b["ends"][f], t["P"], t["K"], t["c"])   # raises if not
+
+
+def test_book_hedge_no_look_ahead(small_book):
+    """Changing every fund's prices and volatility after close t0 leaves H[0..t0] unchanged."""
+    from src.config import fund
+    b = small_book
+    t0 = 120
+    alt = {}
+    g = np.random.default_rng(3)
+    for f in FUNDS:
+        p = b["paths"][f]
+        I, s = p.I.copy(), p.sigma.copy()
+        I[t0 + 1:] *= np.exp(g.normal(0, 0.05, (1, p.n)))
+        s[t0 + 1:] *= 1.7
+        alt[f] = Paths(I=I, dist=p.dist, growth=p.growth, sigma=s, cal=p.cal)
+    ends_alt = {f: b["rules"][f].end(alt[f], fund(f)["B"], fund(f)["K"]) for f in FUNDS}
+    for f in FUNDS:   # the rule itself does not look ahead, so tau > t0 is unchanged
+        np.testing.assert_array_equal(np.minimum(ends_alt[f].tau, t0 + 1), np.minimum(b["ends"][f].tau, t0 + 1))
+    for pol in (BK.BookBand(FUNDS, R3, 1.0, b["k_target"], b["vol"]),
+                BK.AnchoredBookBand(FUNDS, R3, 0.5, b["k_target"], b["vol"], b["specs"])):
+        H = pol.positions(b["paths"], b["ends"], b["targets"])
+        Ha = pol.positions(alt, ends_alt, b["targets"])
+        for f in FUNDS:
+            np.testing.assert_array_equal(H[f][:t0 + 1], Ha[f][:t0 + 1])
+            assert not np.array_equal(H[f][t0 + 1:], Ha[f][t0 + 1:])
+
+
+def test_book_band_reduces_to_separate_bands_on_paths(small_book):
+    """With zero correlation the covariance book hedge is, fund by fund, a band of half-width
+    c / (2 kappa I sigma^2) around the fund's own target."""
+    from src.policies import _band
+    b = small_book
+    kap = 1.3
+    pol = BK.BookBand(FUNDS, np.eye(3), kap, b["k_target"], b["vol"])
+    H = pol.positions(b["paths"], b["ends"], b["targets"])
+    inp = BK.book_inputs(b["paths"], b["ends"], b["targets"], b["k_target"], b["vol"])
+    for i, f in enumerate(FUNDS):
+        p, tau = b["paths"][f], b["ends"][f].tau
+        prev = np.zeros(p.n)
+        for t in range(p.N + 1):
+            a = tau > t
+            half = 0.005 / (2 * kap * p.I[t] * inp.sig[t, :, i] ** 2)
+            ref = np.where(a, _band(prev, inp.target[t, :, i], half), 0.0)
+            np.testing.assert_allclose(H[f][t], ref, rtol=0, atol=1e-13)
+            prev = ref
+
+
+def test_hedge_target_inputs(small_book):
+    b = small_book
+    for f, spec in b["specs"].items():
+        assert b["k_target"][f] == (spec.k if spec.family == "scaled_target" else 1.0)
+    from src.hedge_choice import HedgeSpec
+    with pytest.raises(ValueError):
+        BK.hedge_target_inputs({"VTI": HedgeSpec("unhedged")}, b["params"])

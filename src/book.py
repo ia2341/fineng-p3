@@ -15,6 +15,19 @@
         the forward contract's calendar, rate, distribution schedules and GARCH parameters, and
         joint paths built from them
 
+Added for T16's hedge stage:
+    t_to_std_t(x, nu_src, nu), fit_t_copula_nu(u, corr), t_copula_tail_dependence(rho, nu),
+    t_copula_coexceedance(rho, nu, p, tail), t_copula_model(corr, nu)
+        the Student-t copula ("t_copula_t": each fund's own unit-variance t marginal joined by a
+        t copula with correlation from Kendall's tau and nu by maximum likelihood)
+    penalty_shape(corr, scales), solve_close(prev, target, D, Q, cost, alive)
+        one close of the book hedge: min e' P e + sum_i c I_i |h_i - h_prev_i|, P = D Q D, by
+        coordinate descent with a soft threshold per fund and an exact active-set step
+    book_inputs(...), BookBand(funds, corr, scales, k_target, vol),
+    AnchoredBookBand(funds, corr, lam, k_target, vol, specs), band_half_width(spec, I, gamma),
+    hedge_target_inputs(specs, params)
+        the book hedges across the three funds; positions(paths, endings, targets) -> {fund: H}
+
 Step. Each fund follows the step of src/simulate.py (DECISIONS.md, 2026-12-05, path simulator):
 
     I_t + dist_t = I_{t-1} * growth_t * (1 + sigma_{t-1} z_t),   dist_t = q_t * I_{t-1},
@@ -39,6 +52,11 @@ Joint models (config.toml [book] joint_model):
   over those rows (so the bootstrap law has exactly mean 0 and variance 1). The rows keep the
   data's joint extremes; each fund's marginal is then its empirical residual distribution on
   common dates (filtered historical simulation), not the t.
+- "t_copula_t" (T16 hedge stage): x_t = y_t sqrt(nu_c / W_t), y_t ~ N(0, R), W_t ~ chi2(nu_c),
+  z_{f,t} = G_f^{-1}(T_{nu_c}(x_{f,t})). The marginals are again each fund's unit-variance t, so
+  the drift condition and the per-fund law are as under the Gaussian copula; the copula adds
+  tail dependence 2 t_{nu_c+1}(-sqrt((nu_c+1)(1-rho)/(1+rho))). R is sin(pi tau / 2) from
+  Kendall's tau, nu_c the maximum-likelihood value with R held (fit_t_copula_nu).
 - "empirical_copula_t" (a diagnostic between the two): whole rows of the residuals' ranks,
   each mapped to the fund's unit-variance t, z_f = G_f^{-1}(rank / (m + 1)), then standardized
   by column as above. It keeps the data's dependence and gives each fund a t marginal cut at
@@ -72,7 +90,7 @@ from src.interfaces import ContractCalendar, GarchParams, Paths
 from src.simulate import I0, _check_garch, _q_matrix, garch_next_variance
 
 SETTINGS: dict = CFG["book"]
-MODELS = ("gauss_copula_t", "common_date_bootstrap", "empirical_copula_t")
+MODELS = ("gauss_copula_t", "common_date_bootstrap", "empirical_copula_t", "t_copula_t")
 ESTIMATORS = ("normal_scores", "spearman", "kendall", "pearson")
 WINDOWS = ("full", "recent")
 TAILS = ("lower", "upper", "opposite")
@@ -368,8 +386,11 @@ class _NormalToT:
         out[inside] = ((2 * u3 - 3 * u2 + 1) * self.g[j] + (u3 - 2 * u2 + u) * self.h * self.dg[j]
                        + (-2 * u3 + 3 * u2) * self.g[j + 1] + (u3 - u2) * self.h * self.dg[j + 1])
         if not inside.all():
-            out[~inside] = normal_to_std_t_exact(x[~inside], self.nu)
+            out[~inside] = self._exact(x[~inside])
         return out
+
+    def _exact(self, x: np.ndarray) -> np.ndarray:
+        return normal_to_std_t_exact(x, self.nu)
 
 
 @lru_cache(maxsize=16)
@@ -385,6 +406,118 @@ def normal_to_std_t(x: np.ndarray, nu: float) -> np.ndarray:
     if not nu > 2:
         raise ValueError(f"nu must be > 2 for a unit-variance t; got {nu}")
     return _table(float(nu))(x)
+
+
+# --------------------------------------------------------------------------------------
+# from a Student-t (the t copula's own scale) to a unit-variance Student-t (T16 hedge stage)
+# --------------------------------------------------------------------------------------
+
+def t_to_std_t_exact(x: np.ndarray, nu_src: float, nu: float) -> np.ndarray:
+    """G_nu^{-1}(T_{nu_src}(x)): from the standard t with nu_src degrees of freedom (the t
+    copula's scale) to the unit-variance t with nu (np.inf gives a standard normal), on the side
+    of the smaller tail probability."""
+    x = np.asarray(x, float)
+    p = special.stdtr(nu_src, -np.abs(x))
+    lower = special.ndtri(p) if np.isinf(nu) else _std_t_scale(nu) * special.stdtrit(nu, p)
+    return np.where(x > 0, -lower, lower)
+
+
+class _TToT(_NormalToT):
+    """The same cubic Hermite table for g(x) = G_nu^{-1}(T_{nu_src}(x)), with the exact
+    derivative g'(x) = t_{nu_src}(x) / G_nu'(g(x)); exact outside [-x_max, x_max]."""
+
+    def __init__(self, nu_src: float, nu: float, x_max: float = 16.0, h: float = 1.0 / 128):
+        from src.models import std_t_logpdf
+        self.nu_src, self.nu, self.x_max, self.h = float(nu_src), float(nu), float(x_max), float(h)
+        k = int(round(x_max / h))
+        self.x = np.arange(-k, k + 1) * h
+        self.g = t_to_std_t_exact(self.x, nu_src, nu)
+        log_target = stats.norm.logpdf(self.g) if np.isinf(nu) else std_t_logpdf(self.g, nu)
+        self.dg = np.exp(stats.t.logpdf(self.x, nu_src) - log_target)
+
+    def _exact(self, x: np.ndarray) -> np.ndarray:
+        return t_to_std_t_exact(x, self.nu_src, self.nu)
+
+
+@lru_cache(maxsize=32)
+def _t_table(nu_src: float, nu: float) -> _TToT:
+    return _TToT(nu_src, nu)
+
+
+def t_to_std_t(x: np.ndarray, nu_src: float, nu: float) -> np.ndarray:
+    """G_nu^{-1}(T_{nu_src}(x)), interpolated (relative error about 1e-9), exact for |x| >= 16."""
+    if not nu > 2:
+        raise ValueError(f"nu must be > 2 for a unit-variance t; got {nu}")
+    if not nu_src > 0:
+        raise ValueError(f"nu_src must be > 0; got {nu_src}")
+    return _t_table(float(nu_src), float(nu))(x)
+
+
+# --------------------------------------------------------------------------------------
+# the Student-t copula: fit, tail dependence (T16 hedge stage)
+# --------------------------------------------------------------------------------------
+
+def fit_t_copula_nu(u: np.ndarray, corr: np.ndarray, bounds=None) -> dict:
+    """Maximum-likelihood degrees of freedom of a t copula with correlation corr held fixed, at
+    pseudo-observations u (rows in (0, 1)^k): the second step of the two-step fit of Demarta and
+    McNeil (2005, International Statistical Review 73(1), 111-129), whose first step takes corr
+    from Kendall's tau, sin(pi tau / 2), which holds for every elliptical copula.
+
+    Returns nu, the log-likelihood at nu, the Gaussian copula's at the same corr (the limit
+    nu -> infinity), and an observed-information SE of nu that treats days as independent.
+    """
+    from scipy import optimize
+    lo, hi = (float(b) for b in (SETTINGS.get("t_copula_nu_bounds", [2.05, 200.0])
+                                if bounds is None else bounds))
+    u = np.atleast_2d(np.asarray(u, float))
+
+    def nll(log_nu):
+        return -float(t_copula_loglik(u, corr, math.exp(log_nu)).sum())
+
+    res = optimize.minimize_scalar(nll, bounds=(math.log(lo), math.log(hi)), method="bounded",
+                                   options={"xatol": 1e-6})
+    nu = float(math.exp(res.x))
+    h = 1e-3 * nu
+    ll = lambda v: float(t_copula_loglik(u, corr, v).sum())   # noqa: E731
+    l0, lp, lm = ll(nu), ll(nu + h), ll(nu - h)
+    curv = (lp - 2 * l0 + lm) / (h * h)
+    se = math.sqrt(-1.0 / curv) if curv < 0 else float("nan")
+    g = float(gauss_copula_loglik(special.ndtri(u), corr).sum())
+    return {"nu": nu, "loglik": l0, "gauss_loglik": g, "se": se,
+            "at_bound": bool(nu < lo * 1.001 or nu > hi * 0.999)}
+
+
+def t_copula_tail_dependence(rho, nu: float):
+    """Coefficient of (lower = upper) tail dependence of a bivariate t copula:
+    lambda = 2 t_{nu+1}(-sqrt((nu + 1)(1 - rho) / (1 + rho))) (Demarta and McNeil, 2005, eq. 2.2).
+    Zero for a Gaussian copula with |rho| < 1."""
+    rho = np.asarray(rho, float)
+    return 2.0 * special.stdtr(nu + 1.0, -np.sqrt((nu + 1.0) * (1.0 - rho) / (1.0 + rho)))
+
+
+def t_copula_coexceedance(rho: float, nu: float, p: float, tail: str = "lower") -> float:
+    """Probability that both funds fall in the same tail ("lower", or by symmetry "upper") of
+    their own distribution, or in opposite tails ("opposite", both corners), under a bivariate t
+    copula: T_2(q, q; rho, nu) with q = t_nu^{-1}(p)."""
+    if tail not in TAILS:
+        raise ValueError(f"unknown tail {tail!r}; expected one of {TAILS}")
+    q = special.stdtrit(nu, p)
+    r = -rho if tail == "opposite" else rho
+    prob = float(stats.multivariate_t(loc=[0.0, 0.0], shape=[[1.0, r], [r, 1.0]], df=nu)
+                 .cdf([q, q], maxpts=200000, random_state=0))
+    return 2.0 * prob if tail == "opposite" else prob
+
+
+def t_copula_model(corr: np.ndarray, copula_nu: float, funds=None) -> JointModel:
+    """A t copula with a given correlation matrix and degrees of freedom (tests, sensitivities)."""
+    funds = tuple(FUNDS if funds is None else funds)
+    corr = np.asarray(corr, float)
+    if corr.shape != (len(funds), len(funds)):
+        raise ValueError(f"corr must be {len(funds)} x {len(funds)}; got {corr.shape}")
+    if not copula_nu > 0:
+        raise ValueError(f"copula_nu must be > 0; got {copula_nu}")
+    return JointModel("t_copula_t", funds, corr, check_corr(corr), None, "given", "given", "", "", 0,
+                      copula_nu=float(copula_nu))
 
 
 # --------------------------------------------------------------------------------------
@@ -404,6 +537,8 @@ class JointModel:
     estimator, window, first_date, last_date, n_days: the data behind it
     nu          empirical_copula_t: the t degrees of freedom its rows were mapped with, which
                 must match the GarchParams the paths use; else None
+    copula_nu   t_copula_t: the copula's own degrees of freedom (fitted by fit_t_copula_nu);
+                else None
     """
     kind: str
     funds: tuple[str, ...]
@@ -416,6 +551,7 @@ class JointModel:
     last_date: str
     n_days: int
     nu: tuple[float, ...] | None = None
+    copula_nu: float | None = None
 
     @property
     def k(self) -> int:
@@ -448,6 +584,14 @@ def fit_joint_model(kind: str | None = None, *, residuals: JointResiduals | None
         corr = copula_corr(jr.z, estimator)
         chol, resid = check_corr(corr), None
         nu = None
+    elif kind == "t_copula_t":
+        estimator = _setting("t_copula_corr_estimator", None) if estimator is None else estimator
+        corr = copula_corr(jr.z, estimator)
+        chol, resid, nu = check_corr(corr), None, None
+        cnu = fit_t_copula_nu(pseudo_obs(jr.z), corr)["nu"]
+        return JointModel(kind=kind, funds=jr.funds, corr=corr, chol=chol, resid=None,
+                          estimator=estimator, window=window, first_date=jr.first_date,
+                          last_date=jr.last_date, n_days=jr.m, nu=None, copula_nu=cnu)
     elif kind == "common_date_bootstrap":
         estimator, nu = "rows", None
         resid = standardize_columns(jr.z)
@@ -502,6 +646,15 @@ def draw_innovations(model: JointModel, n: int, rng: np.random.Generator,
         return x
     if model.kind in ("common_date_bootstrap", "empirical_copula_t"):
         return model.resid[rng.integers(0, len(model.resid), size=n)]
+    if model.kind == "t_copula_t":
+        if nu is None or len(nu) != model.k:
+            raise ValueError(f"t_copula_t needs one nu per fund ({model.k})")
+        cnu = float(model.copula_nu)
+        x = rng.standard_normal((n, model.k)) @ model.chol.T
+        x *= np.sqrt(cnu / rng.chisquare(cnu, n))[:, None]
+        for i, v in enumerate(nu):
+            x[:, i] = t_to_std_t(x[:, i], cnu, float(v))
+        return x
     raise ValueError(f"unknown joint model {model.kind!r}")
 
 
@@ -641,3 +794,350 @@ def book_paths(n: int, rng: np.random.Generator, model: str | JointModel | None 
     cal, r, q, params = forward_inputs(scale)
     joint = model if isinstance(model, JointModel) else fit_joint_model(model)
     return simulate_book_paths(n, cal, r, q, params, rng, joint)
+
+
+# --------------------------------------------------------------------------------------
+# the book hedge: a no-trade region across the three funds (T16 hedge stage)
+# --------------------------------------------------------------------------------------
+
+def penalty_shape(corr: np.ndarray, scales) -> np.ndarray:
+    """Q, the (k, k) penalty matrix in standardized units, so that the penalty at a close is
+    e' P e with P = D Q D and D = diag(I_i sigma_i) (one-day dollar SD of one unit of each fund).
+
+    scales = kappa (a number): Q = kappa R, so P = kappa times the covariance of the funds'
+    one-day moves in dollars (AGENTS.md, "The book").
+    scales = (kappa_top, kappa_rest): with R = U diag(mu) U' (mu decreasing),
+    Q = kappa_top mu_1 u_1 u_1' + kappa_rest sum_{m >= 2} mu_m u_m u_m', a separate scale on
+    the top eigen-direction of R (1116 Lecture, "Many assets: tune a few directions", p. 32).
+    """
+    R = np.asarray(corr, float)
+    check_corr(R)
+    if np.ndim(scales) == 0:
+        kap = float(scales)
+        if not kap > 0:
+            raise ValueError(f"scale must be > 0; got {kap}")
+        return kap * R
+    top, rest = (float(s) for s in scales)
+    if not (top > 0 and rest > 0):
+        raise ValueError(f"scales must be > 0; got {scales}")
+    mu, U = np.linalg.eigh(R)                 # increasing
+    w = np.full(len(mu), rest)
+    w[-1] = top
+    Q = (U * (w * mu)) @ U.T
+    return 0.5 * (Q + Q.T)
+
+
+def _polish(h, prev, tgt, D, Q, cost, alive, rtol: float = 1e-9):
+    """Exact minimizer for the trading pattern that h shows, where it satisfies the optimality
+    conditions. Funds with h_i != prev_i trade in direction s_i = sign(h_i - prev_i) and satisfy
+    2 (P e)_i + cost_i s_i = 0; the others stay at prev_i (0 if their option has ended). One
+    batched (k, k) solve per path; returns (h_exact, ok) with ok where every fund that trades
+    moves in direction s_i and every fund that holds satisfies |2 (P e)_i| <= cost_i."""
+    n, k = h.shape
+    trade = alive & (np.abs(h - prev) > 1e-12)          # a smaller move is rounding in the clip
+    sgn = np.sign(h - prev)
+    fixed_e = np.where(alive, prev - tgt, 0.0)            # e of a fund that does not trade
+    P = D[:, :, None] * Q[None, :, :] * D[:, None, :]     # (n, k, k)
+    A = np.where(trade[:, :, None], P, np.eye(k)[None, :, :])
+    b = np.where(trade, -0.5 * cost * sgn, fixed_e)
+    try:
+        e = np.linalg.solve(A, b[:, :, None])[:, :, 0]
+    except np.linalg.LinAlgError:
+        return h, np.zeros(n, dtype=bool)
+    hx = np.where(alive, tgt + e, 0.0)
+    g = 2.0 * np.einsum("nij,nj->ni", P, e)
+    scale = cost + 1e-300
+    ok_trade = np.where(trade, (hx - prev) * sgn > 0.0, True)
+    ok_hold = np.where(alive & ~trade, np.abs(g) <= cost * (1.0 + rtol), True)
+    ok = np.all(ok_trade & ok_hold & np.isfinite(hx), axis=1) & np.all(
+        np.where(trade, np.abs(g + cost * sgn) <= rtol * scale, True), axis=1)
+    return hx, ok
+
+
+def solve_close(prev: np.ndarray, target: np.ndarray, D: np.ndarray, Q: np.ndarray,
+                cost: np.ndarray, alive: np.ndarray, *, max_sweeps: int = 200,
+                tol: float = 1e-9) -> tuple[np.ndarray, int]:
+    """One close of the book hedge, for n paths at once (arrays of shape (n, k)).
+
+    Minimizes over h, path by path,
+        J(h) = e' P e + sum_i cost_i |h_i - prev_i|,   e = h - target,  P = D Q D,
+    with h_i = 0 where fund i's option has ended (alive False). Coordinate descent: for fund i,
+    holding the others, J is a quadratic plus an absolute value whose minimizer is the soft
+    threshold
+        h_i = clip(prev_i, c_i - half_i, c_i + half_i),
+        c_i = target_i - sum_{j != i} P_ij e_j / P_ii,   half_i = cost_i / (2 P_ii),
+    so fund i trades only when prev_i lies outside its band around c_i, and then to the band's
+    nearest edge (1116 Lecture, "Three assets: the no-trade region", p. 31, Appendix A2, p. 60).
+    J is convex and its non-smooth part is separable, so the sweeps converge to the minimum
+    (Tseng 2001), but slowly when two funds that both trade are strongly correlated (the rate
+    per sweep is about rho^2). So after every second sweep, a path whose sweeps have not settled
+    gets the exact solution for the trading pattern its sweeps show (which funds trade, and
+    which way), accepted only if it satisfies the optimality conditions (_polish). A path stops
+    once no position moves by more than tol (units of I) in a sweep, or once its exact solution
+    is accepted. Returns (h, most sweeps on any path).
+
+    prev, target, D, cost: (n, k); Q: (k, k); alive: (n, k) bool.
+    """
+    prev = np.asarray(prev, float)
+    n, k = prev.shape
+    tgt = np.where(alive, target, 0.0)
+    h = np.where(alive, prev, 0.0)
+    Pii = D * D * np.diag(Q)[None, :]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        half = np.where(alive, cost / (2.0 * Pii), 0.0)
+    rows = np.arange(n)
+    sweeps = 0
+    while rows.size and sweeps < max_sweeps:
+        sweeps += 1
+        hr, tr, Dr, pr, hf, al = h[rows], tgt[rows], D[rows], prev[rows], half[rows], alive[rows]
+        er = hr - tr
+        moved = np.zeros(rows.size)
+        for i in range(k):
+            s = np.zeros(rows.size)
+            for j in range(k):
+                if j != i and Q[i, j] != 0.0:
+                    s += Q[i, j] * Dr[:, j] * er[:, j]
+            centre = tr[:, i] - s / (Q[i, i] * Dr[:, i])
+            new = np.where(al[:, i], np.clip(pr[:, i], centre - hf[:, i], centre + hf[:, i]), 0.0)
+            moved = np.maximum(moved, np.abs(new - hr[:, i]))
+            hr[:, i] = new
+            er[:, i] = new - tr[:, i]
+        done = moved <= tol
+        if sweeps % 2 == 0 and not done.all():
+            busy = ~done
+            hx, ok = _polish(hr[busy], pr[busy], tr[busy], Dr[busy], Q, cost[rows[busy]], al[busy])
+            sub = hr[busy]
+            sub[ok] = hx[ok]
+            hr[busy] = sub
+            done[np.flatnonzero(busy)[ok]] = True
+        h[rows] = hr
+        rows = rows[~done]
+    return h, sweeps
+
+
+def book_objective(h, prev, target, D, Q, cost) -> np.ndarray:
+    """J(h) of solve_close, per path (for tests and convergence checks)."""
+    e = h - target
+    De = D * e
+    return np.einsum("ni,ij,nj->n", De, Q, De) + np.sum(cost * np.abs(h - prev), axis=1)
+
+
+@dataclass
+class BookInputs:
+    """What the book hedge reads at each close, computed once per path set and shared by every
+    penalty scored on it (the lattice lookups cost more than the solve).
+
+    funds    column order
+    tau      (n, k) each fund's tau (the hedge in fund i is 0 from tau_i on)
+    I        (N+1, n, k) levels
+    target   (N+1, n, k) k_i times the put's delta at the hedge's volatility input; 0 once dead
+    sig      (N+1, n, k) that volatility input (daily)
+    gam      (N+1, n, k) the put's gamma at that volatility, or None (only band widths that
+             scale with gamma, Whalley-Wilmott's, need it)
+    """
+    funds: tuple
+    tau: np.ndarray
+    I: np.ndarray
+    target: np.ndarray
+    sig: np.ndarray
+    gam: np.ndarray | None
+
+    @property
+    def N(self) -> int:
+        return self.I.shape[0] - 1
+
+    @property
+    def n(self) -> int:
+        return self.I.shape[1]
+
+
+def book_inputs(paths: dict, endings: dict, targets: dict, k_target: dict, vol: dict,
+                funds=None, need_gamma: bool = False) -> BookInputs:
+    """BookInputs from joint paths, each fund's Ending and HedgeTarget, the delta multipliers
+    and volatility inputs (hedge_target_inputs). Only data up to close t enters row t."""
+    funds = tuple(FUNDS if funds is None else funds)
+    N, n = paths[funds[0]].N, paths[funds[0]].n
+    for f in funds:
+        if paths[f].N != N or paths[f].n != n:
+            raise ValueError("every fund's paths must have the same N and n")
+        if paths[f].sigma is None:
+            raise ValueError(f"{f}: the book hedge needs paths with sigma")
+    k = len(funds)
+    tau = np.column_stack([endings[f].tau for f in funds])
+    I = np.stack([paths[f].I for f in funds], axis=2)
+    target = np.zeros((N + 1, n, k))
+    sig = np.zeros((N + 1, n, k))
+    gam = np.zeros((N + 1, n, k)) if need_gamma else None
+    for t in range(N + 1):
+        for i, f in enumerate(funds):
+            s = vol[f](t, paths[f].sigma[t], N)
+            sig[t, :, i] = s
+            a = np.flatnonzero(tau[:, i] > t)
+            if a.size:
+                target[t, a, i] = k_target[f] * targets[f].opt_delta(t, I[t, a, i], sig[t, a, i])
+                if need_gamma:
+                    gam[t, a, i] = targets[f].opt_gamma(t, I[t, a, i], sig[t, a, i])
+    return BookInputs(funds, tau, I, target, sig, gam)
+
+
+class _BookPolicy:
+    """The loop shared by the book hedges: at each close, solve_close with the penalty's
+    D (n, k) and Q (k, k); H_i[t] = 0 from tau_i on."""
+    funds: tuple
+    c: float
+    max_sweeps: int
+    tol: float
+
+    def _D(self, inp: BookInputs, t: int, rows: np.ndarray) -> np.ndarray:
+        raise NotImplementedError
+
+    def positions_from(self, inp: BookInputs) -> dict:
+        if tuple(inp.funds) != tuple(self.funds):
+            raise ValueError(f"inputs are for {inp.funds}, the policy for {self.funds}")
+        N, n, k = inp.N, inp.n, len(self.funds)
+        H = np.zeros((N + 1, n, k))
+        prev = np.zeros((n, k))                                          # H_{-1} = 0
+        self.sweeps_used = []
+        for t in range(N + 1):
+            alive = inp.tau > t
+            rows = np.flatnonzero(alive.any(axis=1))
+            if rows.size == 0:
+                break
+            cost = self.c * inp.I[t, rows]
+            h, used = solve_close(prev[rows], inp.target[t, rows], self._D(inp, t, rows), self.Q,
+                                  cost, alive[rows], max_sweeps=self.max_sweeps, tol=self.tol)
+            self.sweeps_used.append(used)
+            prev[:] = 0.0
+            prev[rows] = h
+            H[t] = prev
+        return {f: np.ascontiguousarray(H[:, :, i]) for i, f in enumerate(self.funds)}
+
+    def positions(self, paths: dict, endings: dict, targets: dict) -> dict:
+        """{fund: H}, each (N+1, n). Computes the inputs; to score many penalties on one path
+        set, build them once with book_inputs and call positions_from."""
+        inp = book_inputs(paths, endings, targets, self.k_target, self.vol, self.funds,
+                          need_gamma=self.needs_gamma)
+        return self.positions_from(inp)
+
+    needs_gamma = False
+
+
+@dataclass
+class BookBand(_BookPolicy):
+    """The book hedge of AGENTS.md, "The book": penalty e' P e with P = scale times the
+    covariance of the funds' one-day moves in dollars, D_i = I_i sigma_i and Q = penalty_shape
+    (corr, scales). Each fund's position aims at that fund's own target (k_i times the put's
+    delta at the volatility its chosen T14 hedge reads), but the decision to trade is taken on
+    the book's risk. With corr = I it is a separate band per fund of half-width
+    c / (2 kappa I_i sigma_i^2).
+
+    funds     column order
+    corr      (k, k) correlation of the funds' daily innovations (the joint model's)
+    scales    kappa, or (kappa_top, kappa_rest): see penalty_shape
+    k_target  {fund: multiplier of the delta} and vol {fund: volatility input}, from
+              hedge_target_inputs
+    """
+    funds: tuple
+    corr: np.ndarray
+    scales: object
+    k_target: dict
+    vol: dict
+    c: float = float(CONTRACT["c"])
+    max_sweeps: int = 200
+    tol: float = 1e-9
+    sweeps_used: list = field(default_factory=list, repr=False)
+
+    def __post_init__(self):
+        self.funds = tuple(self.funds)
+        self.Q = penalty_shape(self.corr, self.scales)
+        if set(self.k_target) != set(self.funds) or set(self.vol) != set(self.funds):
+            raise ValueError("k_target and vol need one entry per fund")
+
+    @property
+    def name(self) -> str:
+        s = (f"{float(self.scales):g}" if np.ndim(self.scales) == 0
+             else "/".join(f"{float(x):g}" for x in self.scales))
+        return f"book_band(scale={s})"
+
+    def _D(self, inp, t, rows):
+        return inp.I[t, rows] * inp.sig[t, rows]
+
+
+def band_half_width(spec, I: np.ndarray, opt_gamma: np.ndarray | None,
+                    c: float = float(CONTRACT["c"]), gamma: float = float(CONTRACT["gamma"])):
+    """Half-width (units of I) of the band of a T14 HedgeSpec at levels I: w for a fixed band
+    or a scaled delta, Whalley-Wilmott's k (1.5 c I Gamma^2 / gamma)^(1/3) (as
+    src.policies.WhalleyWilmottBand), 0 for daily delta."""
+    if spec.family in ("fixed_band", "scaled_target"):
+        return np.full(np.shape(I), float(spec.w))
+    if spec.family == "whalley_wilmott":
+        return float(spec.k) * np.cbrt(1.5 * c * np.asarray(I) * np.asarray(opt_gamma) ** 2 / gamma)
+    if spec.family == "daily_delta":
+        return np.zeros(np.shape(I))
+    raise ValueError(f"no band width for a {spec.family} hedge")
+
+
+@dataclass
+class AnchoredBookBand(_BookPolicy):
+    """A book hedge whose penalty keeps each fund's own T14 band and adds the cross-fund terms
+    (proposed alongside BookBand; T16). P = D Q D with
+        D_i = sqrt(c I_i / (2 w_i)),   Q = (1 - lam) I + lam R,
+    w_i the half-width of fund i's chosen T14 band at the current state (band_half_width). Then
+    P_ii = c I_i / (2 w_i), so with lam = 0 the region is exactly each fund's T14 band around
+    its own target, and the book hedge is the base case; lam > 0 adds P_ij = lam rho_ij
+    sqrt(P_ii P_jj), a penalty on the book's correlated errors, so errors that offset (VTI long
+    against XLK short) cost less and trigger fewer trades. lam must keep Q positive definite:
+    lam < 1 / (1 - smallest eigenvalue of R).
+
+    specs  {fund: HedgeSpec} of the chosen T14 hedges; w_floor keeps D finite where w is 0.
+    """
+    funds: tuple
+    corr: np.ndarray
+    lam: float
+    k_target: dict
+    vol: dict
+    specs: dict
+    c: float = float(CONTRACT["c"])
+    w_floor: float = 1e-12
+    max_sweeps: int = 200
+    tol: float = 1e-9
+    sweeps_used: list = field(default_factory=list, repr=False)
+
+    def __post_init__(self):
+        self.funds = tuple(self.funds)
+        R = np.asarray(self.corr, float)
+        check_corr(R)
+        lam = float(self.lam)
+        if lam < 0:
+            raise ValueError(f"lam must be >= 0; got {lam}")
+        self.Q = (1.0 - lam) * np.eye(len(R)) + lam * R
+        if np.linalg.eigvalsh(self.Q).min() <= 0:
+            raise ValueError(f"lam = {lam} makes Q indefinite")
+        self.needs_gamma = any(self.specs[f].family == "whalley_wilmott" for f in self.funds)
+
+    @property
+    def name(self) -> str:
+        return f"book_band_anchored(lam={float(self.lam):g})"
+
+    def _D(self, inp, t, rows):
+        I = inp.I[t, rows]
+        D = np.empty_like(I)
+        for i, f in enumerate(self.funds):
+            g = None if inp.gam is None else inp.gam[t, rows, i]
+            w = np.maximum(band_half_width(self.specs[f], I[:, i], g, c=self.c), self.w_floor)
+            D[:, i] = np.sqrt(self.c * I[:, i] / (2.0 * w))
+        return D
+
+
+def hedge_target_inputs(specs: dict, params: dict) -> tuple[dict, dict]:
+    """From each fund's chosen T14 HedgeSpec: the multiplier of the delta (k for a scaled delta,
+    1 for a band around the delta itself) and the volatility input the hedge reads it at."""
+    from src import policies as PO
+    k_target, vol = {}, {}
+    for f, spec in specs.items():
+        if spec.family in ("unhedged", "leland"):
+            raise ValueError(f"{f}: the book hedge aims at the lattice delta at the hedge's own "
+                             f"volatility input; not defined for a {spec.family} hedge")
+        k_target[f] = float(spec.k) if spec.family == "scaled_target" else 1.0
+        vol[f] = PO.GarchAverageVol(params[f]) if spec.vol_input == "garch_avg" else PO.current_vol
+    return k_target, vol

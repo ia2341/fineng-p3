@@ -13,9 +13,9 @@ GLD.exercise.dvalue_lattice_rule,0.0245575082624721,0.0043140682226008,USD,.4f,"
 GLD.exercise.dvalue_select,0.0331056664668385,0.0041254703108816,USD,.4f,"GLD: value of the chosen basis minus x3's on the 200,000 selection paths, paired",06_exercise_rule,outputs/tables/exercise_selection.csv
 GLD.exercise.dvalue_sigma_basis,0.0307314045471908,0.0042271299778536,USD,.4f,"GLD: value of the x3_sigma rule minus the x3 rule on 200,000 GJR-GARCH-t test paths, paired",06_exercise_rule,outputs/tables/exercise_values.csv
 GLD.exercise.early_premium,0.0477138753475424,0.005228388311746,USD,.4f,"GLD: value under the frozen rule minus value with exercise only at N on 200,000 GJR-GARCH-t test paths, paired",06_exercise_rule,outputs/tables/exercise_values.csv
-GLD.exercise.european_constant,2.3622463063935495,0.0132178683441611,USD,.3f,GLD: European value on paths from constant volatility 24.6% a year (model-gap table),06_exercise_rule,outputs/tables/exercise_model_gap.csv
+GLD.exercise.european_constant,2.362246306393549,0.0132178683441611,USD,.3f,GLD: European value on paths from constant volatility 24.6% a year (model-gap table),06_exercise_rule,outputs/tables/exercise_model_gap.csv
 GLD.exercise.european_gjr_normal,1.8504698197821656,0.0112431064355324,USD,.3f,GLD: European value on paths from GJR-GARCH with normal innovations (model-gap table),06_exercise_rule,outputs/tables/exercise_model_gap.csv
-GLD.exercise.european_gjr_t_symmetric,1.9628588525842157,0.013347575700454,USD,.3f,GLD: European value on paths from GJR-GARCH-t with asym = 0 and the same persistence (model-gap table),06_exercise_rule,outputs/tables/exercise_model_gap.csv
+GLD.exercise.european_gjr_t_symmetric,1.962858852584216,0.013347575700454,USD,.3f,GLD: European value on paths from GJR-GARCH-t with asym = 0 and the same persistence (model-gap table),06_exercise_rule,outputs/tables/exercise_model_gap.csv
 GLD.exercise.fit_gain_last_doubling,0.003933591893245,0.0018860007244489,USD,.4f,"GLD: value of the rule fitted on 200,000 paths minus the one fitted on the first 100,000, on the selection paths, paired",06_exercise_rule,outputs/tables/exercise_fit_size.csv
 GLD.exercise.mean_tau_early,177.5678540468122,0.3448896604007719,closes,.0f,"GLD: mean close of an early exercise under the frozen rule, test paths",06_exercise_rule,outputs/tables/exercise_values.csv
 GLD.exercise.pct_exercised_at_N,5.7455,0.0520355277550828,percent,.1f,"GLD: share of test paths whose option ends exercised at N, under the frozen rule",06_exercise_rule,outputs/tables/exercise_values.csv
@@ -37,8 +37,8 @@ GLD.garch.fit_start_year,2004.0,,year,.0f,GLD: first year of the estimation wind
 GLD.garch.half_life,201.97331785271857,,trading days,.0f,GLD: half-life of a volatility shock,03_fit_returns,outputs/tables/garch_fits.csv
 GLD.garch.nu,5.461548148895953,0.3970163869240438,,.3f,GLD: GJR-GARCH-t nu (robust SE),03_fit_returns,outputs/tables/garch_fits.csv
 GLD.garch.persistence,0.9965740071503996,,,.4f,GLD: alpha + asym/2 + beta,03_fit_returns,outputs/tables/garch_fits.csv
-GLD.garch.sigma1_ann,24.888238038354817,,percent,.1f,"GLD: GJR-GARCH-t volatility for the first step after 19 Nov 2026, annualized",03_fit_returns,outputs/tables/garch_fits.csv
-GLD.garch.uncond_vol_ann,24.149768426890855,,percent,.1f,"GLD: GJR-GARCH-t long-run volatility, annualized",03_fit_returns,outputs/tables/garch_fits.csv
+GLD.garch.sigma1_ann,24.88823803835481,,percent,.1f,"GLD: GJR-GARCH-t volatility for the first step after 19 Nov 2026, annualized",03_fit_returns,outputs/tables/garch_fits.csv
+GLD.garch.uncond_vol_ann,24.14976842689085,,percent,.1f,"GLD: GJR-GARCH-t long-run volatility, annualized",03_fit_returns,outputs/tables/garch_fits.csv
 GLD.gbm.dL_delta_minus_unhedged,-1.060208485912356,0.023610104723726,USD,.3f,"GLD, constant volatility 24.1% a year (longrun): L of daily delta minus unhedged, lattice exercise rule, paired",05_baseline_gbm,outputs/tables/baseline_gbm_checks.csv
 GLD.gbm.dSD_W_delta_minus_unhedged,-3.994713526512477,0.0129021470600023,USD,.3f,"GLD, constant volatility 24.1% a year (longrun): SD(W) of daily delta minus unhedged, lattice exercise rule, paired",05_baseline_gbm,outputs/tables/baseline_gbm_checks.csv
 GLD.gbm.delta.E_C,1.5073802010615058,0.0025133614504017,USD,.3f,"GLD, constant volatility 24.1% a year (longrun): E[C], undiscounted sum of costs, daily delta, lattice exercise rule",05_baseline_gbm,outputs/tables/baseline_gbm_summary.csv
@@ -49,7 +49,7 @@ GLD.gbm.delta.Pstar,3.948062023491837,0.0028615881147794,USD,.3f,"GLD, constant 
 GLD.gbm.delta.SD_W,1.1619113981460265,0.0017603362088924,USD,.3f,"GLD, constant volatility 24.1% a year (longrun): SD(W), daily delta, lattice exercise rule",05_baseline_gbm,outputs/tables/baseline_gbm_summary.csv
 GLD.gbm.early_exercise_premium_mc,0.0690395110739507,0.00647428445812,USD,.4f,"GLD, constant volatility 24.1% a year (longrun): lattice rule minus European exercise, paired on the same paths",05_baseline_gbm,outputs/tables/baseline_gbm_checks.csv
 GLD.gbm.mean_gains_disc,0.0175343856302026,0.0114914190616922,USD,.4f,"GLD, constant volatility 24.1% a year (longrun): mean discounted hedging gains, daily delta, lattice exercise rule (zero under the model)",05_baseline_gbm,outputs/tables/baseline_gbm_summary.csv
-GLD.gbm.sigma_ann,24.149768426890855,,percent,.1f,"GLD, constant volatility 24.1% a year (longrun): daily volatility used, annualized with sqrt(252)",05_baseline_gbm,outputs/tables/baseline_gbm_vol.csv
+GLD.gbm.sigma_ann,24.14976842689085,,percent,.1f,"GLD, constant volatility 24.1% a year (longrun): daily volatility used, annualized with sqrt(252)",05_baseline_gbm,outputs/tables/baseline_gbm_vol.csv
 GLD.gbm.unhedged.E_W,0.6908075519567389,0.0115305638660061,USD,.3f,"GLD, constant volatility 24.1% a year (longrun): E[W], unhedged, lattice exercise rule",05_baseline_gbm,outputs/tables/baseline_gbm_summary.csv
 GLD.gbm.unhedged.L,1.968270509404193,0.0241637698237022,USD,.3f,"GLD, constant volatility 24.1% a year (longrun): L, unhedged, lattice exercise rule",05_baseline_gbm,outputs/tables/baseline_gbm_summary.csv
 GLD.gbm.unhedged.Pstar,5.008270509404193,0.0241637698237022,USD,.3f,"GLD, constant volatility 24.1% a year (longrun): P*, unhedged, lattice exercise rule",05_baseline_gbm,outputs/tables/baseline_gbm_summary.csv
@@ -90,7 +90,7 @@ GLD.lattice.state_err_p99,0.0023920069776153,,,.4f,"GLD: 99th percentile of the 
 GLD.lattice.tail_err_max,0.0010157295486652,,,.4f,"GLD: largest delta error of the table's deep in-the-money limit below I_lo, any grid volatility",11_lattice_checks,outputs/tables/lattice_interp_error.csv
 GLD.realized_vol_20d_ann,29.005881370528723,,percent,.1f,"GLD: SD of the last 20 daily total returns to 19 Nov 2026, annualized",03_fit_returns,outputs/tables/garch_fits.csv
 GLD.select.E_C_daily_delta,1.2893303482744949,0.0022081972721602,USD,.3f,"GLD: E[C] of daily delta (current sigma), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
-GLD.select.clamp_pct,2.5288446341077917e-05,,percent,.3f,"GLD: share of live test states whose volatility the lattice table clamps, at the chosen input",07_hedge_selection,outputs/tables/hedge_clamp.csv
+GLD.select.clamp_pct,2.528844634107792e-05,,percent,.3f,"GLD: share of live test states whose volatility the lattice table clamps, at the chosen input",07_hedge_selection,outputs/tables/hedge_clamp.csv
 GLD.select.dL_daily_delta,0.8799108001745122,0.0035840581694752,USD,.3f,"GLD: L of daily delta (current sigma) minus L of the chosen hedge, test paths, paired SE",07_hedge_selection,outputs/tables/hedge_candidates.csv
 GLD.select.dL_runner_up,-0.0094548990134446,0.0028891158251285,USD,.3f,"GLD: L of the runner-up (scaled_target k=0.85 w=0.08 vol=garch_avg) minus L of the chosen hedge, test paths, paired SE",07_hedge_selection,outputs/tables/hedge_candidates.csv
 GLD.select.dL_unhedged,1.2960282451300251,0.0244349113217127,USD,.3f,"GLD: L unhedged minus L of the chosen hedge, test paths, paired SE",07_hedge_selection,outputs/tables/hedge_candidates.csv
@@ -119,7 +119,7 @@ VTI.dist.check_monthly_count_mae,0.0387323943661971,,events,.2f,"VTI back-check,
 VTI.dist.check_monthly_count_mae_last4,0.0387323943661971,,events,.2f,"VTI back-check, as-of the 19th of each month: the same for the last four ex-dates without the slot rule",04_distributions,outputs/tables/distributions_projection_summary.csv
 VTI.dist.check_monthly_date_dmae_1y_td,-0.210093896713615,,trading days,.2f,"VTI back-check, as-of the 19th of each month: calendar-year steps' mean |date error| minus the 52-week steps', paired by window",04_distributions,outputs/tables/distributions_projection_summary.csv
 VTI.dist.check_monthly_date_mae_1y_td,1.6927175843694493,,trading days,.2f,"VTI back-check, as-of the 19th of each month: the same with calendar-year steps",04_distributions,outputs/tables/distributions_projection_summary.csv
-VTI.dist.check_monthly_date_mae_td,1.898032200357782,,trading days,.2f,"VTI back-check, as-of the 19th of each month: mean |realized - projected ex-date| of matched events, 52w_slot dates",04_distributions,outputs/tables/distributions_projection_summary.csv
+VTI.dist.check_monthly_date_mae_td,1.8980322003577816,,trading days,.2f,"VTI back-check, as-of the 19th of each month: mean |realized - projected ex-date| of matched events, 52w_slot dates",04_distributions,outputs/tables/distributions_projection_summary.csv
 VTI.dist.check_monthly_date_mean_td,0.9427549194991056,,trading days,.2f,"VTI back-check, as-of the 19th of each month: mean realized - projected ex-date of matched events, 52w_slot dates",04_distributions,outputs/tables/distributions_projection_summary.csv
 VTI.dist.check_monthly_n_windows,284.0,,windows,.0f,"VTI back-check, as-of the 19th of each month: windows (four past ex-dates, 251 closes after)",04_distributions,outputs/tables/distributions_projection_summary.csv
 VTI.dist.check_monthly_window_mae_pct,0.1819502425018604,,percent,.3f,"VTI back-check, as-of the 19th of each month: mean |realized - projected yield summed over the window|, mean cash distribution over the as-of close",04_distributions,outputs/tables/distributions_projection_summary.csv
@@ -169,7 +169,7 @@ VTI.exercise.mean_tau_early,135.81305336204835,0.5429370478380937,closes,.0f,"VT
 VTI.exercise.pct_exercised_at_N,4.9135,0.0483325727511995,percent,.1f,"VTI: share of test paths whose option ends exercised at N, under the frozen rule",06_exercise_rule,outputs/tables/exercise_values.csv
 VTI.exercise.pct_exercised_early,8.358,0.0618847249327327,percent,.1f,"VTI: share of test paths whose option ends exercised before N, under the frozen rule",06_exercise_rule,outputs/tables/exercise_values.csv
 VTI.exercise.pct_expired,38.926,0.1090267518547627,percent,.1f,"VTI: share of test paths whose option ends alive and out of the money at N, under the frozen rule",06_exercise_rule,outputs/tables/exercise_values.csv
-VTI.exercise.pct_knocked_out,47.802499999999995,0.1116953668186375,percent,.1f,"VTI: share of test paths whose option ends knocked out, under the frozen rule",06_exercise_rule,outputs/tables/exercise_values.csv
+VTI.exercise.pct_knocked_out,47.8025,0.1116953668186375,percent,.1f,"VTI: share of test paths whose option ends knocked out, under the frozen rule",06_exercise_rule,outputs/tables/exercise_values.csv
 VTI.exercise.sigma_lattice_ann,19.822876456452672,,percent,.1f,"VTI: constant volatility of the lattice value and of the constant-volatility check, annualized",06_exercise_rule,outputs/tables/exercise_values.csv
 VTI.exercise.uses_sigma,1.0,,,.0f,"VTI: 1 if the frozen rule's regression uses the model's volatility (basis x3_sigma), 0 if it uses I only (x3)",06_exercise_rule,outputs/tables/exercise_selection.csv
 VTI.exercise.value_european,1.6246074619153148,0.0139863737482517,USD,.3f,"VTI: option value with exercise only at N, on 200,000 GJR-GARCH-t test paths",06_exercise_rule,outputs/tables/exercise_values.csv
@@ -225,7 +225,7 @@ VTI.lattice.clamp_share_garch_avg,0.0025574656920193,0.0007056190685652,percent,
 VTI.lattice.clamp_share_leland,0.0333032620334381,0.0050230908602104,percent,.2f,VTI: live GJR-GARCH-t states whose Leland's adjusted volatility lies outside the delta table's volatility grid (lookups clamped),11_lattice_checks,outputs/tables/lattice_coverage.csv
 VTI.lattice.clamp_share_sigma,0.0292000753187698,0.0045686109697014,percent,.2f,VTI: live GJR-GARCH-t states whose the path's current volatility lies outside the delta table's volatility grid (lookups clamped),11_lattice_checks,outputs/tables/lattice_coverage.csv
 VTI.lattice.european_value,1.5086488742052877,,USD,.3f,"VTI: European knock-out put value at t = 0, I = 100, constant volatility 19.8% a year (GJR-GARCH-t term_avg), with the fund's distribution schedule",11_lattice_checks,outputs/tables/lattice_ref_values.csv
-VTI.lattice.grid_err_ends,2.8132388827373234e-05,,USD,.1e,"VTI: largest change in the value at t = 0 when the lattice or the table is refined, at the lowest and highest grid volatility",11_lattice_checks,outputs/tables/lattice_grid_error.csv
+VTI.lattice.grid_err_ends,2.8132388827373237e-05,,USD,.1e,"VTI: largest change in the value at t = 0 when the lattice or the table is refined, at the lowest and highest grid volatility",11_lattice_checks,outputs/tables/lattice_grid_error.csv
 VTI.lattice.interp_err_away_max,0.0031415219853848,,,.4f,"VTI: largest delta error of the table's linear interpolation in volatility, at midpoints between grid volatilities, away from the exercise boundary",11_lattice_checks,outputs/tables/lattice_interp_error.csv
 VTI.lattice.interp_err_max,0.0604906910296783,,,.4f,"VTI: largest delta error of the table's linear interpolation in volatility, at midpoints between grid volatilities, exercise boundary included",11_lattice_checks,outputs/tables/lattice_interp_error.csv
 VTI.lattice.logI_err_away_max,0.0039378747045677,,,.4f,"VTI: largest delta error of the table's linear interpolation in log I, away from the exercise boundary, closes before the last 20",11_lattice_checks,outputs/tables/lattice_interp_error.csv
@@ -249,7 +249,7 @@ VTI.select.train_dL_vs_lowest,0.0,0.0,USD,.3f,"VTI: training paths: L of the cho
 VTI.select.w,0.1,,,.3g,VTI: chosen hedge's band half-width w (units of I),07_hedge_selection,outputs/tables/hedge_choice.csv
 VTI.unhedged.E_C,0.0,0.0,USD,.3f,"VTI: E[C], unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 VTI.unhedged.E_W,1.5031352787651642,0.0128788989939314,USD,.3f,"VTI: E[W], unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
-VTI.unhedged.L,1.8141855071525956,0.0532824702243282,USD,.3f,"VTI: L = P* - P, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.unhedged.L,1.814185507152596,0.0532824702243282,USD,.3f,"VTI: L = P* - P, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 VTI.unhedged.Pstar,5.014185507152596,0.0532824702243282,USD,.3f,"VTI: P*, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 VTI.unhedged.SD_W,5.759618725156865,0.036467875183031,USD,.3f,"VTI: SD(W), unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 XLK.B,118.0,,USD,.0f,XLK knock-out level,98_contract_terms,config.toml
@@ -401,23 +401,70 @@ XLK.unhedged.E_W,1.8032746182310049,0.0248568929768425,USD,.3f,"XLK: E[W], unhed
 XLK.unhedged.L,10.554027951013088,0.117667871243722,USD,.3f,"XLK: L = P* - P, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 XLK.unhedged.Pstar,16.98402795101309,0.117667871243722,USD,.3f,"XLK: P*, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 XLK.unhedged.SD_W,11.116340481131411,0.043008653697195,USD,.3f,"XLK: SD(W), unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+book.E_C,1.2647368824441625,0.0013670495615875,USD,.2f,"E[C] summed over the three funds (undiscounted), base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.E_W,3.402942589943052,0.0125357251084272,USD,.2f,"E[W_book], base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.L,-0.2600545100619928,0.0280458773008014,USD,.2f,"L_book = P*_book - 12.67, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.Pstar,12.409945489938009,0.0280458773008014,USD,.2f,"P*_book, each fund with its chosen T14 hedge, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.SD_W,5.606146697938843,0.0166613196024923,USD,.2f,"SD(W_book), base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
 book.coexceed.GLD_XLK.lower1_ratio,2.5262726552677908,1.977191362409673,,.2f,"Days with both GLD and XLK residuals below their 1% quantile, over the Gaussian copula's expected count (2 against 0.8)",09_book,outputs/tables/book_joint_model.csv
-book.coexceed.GLD_XLK.lower5_ratio,1.8648657884212851,0.3123007221177937,,.2f,"Days with both GLD and XLK residuals below their 5% quantile, over the Gaussian copula's expected count (32 against 17.2)",09_book,outputs/tables/book_joint_model.csv
+book.coexceed.GLD_XLK.lower5_ratio,1.8648657884212847,0.3123007221177937,,.2f,"Days with both GLD and XLK residuals below their 5% quantile, over the Gaussian copula's expected count (32 against 17.2)",09_book,outputs/tables/book_joint_model.csv
 book.coexceed.VTI_GLD.lower1_ratio,2.9817156764099404,1.7207471714594404,,.2f,"Days with both VTI and GLD residuals below their 1% quantile, over the Gaussian copula's expected count (3 against 1.0)",09_book,outputs/tables/book_joint_model.csv
 book.coexceed.VTI_GLD.lower5_ratio,1.663486741163466,0.2616304060634107,,.2f,"Days with both VTI and GLD residuals below their 5% quantile, over the Gaussian copula's expected count (33 against 19.8)",09_book,outputs/tables/book_joint_model.csv
 book.coexceed.VTI_XLK.lower1_ratio,1.3295785541780505,0.1335496147978667,,.2f,"Days with both VTI and XLK residuals below their 1% quantile, over the Gaussian copula's expected count (36 against 27.1)",09_book,outputs/tables/book_joint_model.csv
 book.coexceed.VTI_XLK.lower5_ratio,1.0906306481671262,0.0387016155921358,,.2f,"Days with both VTI and XLK residuals below their 5% quantile, over the Gaussian copula's expected count (179 against 164.1)",09_book,outputs/tables/book_joint_model.csv
+book.copula.holdout_ll_diff,33.717489636211134,10.45633119816133,log-likelihood,.1f,"Holdout copula log-likelihood, t copula minus Gaussian copula, both fit to 2021-11-19 and scored on 2021-11-22 to 2026-11-19 (Newey-West SE)",09_book,outputs/tables/book_copula_choice.csv
 book.copula.t_ll_gain,191.1742678901187,,log-likelihood,.0f,"t copula log-likelihood minus the Gaussian copula's, common history",09_book,outputs/tables/book_joint_model.csv
+book.copula.t_ll_gain_mle,191.1945584887394,,log-likelihood,.0f,"In-sample copula log-likelihood, fitted t copula minus Gaussian copula, common history",09_book,outputs/tables/book_copula_choice.csv
 book.copula.t_nu,7.0,,,.0f,Degrees of freedom of the best t copula on the profile grid,09_book,outputs/tables/book_joint_model.csv
+book.copula.t_nu_mle,6.910513358239013,0.5675089152789401,,.1f,"Degrees of freedom of the t copula behind the joint paths, maximum likelihood on 2004-11-19 to 2026-11-19 (block-bootstrap SE)",09_book,outputs/tables/book_copula_choice.csv
+book.copula.taildep.VTI_XLK,0.4957318039764233,,,.2f,"Tail-dependence coefficient of the fitted t copula, VTI-XLK",09_book,outputs/tables/book_copula_choice.csv
 book.corr.GLD_XLK,0.052607881022032,0.0265113230575723,,.3f,"Copula correlation GLD-XLK: normal scores of the GJR-GARCH-t residuals, 2004-11-19 to 2026-11-19 (block-bootstrap SE)",09_book,outputs/tables/book_joint_model.csv
 book.corr.VTI_GLD,0.0904796376776972,0.0293576201897162,,.3f,"Copula correlation VTI-GLD: normal scores of the GJR-GARCH-t residuals, 2004-11-19 to 2026-11-19 (block-bootstrap SE)",09_book,outputs/tables/book_joint_model.csv
 book.corr.VTI_XLK,0.8730238971787228,0.0060579440796897,,.3f,"Copula correlation VTI-XLK: normal scores of the GJR-GARCH-t residuals, 2004-11-19 to 2026-11-19 (block-bootstrap SE)",09_book,outputs/tables/book_joint_model.csv
+book.corrW.GLD_XLK,0.0686340640796719,,,.2f,"Correlation of W_i and W_j, GLD-XLK, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.corrW.VTI_GLD,0.0605693002154174,,,.2f,"Correlation of W_i and W_j, VTI-GLD, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.corrW.VTI_XLK,0.5577296533106978,,,.2f,"Correlation of W_i and W_j, VTI-XLK, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
 book.corr_recent.GLD_XLK,0.1470102340790991,0.0504819659406408,,.3f,"Copula correlation GLD-XLK, normal scores, last 5 years (2021-11-22 to 2026-11-19)",09_book,outputs/tables/book_joint_model.csv
 book.corr_recent.VTI_GLD,0.210277831912679,0.0584751754601428,,.3f,"Copula correlation VTI-GLD, normal scores, last 5 years (2021-11-22 to 2026-11-19)",09_book,outputs/tables/book_joint_model.csv
 book.corr_recent.VTI_XLK,0.8764875390833158,0.0138888263818655,,.3f,"Copula correlation VTI-XLK, normal scores, last 5 years (2021-11-22 to 2026-11-19)",09_book,outputs/tables/book_joint_model.csv
+book.cov.GLD_XLK,0.1002129509323142,0.0035296074440735,USD,.2f,"gamma Cov(W_i, W_j), GLD-XLK, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.cov.VTI_GLD,0.0502045268599191,0.0020901183153115,USD,.2f,"gamma Cov(W_i, W_j), VTI-GLD, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.cov.VTI_XLK,0.8387188500056427,0.0074608144755723,USD,.2f,"gamma Cov(W_i, W_j), VTI-XLK, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.gap,0.9891363277978762,0.0096156717800467,USD,.2f,"P*_book minus the sum of the P*_i, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.hedge.E_C,1.3774919525628515,0.0015097364016031,USD,.2f,"E[C] summed over the funds, book hedge, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.hedge.Pstar,12.364207405359693,0.0266825628193109,USD,.2f,"P*_book under the book hedge across the three funds (book_band_anchored lam=0.5, tuned on training paths), t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.hedge.SD_W,5.463080173448184,0.0161531228977983,USD,.2f,"SD(W_book), book hedge, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.hedge.dL_vs_base,-0.045738084578315,0.0047498364763479,USD,.3f,"L_book of the book hedge minus the base case's, paired SE, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.hedge.gap,0.9108444769210368,0.009037419256586,USD,.2f,"P*_book minus the sum of the P*_i, book hedge, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.hedge.lam,0.5,,,.2f,Weight lam on the correlation in the anchored book hedge's penalty,09_book,outputs/tables/book_results.csv
+book.hedge_anchored.dL_vs_base,-0.045738084578315,0.0047498364763479,USD,.3f,"L_book of book_band_anchored lam=0.5 (best of its family on training paths) minus the base case's, paired SE, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.hedge_cov.dL_vs_base,0.1890758826622605,0.009481556501109,USD,.3f,"L_book of book_band kappa_top=1 kappa_rest=2 (best of its family on training paths) minus the base case's, paired SE, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
 book.joint.first_year,2004.0,,year,.0f,First year of the common history behind the joint model (GLD's first return),09_book,outputs/tables/book_joint_model.csv
 book.joint.n_days,5535.0,,days,.0f,"Dates on which VTI, GLD and XLK all have a return, 2004-11-19 to 2026-11-19",09_book,outputs/tables/book_joint_model.csv
+book.n_paths_test,200000.0,,paths,.0f,"Joint test paths behind each reported book number, per joint model",09_book,outputs/tables/book_results.csv
+book.n_paths_train,50000.0,,paths,.0f,Joint training paths on which the book hedge is tuned,09_book,outputs/tables/book_hedge_train.csv
 book.premium,12.67,,USD,.2f,Premium received for the three contracts,98_contract_terms,config.toml
+book.premium_minus_Pstar,0.2600545100619928,0.0280458773008014,USD,.2f,"12.67 minus P*_book, base case, t copula, 200,000 test paths (negative: the premium falls short)",09_book,outputs/tables/book_results.csv
+book.sens.bootstrap.Pstar,16.0172881087255,0.0419029114490179,USD,.2f,"P*_book, base, common-date bootstrap, 200,000 paths",09_book,outputs/tables/book_results.csv
+book.sens.bootstrap.Pstar_hedge,15.892754136996349,0.0399477801596641,USD,.2f,"P*_book, book_band_anchored lam=0.5, common-date bootstrap, 200,000 paths",09_book,outputs/tables/book_results.csv
+book.sens.bootstrap.Pstar_unhedged,51.49600270217801,0.3741922561573456,USD,.2f,"P*_book, unhedged, common-date bootstrap, 200,000 paths",09_book,outputs/tables/book_results.csv
+book.sens.bootstrap.gap,1.745411672785128,0.0150620150846079,USD,.2f,"P*_book minus the sum of P*_i, base case, common-date bootstrap",09_book,outputs/tables/book_results.csv
+book.sens.bootstrap.sum_Pstar,14.27187643594037,0.0293315398542667,USD,.2f,"Sum of P*_i, base case, common-date bootstrap",09_book,outputs/tables/book_results.csv
+book.sens.gauss.Pstar,12.164255369573686,0.0262305112702508,USD,.2f,"P*_book, base, Gaussian copula, 200,000 paths",09_book,outputs/tables/book_results.csv
+book.sens.gauss.Pstar_hedge,12.117402323936854,0.0248348166919207,USD,.2f,"P*_book, book_band_anchored lam=0.5, Gaussian copula, 200,000 paths",09_book,outputs/tables/book_results.csv
+book.sens.gauss.Pstar_unhedged,33.05831806034441,0.2310498080499285,USD,.2f,"P*_book, unhedged, Gaussian copula, 200,000 paths",09_book,outputs/tables/book_results.csv
+book.sens.gauss.gap,0.7674486301956716,0.0085343863573576,USD,.2f,"P*_book minus the sum of P*_i, base case, Gaussian copula",09_book,outputs/tables/book_results.csv
+book.sens.gauss.sum_Pstar,11.396806739378016,0.0202358662427902,USD,.2f,"Sum of P*_i, base case, Gaussian copula",09_book,outputs/tables/book_results.csv
+book.stress.2008.mean_X,-20.149625996963376,,USD,.2f,"Mean realized X of the book, past contracts traded 2008-01-02 to 2008-12-31 (253), each fund with its chosen hedge (overlapping contracts: no SE)",09_book,outputs/tables/book_stress.csv
+book.stress.2008.worst_X,-24.380401168117466,,USD,.2f,Worst realized X of the book among those contracts (traded 2008-08-28),09_book,outputs/tables/book_stress.csv
+book.stress.2008.worst_pct,2.2455,,percent,.2f,Percentile of that worst X in the model's distribution of X_book (base case),09_book,outputs/tables/book_stress.csv
+book.stress.2020.mean_X,-18.418393613247687,,USD,.2f,"Mean realized X of the book, past contracts traded 2020-02-03 to 2020-03-31 (41), each fund with its chosen hedge (overlapping contracts: no SE)",09_book,outputs/tables/book_stress.csv
+book.stress.2020.worst_X,-21.01223973367047,,USD,.2f,Worst realized X of the book among those contracts (traded 2020-03-16),09_book,outputs/tables/book_stress.csv
+book.stress.2020.worst_pct,4.0325,,percent,.2f,Percentile of that worst X in the model's distribution of X_book (base case),09_book,outputs/tables/book_stress.csv
+book.sum_Pstar,11.42080916214013,0.0207093918857183,USD,.2f,"Sum of the three P*_i on the same joint paths, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.unhedged.Pstar,33.294694841833014,0.2336999206628569,USD,.2f,"P*_book, no hedge in any fund, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.unhedged.SD_W,15.91243178165712,0.0639907609046087,USD,.2f,"SD(W_book), no hedge, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.unhedged.gap,7.817248603570864,0.0958463843838333,USD,.2f,"P*_book minus the sum of the P*_i, no hedge, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
 book.window_test.ll_diff_10y,-14.88165917318229,2.949115125297436,log-likelihood,.1f,"Holdout copula log-likelihood, 10y window minus full history (fit to 2021-11-19, scored on the last 5 years)",09_book,outputs/tables/book_joint_model.csv
 book.window_test.ll_diff_5y,-21.69612450585153,4.440501542928511,log-likelihood,.1f,"Holdout copula log-likelihood, 5y window minus full history (fit to 2021-11-19, scored on the last 5 years)",09_book,outputs/tables/book_joint_model.csv
 contract.K,85.0,,USD,.0f,"Strike, all funds",98_contract_terms,config.toml
@@ -457,6 +504,6 @@ hedge.n_paths_train,50000.0,,paths,.0f,training paths per fund on which each hed
 lattice.I_lo,4.25,,USD,.2f,Lowest level in the lattice delta table; below it the table uses the deep in-the-money limit,02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
 lattice.n_I,600.0,,points,.0f,"Points in log I in the lattice delta table, from I_lo to B",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
 lattice.n_sigma,36.0,,volatilities,.0f,Volatilities in the lattice delta table,02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
-lattice.sigma_max_ann,190.49409439665052,,percent,.0f,"Highest volatility in the lattice delta table, annualized",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
+lattice.sigma_max_ann,190.49409439665047,,percent,.0f,"Highest volatility in the lattice delta table, annualized",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
 lattice.sigma_min_ann,5.556077753235641,,percent,.1f,"Lowest volatility in the lattice delta table, annualized",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
 lattice.sigma_step_pct,10.626806892031835,,percent,.1f,"Ratio step between neighbouring volatilities in the lattice delta table, minus one",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv

@@ -74,3 +74,28 @@ empirical_copula_t,VTI_GLD,innovation correlation (normal scores),0.091339824971
 empirical_copula_t,VTI_XLK,innovation correlation (normal scores),0.8728010368934482,0.8730238971787228,0.00023548607224449332,-0.9463841455690553,4.5,pass,"pooled over every fifth close, 1020000 vectors"
 empirical_copula_t,GLD_XLK,innovation correlation (normal scores),0.053034908548854676,0.05260788102203201,0.0009874072213841617,0.43247357075640175,4.5,pass,"pooled over every fifth close, 1020000 vectors"
 empirical_copula_t,all,redrawn vectors,7.0,,,,,reported,of 5020000; most redraw rounds 1
+t_copula_t,VTI,drift: largest |z| over closes,2.7997122437055157,0.0,1.0,2.7997122437055157,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 45, in SEs"
+t_copula_t,VTI,mean of I_N,102.56562882123305,102.62195573746256,0.1269317628272045,-0.4437574565649724,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
+t_copula_t,VTI,innovation mean,7.262047927797802e-05,0.0,0.00044654297464652833,0.1626281979589142,4.5,pass,
+t_copula_t,VTI,innovation variance,1.000991153594974,1.0,0.0008854789127639941,1.119341839412282,4.5,pass,SE from the sample kurtosis
+t_copula_t,VTI,share of paths with sigma above 0.05 a day,0.0567,,,,,reported,"largest conditional volatility on the path, per trading day"
+t_copula_t,VTI,share of paths with sigma above 0.10 a day,0.00685,,,,,reported,"largest conditional volatility on the path, per trading day"
+t_copula_t,VTI,bad draws (1 + sigma z <= 0),0.0,,,,,reported,of 5020000 draws; every bad vector redrawn whole
+t_copula_t,GLD,drift: largest |z| over closes,3.334991599057239,0.0,1.0,3.334991599057239,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 8, in SEs"
+t_copula_t,GLD,mean of I_N,103.81997691182096,103.77967953288956,0.20228590948908015,0.19921001434642335,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
+t_copula_t,GLD,innovation mean,-0.00028871535812710137,0.0,0.00044641669564470253,-0.6467396066138313,4.5,pass,
+t_copula_t,GLD,innovation variance,1.0004250880746817,1.0,0.001135093463577467,0.37449609950348955,4.5,pass,SE from the sample kurtosis
+t_copula_t,GLD,share of paths with sigma above 0.05 a day,0.02245,,,,,reported,"largest conditional volatility on the path, per trading day"
+t_copula_t,GLD,share of paths with sigma above 0.10 a day,0.00195,,,,,reported,"largest conditional volatility on the path, per trading day"
+t_copula_t,GLD,bad draws (1 + sigma z <= 0),0.0,,,,,reported,of 5020000 draws; every bad vector redrawn whole
+t_copula_t,XLK,drift: largest |z| over closes,-3.0430655145613703,0.0,1.0,-3.0430655145613703,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 18, in SEs"
+t_copula_t,XLK,mean of I_N,102.8992805089093,103.24098920555464,0.22656932930082263,-1.5081860272077894,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
+t_copula_t,XLK,innovation mean,-0.0004376603768367786,0.0,0.00044619361296903333,-0.9808754856989695,4.5,pass,
+t_copula_t,XLK,innovation variance,0.9994254760768849,1.0,0.0008432637289470593,-0.68130989557971,4.5,pass,SE from the sample kurtosis
+t_copula_t,XLK,share of paths with sigma above 0.05 a day,0.22625,,,,,reported,"largest conditional volatility on the path, per trading day"
+t_copula_t,XLK,share of paths with sigma above 0.10 a day,0.03435,,,,,reported,"largest conditional volatility on the path, per trading day"
+t_copula_t,XLK,bad draws (1 + sigma z <= 0),5.0,,,,,reported,of 5020000 draws; every bad vector redrawn whole
+t_copula_t,VTI_GLD,innovation Kendall tau,0.05859947311538981,0.058853848868569404,0.0006378465190615538,-0.3988040156648536,4.5,pass,"pooled over every fifth close, 1020000 vectors in 20 batches; reference (2/pi) arcsin R"
+t_copula_t,VTI_XLK,innovation Kendall tau,0.6832123589505216,0.6834467653193578,0.00034851468888857386,-0.6725867698252107,4.5,pass,"pooled over every fifth close, 1020000 vectors in 20 batches; reference (2/pi) arcsin R"
+t_copula_t,GLD_XLK,innovation Kendall tau,0.0316532354921223,0.031838460054278886,0.000639403054085309,-0.2896835743481924,4.5,pass,"pooled over every fifth close, 1020000 vectors in 20 batches; reference (2/pi) arcsin R"
+t_copula_t,all,redrawn vectors,5.0,,,,,reported,of 5020000; most redraw rounds 1

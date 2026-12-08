@@ -1,0 +1,13 @@
+Joint model,Hedge,P*_book (SE),Sum of P*_i,Gap (SE),SD(W_book),E[C],L minus base (SE)
+t copula (base),No hedge,33.29 (0.23),25.48,7.82 (0.10),15.91,0.00,+20.885 (0.219)
+t copula (base),Each fund its own T14 hedge,12.41 (0.03),11.42,0.99 (0.01),5.61,1.26,0
+t copula (base),Book hedge anchored lam 0.5 [rule],12.36 (0.03),11.45,0.91 (0.01),5.46,1.38,-0.046 (0.005)
+t copula (base),Book hedge covariance kappa top 1 rest 2,12.60 (0.03),12.06,0.53 (0.01),5.61,1.44,+0.189 (0.009)
+Gaussian copula,No hedge,33.06 (0.23),25.55,7.51 (0.09),15.84,0.00,+20.894 (0.217)
+Gaussian copula,Each fund its own T14 hedge,12.16 (0.03),11.40,0.77 (0.01),5.40,1.26,0
+Gaussian copula,Book hedge anchored lam 0.5 [rule],12.12 (0.02),11.43,0.69 (0.01),5.26,1.37,-0.047 (0.005)
+Gaussian copula,Book hedge covariance kappa top 1 rest 2,12.34 (0.02),12.02,0.32 (0.01),5.39,1.44,+0.172 (0.009)
+common-date bootstrap,No hedge,51.50 (0.37),37.34,14.15 (0.16),20.44,0.00,+35.479 (0.349)
+common-date bootstrap,Each fund its own T14 hedge,16.02 (0.04),14.27,1.75 (0.02),7.01,1.29,0
+common-date bootstrap,Book hedge anchored lam 0.5 [rule],15.89 (0.04),14.28,1.62 (0.01),6.83,1.41,-0.125 (0.007)
+common-date bootstrap,Book hedge covariance kappa top 1 rest 2,16.17 (0.04),14.90,1.27 (0.01),6.92,1.56,+0.149 (0.014)
