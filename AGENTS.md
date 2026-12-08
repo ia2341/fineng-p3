@@ -32,6 +32,7 @@ Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 19 (T14: hedge selec
     - GLD: Whalley-Wilmott band, k 1. P* 2.45 (0.007) against 3.04.
     - XLK: scaled delta, k 1.1, band 0.08. P* 6.51 (0.014) against 6.43, short by 0.08.
     - The hedges remove 55% to 67% of the unhedged SD(W). Daily delta loses 0.88 to 1.14 in L to them, almost all in costs.
+  - Past-contract test (T15, proposed; `scripts/08_backtest.py`, branch `t15-backtest`): 1,078 VTI, 906 GLD and 1,203 XLK contracts traded every fifth day from 2002 to 2025, with the return model, exercise rule and lattice table refitted each quarter on data to that date (hedge design from T14, labelled in sample). Mean X -2.48 (SE 0.29), -1.37 (0.27) and -3.55 (0.30), each above -P; the hedge cut the SD of X by 24% (GLD) to 63% against no hedge; hedging gains are negative in every fund, the realized equity and gold premia. 8%, 6% and 2% of contracts fell below the model's 5% quantile.
   - 44 number keys await T15 to T17 (`report/README.md`, `report/generated/missing_keys.txt`).
 
 ### Left to do, in order
