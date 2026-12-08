@@ -367,3 +367,31 @@ min_history_days = 756
 block_days = 251
 n_boot = 2000             # block-bootstrap draws, from rng("backtest", fund)
 refit_months = 3          # T15 refits every 3 calendar months (src.backtest.refit_dates)
+
+[backtest_run]
+# Past-contract test, out of sample (T15): scripts/08_backtest.py with src/backtest_run.py.
+# DECISIONS.md, 2026-12-07, T15 entries (proposed). Contracts, cash growth, volatility filter and
+# block bootstrap are T12's ([backtest] above); these keys set how the test is run.
+step = 5                  # every fifth trading day (AGENTS.md's first cut; [backtest] step = 1)
+refit_months = 3          # refit at each quarter end on or before the trade date
+min_history_days = { VTI = 756, GLD = 756, XLK = 756 }  # returns known at the first trade date
+n_lsmc = 20000            # paths behind each refitted exercise rule (the forward rule used 200,000)
+lsmc_extra = 1500000      # lsmc paths at refit R: rng("lsmc", fund, extra = lsmc_extra + days of R)
+target = "refit"          # "refit": lattice table rebuilt at each refit date for its calendar, DTB3
+                          # rate and distribution schedule; "forward": T2's 2026-27 table (approximation)
+target_settings = "full"  # table at the [lattice] settings ("full", about 8 s a refit) or at
+                          # [lattice.quick] ("quick", about 2 s; deltas within 0.01 of full)
+n_predict = 1000          # model paths per contract for its predicted distribution of X
+predict_extra = 2500000   # those paths: rng("backtest", fund, extra = predict_extra + days of t0)
+quantiles = [0.05, 0.95]  # the model's band in backtest_X.png and the coverage check
+z_max = 3.0               # mean discounted gains on the model paths must be within z_max SE of 0
+min_blocks = 10           # n_blocks below this would bias the block-bootstrap SE down (T12)
+
+[backtest_run.quick]
+# P3_QUICK=1: trade dates in 2008 only, small path counts, the quick lattice table. Not reported.
+trade_start = 2008-01-01
+trade_end = 2008-12-31
+n_lsmc = 2000
+n_predict = 200
+n_boot = 200
+target_settings = "quick"
