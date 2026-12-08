@@ -47,6 +47,7 @@ Register each with `run.number(key, value, se=..., fmt=..., unit=...)` in the sc
 | `book.stress.{2008,2020}.{mean_X, worst_X}_{first_itm, european}`, `book.stress.{2008,2020}.{mean_X, worst_X}_unhedged_{base, first_itm, european}`, `book.stress.{2008,2020}.exercised_share_{base, first_itm, european}` | `09_book` (step 1, 8 Dec) | The stress windows under three holder rules (frozen LSMC, first in-the-money close, European): hedged and unhedged mean and worst X_book, and the percent of contracts exercised; no SE (overlapping contracts). DECISIONS.md, 2026-12-08 |
 | `contract.*`, `F.{S0, B, P}`, `book.premium` | `98_contract_terms` (T8) | Contract terms from `config.toml` (registered) |
 | `F.garch.*`, `F.holdout.*`, `data.*` | `01_check_data`, `03_fit_returns` (T3, T4) | Data and return model (registered) |
+| `F.holdout.{ll_gain_vs_M, t_vs_M}` for M in `const_normal`, `const_t`, `garch_t`, `gjr_normal`, `fhs_gjr_t`, `10y` (and `from2003` for XLK) | `03_fit_returns` (8 Dec) | Holdout (22 Nov 2021 to 19 Nov 2026) log-likelihood gain of GJR-GARCH-t on full history over each alternative model on full history, or over GJR-GARCH-t on a shorter window, and its Newey-West t-statistic (5 lags); positive means GJR-GARCH-t on full history scored higher. `ll_gain_vs_const_normal` prints with no decimals, the rest with one. No SE key: the t-statistic carries it |
 
 ### Trading cost and risk aversion, for the advice section (step 2)
 
@@ -75,6 +76,7 @@ Tables: `outputs/tables/cost_risk_sensitivities.csv` (full precision), `cost_ris
 | `outputs/figures/backtest_X.png` | T15 | Realized X of past contracts by trade date, with the model's band |
 | `outputs/tables/book_stress_report.csv` | T16 | The book in stressed historical windows |
 | `outputs/figures/returns_condvol.png` | T4 | Fitted conditional volatility (exists) |
+| `outputs/tables/return_model_holdout_report.csv` | T4 (8 Dec) | Holdout gains of GJR-GARCH-t over each alternative model and window, "gain (t)" per fund |
 
 ## Writing
 
