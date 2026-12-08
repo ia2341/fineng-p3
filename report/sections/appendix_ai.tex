@@ -46,14 +46,21 @@ environment (\texttt{python run\_all.py -{}-clean}), and only the rebuilt number
 Compared key by key with the earlier numbers, the largest move was 0.089 standard errors, and each
 fund's \Pstar\ and \Pbook\ were unchanged to two decimals. The data checks compare the dividend
 files with Yahoo's adjusted close and the closes with two other sources. For the text, each claim
-was checked against the table behind it and the built pages were read back.
+was checked against the table behind it and the built pages were read back. Before submission
+each of the three of us read the full report and deck against the rebuilt numbers.
 
-Claude proposed and we decided, though most decisions follow Claude's recommendation. On
-7 December Wonjun Jo went through every open entry in DECISIONS.md one at a time, each set out with
-its evidence, the alternative and Claude's recommendation, and confirmed it; each entry records
-that he accepted the recommendation. Some choices came from us rather than from Claude: Python as
-the language, letting the book trade all three funds, and bracketing the 2020 stress window with a
-second holder rule.
+Wonjun Jo and Ishaan Agrawal made the decisions. Claude set out the options with their evidence;
+we chose among them, questioned several, and had Claude rework or extend the ones that did not fit
+what the desk needed. Wonjun Jo picked the options for the data checks, the return-model comparison
+and the exercise rule from Claude's plans, and set the rule that chose the exercise regression. Before
+the past-contract test, the book and the sensitivities were run, he asked whether Claude's defaults
+balanced robustness against simplicity and explainability, and the designs that ran were the ones
+agreed with him. He took the open entries in DECISIONS.md one at a time rather than as a batch, and
+asked for the 2020 stress window to be rerun under a second holder rule. Ishaan Agrawal settled, for
+the team, the full-history estimation window, GJR-GARCH-$t$ as the base model and the distribution
+yield rule, and had Claude add the cost and risk-aversion sensitivities to the advice section. Where
+the evidence left one sensible choice, as for most of the implementation details confirmed on
+7 December, we accepted Claude's recommendation. Each entry in DECISIONS.md records who confirmed it.
 
 \subsection*{Errors found}
 Each of these errors in Claude's output was found and corrected before it reached a reported

@@ -23,3 +23,9 @@
 - A first draft of the appendix said the full-history window and the value-maximizing holder came from the team before Claude proposed them. Both were Claude's proposals that the team accepted (entries 06 and 08); the paragraph now names only choices the team made itself: Python, the book trading all three funds, and the 2020 holder bracket.
 - `--clean` in `\texttt` printed as an en dash; written as `-{}-clean`.
 - No decision overruled. The appendix says every decision was confirmed by a member; three DECISIONS.md entries from 8 Dec (steps 1, 2 and 5) are still marked pending and need confirming before submission.
+
+## Follow-up in the same session
+
+- Prompt (summary): Ishaan Agrawal asked for two edits to the appendix: add the line that each member read the full report and deck before submission, and rewrite the decisions paragraph so it shows that Wonjun Jo and Ishaan Agrawal made the decisions, that the team did not always accept Claude's recommendation but questioned and modified some options to fit its needs, and that it accepted recommendations where the choice was clear. Then commit and open a pull request.
+- What changed: `appendix_ai.tex`, the read-through sentence (true once step 7 is done) and the decisions paragraph. The examples it names come from the record: Wonjun Jo's choices from Claude's plans (DECISIONS.md, T3, T4 and T7 entries), his selection rule for the exercise basis (T13 entry), his question on robustness against simplicity and explainability and the designs agreed with him for T15 to T17 (entries 20 to 23), the one-at-a-time review (entry 23), the 2020 holder bracket (step 1); Ishaan Agrawal's answers to open questions 7 and 11 and the yield rule (DECISIONS.md), and step 2 (entry 25).
+- Errors found, decisions overruled: none.
