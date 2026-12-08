@@ -334,6 +334,23 @@ gap_close = 10             # red-team stress: at close 10 (4 Dec 2026) every pat
 gap_multiple = 1.5         # close-to-close total return of 1.5 x the fund's worst historical day
 z_max = 3.0                # Monte Carlo checks pass when |z| <= z_max (full size only)
 
+[cost_risk]
+# Step 2 of the path to submission: scripts/12_cost_risk_sensitivities.py, DECISIONS.md 2026-12-08
+# (proposed). P* when the trading cost c or the risk aversion gamma differs from the handout's
+# (c = 0.005, gamma = 0.2 in [contract]), for the advice section only; the handout fixes both.
+# Two views per fund. Fixed: 07's chosen hedge (src.hedge_choice.load_chosen_spec) with its own
+# c and gamma left at base, rerun on 07's n_paths("test") paths from rng("test", fund), so every
+# difference from the base P* is paired. Retuned: within the chosen family and volatility input,
+# searched over [hedge]'s grids as 07 searches them, on [hedge] n_train paths from
+# rng("train", fund), with the new c or gamma passed to the account, the loss and any policy
+# that reads them (Whalley-Wilmott); then scored on the same test paths.
+c_vlow = 0.001             # 10 bp per trade
+c_low = 0.0025             # 25 bp, half the handout's cost
+c_high = 0.01              # 100 bp, twice the handout's cost
+gamma_low = 0.1            # half the handout's risk aversion, per dollar
+gamma_high = 0.4           # twice
+z_max = 3.0                # Monte Carlo checks pass when |z| <= z_max (full size only)
+
 [seeds]
 # One seed per path set. src/config.rng(purpose, fund) mixes in the fund index, so each
 # fund gets its own stream and every policy scored on a set sees the same paths.

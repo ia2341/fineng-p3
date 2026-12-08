@@ -1,0 +1,39 @@
+# 2026-12-08, Claude (Opus 5.5), session 25: P* under other trading costs and risk aversions (step 2)
+
+- Tool and model: Claude Opus 5.5, as a sub-agent orchestrated by Claude for Ishaan Agrawal. It worked in its own git worktree of `main` at c16a97f (branch `step2-c-gamma-sensitivities`), in Claude's cloud workspace (Python 3.13, numpy 2.5.3). At the same time another sub-agent did step 1 (the 2020 stress bracket) in a separate worktree. The 02 lattice tables and 06 frozen rules came from a shared cache rebuilt that day, which reproduces main's numbers to 1e-13.
+- Request (summary): do step 2 of "Path to submission" in TASKS.md, the c and gamma sensitivities that AGENTS.md ("Checks and uncertainty") allows for the advice section only. For each fund, report P* with 07's hedge held fixed and with the hedge retuned within its family, under c in {0.0025, 0.01} (0.001 optional) and gamma in {0.1, 0.4}, plus P*_book under gamma 0.1 and 0.4 from 09's saved base W. Include checks, tests, a full-size run under about 15 minutes, number registration, docs and a pull request. Do not merge it, do not touch 07, 09 or step 1's files, and do not edit AGENTS.md, TASKS.md, `report/sections/` or `slides/`.
+- Sources read before coding: AGENTS.md (status, hard rules, contract, identities, choosing a hedge, checks, limits and advice, code conventions, formats, writing style); TASKS.md ("Path to submission", "Rules"); DECISIONS.md entries for T14 and T17; `src/interfaces.py`, `src/hedge_choice.py`, `src/policies.py`, `src/engine.py`, `src/sensitivities.py`, `src/runlog.py`, `src/config.py`; `scripts/07_hedge_selection.py`, `scripts/10_sensitivities.py`, `scripts/09_book.py` (`book_summary`, to confirm how its SEs are computed); `report/README.md`. Claude could not read `tropes.md` here (no Projects tool) and followed AGENTS.md's "Writing style" instead.
+- What was done:
+  - `src/cost_risk.py`:
+    - the closed-form P*(gamma) and its SE from per-path W;
+    - the same from saved moments, used for the book: Var(d), Var(d^2) and Cov(d, d^2) are recovered exactly from 09's saved SEs of E[W], SD(W) and L;
+    - paired differences across gammas;
+    - `build_policy`, which passes c and gamma to Whalley-Wilmott and Leland;
+    - a `TrainScorer` that computes each set of positions once and runs the account at every c;
+    - `search_family`, a copy of 07's `tune` for one family;
+    - break-even gamma and c for fixed positions, with delta-method SEs.
+  - `scripts/12_cost_risk_sensitivities.py` and `config.toml` `[cost_risk]`: the fixed and retuned views, the book, 160 checks (100 enforced), tables, one figure and 170 number keys.
+  - `tests/test_cost_risk_sensitivities.py`, 23 tests in about 2 s. Among them: the closed form against `summarize`; the book's SE from moments against the per-path SE; the account rerun at the base c reproducing the base W, and the linear identity at other c; Whalley-Wilmott depending on c / gamma only; `search_family` returning the lowest-L candidate 07's own `tune` visits on the same paths, for every family and volatility input; and L = 0 at the break-even values.
+  - Full-size run (658 s, peak 2.3 GB), then `scripts/99_collect_numbers.py`; the DECISIONS.md entry, the `report/README.md` keys and this file.
+- Choices Claude made, logged in DECISIONS.md (2026-12-08) for the team to confirm:
+  - c 0.001 included, since it cost one account run per hedge;
+  - retuning restricted to the chosen family and volatility input, so a family change is not tested;
+  - the fixed view keeps GLD's Whalley-Wilmott c and gamma at base, as the instructions asked;
+  - break-even c and gamma added after the first full run. They were not in the request, but they give the advice text the crossing point directly. Adding them meant a second full run; the reported P* values were the same in both runs, since the seeds and the code path did not change.
+- How it was checked:
+  - every enforced check passes at full size. The fixed base equals `F.hedged.Pstar` within 4e-13, and the retuned search at base c and gamma returns 07's chosen hedge for all three funds, so the copy of the search behaves as 07's on 07's paths. The P* split holds to 1e-9, the linear-in-c identity within 4e-13, and gains are within 1.8 SE of zero. The book's closed form reproduces 09's P*_book and SE;
+  - the full suite: 452 passed, 1 skipped (429 on main plus 23 new);
+  - `outputs/numbers.csv`: the 643 keys that existed before are unchanged in value and SE; 170 keys were added;
+  - the figure was rendered and viewed in quick mode and at full size. Its title was changed after the first full run to say that the bars are each P*'s own SE and that the paired differences are far more precise.
+- Results (full size; DECISIONS.md has the table):
+  - XLK's verdict flips with either input. Its premium is enough at c 0.001 or 0.0025, or at gamma 0.1, and short at c 0.01 or gamma 0.4. Break-even c* is 0.00425 (SE 0.00013) and gamma* 0.188 (0.002).
+  - VTI and GLD stay enough at every value tried. Their break-evens are c* 0.013 to 0.0135 and gamma* 0.49 to 0.53.
+  - Book: P*_book 10.84 at gamma 0.1 and 15.55 at gamma 0.4, against 12.67. Break-even gamma* is 0.217 (0.002), so the book's verdict rests closely on the handout's gamma.
+  - Retuning lowers P* by 0.004 to 0.060 and flips no verdict. GLD's Whalley-Wilmott multiplier stays at 1 under every input.
+- Errors found:
+  - A first test of the scorer assumed one set of positions would serve a c outside the scorer's list. The test was wrong; it now passes the list.
+  - The first test fixture started paths at I = 90, which `Paths` refuses (I_0 must be 100); fixed.
+  - `/usr/bin/time` is not installed here. Memory was taken from Python's `resource` module, as in session 23.
+  - The run record of the second full run shows `uncommitted_changes: True`. The `_quick` files and `report/README.md` were uncommitted during the run. The code that ran is the committed 14d701e.
+- Decisions overruled: none. Nothing here changes a reported verdict. c and gamma are fixed by the handout, and these numbers are for the advice section only.
+- Left for the team: confirm the DECISIONS.md entry; decide whether the advice paragraph quotes the break-evens (`F.sens.c_breakeven`, `F.sens.gamma_breakeven`, `book.sens.gamma_breakeven`); whichever of the step 1 and step 2 pull requests merges second reruns `scripts/99_collect_numbers.py`.
