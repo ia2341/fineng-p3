@@ -24,8 +24,10 @@ Written 8 Dec 2026, 00:00, by Claude for Wonjun Jo, at the end of his session. D
    - Who: Claude, on request; about 30 minutes, in its own branch.
    - What: rerun the Feb to Mar 2020 window of `scripts/09_book.py` with a holder who exercises at the first in-the-money close, so the report shows both holder rules. Under the frozen rule the hedged book lost 18.4 against 0.0 unhedged, because the rule never exercised at the March trough.
    - Done when: merged, with the result added to the stress entry in DECISIONS.md.
+   - Status (8 Dec): pull request #21, branch `step1-stress-holder`, open for review. It adds `FirstInTheMoneyRule` and reruns both stress windows under three holders. Feb to Mar 2020, mean X_book hedged against unhedged: frozen rule -18.42 against 0.00; first in the money -5.63 against -4.44; European the same as the frozen rule. New DECISIONS.md entry (proposed) to confirm.
 2. Tue 8 Dec, morning. Optional: c and gamma sensitivities for the advice section (AGENTS.md, "Checks and uncertainty").
    - Who: Claude, if the team wants it; about 30 minutes. Skip it if time is short; nothing else depends on it.
+   - Status (8 Dec): pull request #22, branch `step2-c-gamma-sensitivities`, open for review. New `scripts/12_cost_risk_sensitivities.py` adds about 11 minutes to step 5. XLK's verdict flips with either input (enough at c 25 bp or gamma 0.1, short at c 100 bp or gamma 0.4); VTI and GLD hold throughout; P*_book is short at gamma 0.4. New DECISIONS.md entry (proposed) to confirm.
 3. Tue 8 Dec, morning to early afternoon. Write the report text: fill every `\todo` in `report/sections/`.
    - Each note says what to write. Every number goes through `\pv{key}` or `\pn{key}`, never typed (keys in `report/README.md`, values in `outputs/numbers.csv`). Follow `tropes.md`.
    - Suggested split (names to be filled in):
@@ -77,6 +79,8 @@ Written 8 Dec 2026, 00:00, by Claude for Wonjun Jo, at the end of his session. D
 10. Wed 9 Dec, afternoon. If called to present, use the deck. AGENTS.md, "Questions to expect from the red team", lists the likely questions; each has an output file behind it.
 
 If time runs short, keep steps 3 to 9 and drop step 2, then step 1. Record any cut in DECISIONS.md.
+
+Pull requests #21 and #22 both regenerate `outputs/numbers.csv`, `report/numbers.tex` and the number map in DECISIONS.md. Merge one, then merge `main` into the other and rerun `python scripts/99_collect_numbers.py` there before merging it. Merge both before step 5 starts, or the clean rebuild will miss them.
 
 ## Rules
 
