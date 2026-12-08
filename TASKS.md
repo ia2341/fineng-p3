@@ -197,11 +197,11 @@ Owners are not recorded from here on. Each row lists what it is still waiting fo
 | Task | Files it owns | Waiting for |
 |---|---|---|
 | T13 Fit and freeze the exercise rule | `scripts/06_exercise_rule.py`, `config.toml` `[exercise]`, `src/exercise.py` (loader only) | done, branch `t13-exercise-rule` |
-| T14 Hedge selection per fund (critical path) | `scripts/07_hedge_selection.py` | T13's pull request; open question 5 before `F.hedged.E_C` is registered |
-| T15 Past-contract test, out of sample | `scripts/08_backtest.py` | T14; open question 6 and T12's five past-contract entries |
-| T16 book-hedge policy (the multi-asset no-trade region) | `src/book.py`, `tests/test_book.py` | ready to code and test on joint paths; tuning it needs T14 |
-| T16 Book of three, hedge stage | `scripts/09_book.py` (below the marker) | T14 for the base case; the book-hedge policy above; the joint-model decision |
-| T17 Sensitivities and Monte Carlo error | `scripts/10_sensitivities.py` | T14; the FHS variant decision before `F.sens.Pstar_fhs` |
+| T14 Hedge selection per fund (critical path) | `scripts/07_hedge_selection.py`, `src/hedge_choice.py` (new), `tests/test_hedge_choice.py`, `config.toml` `[hedge]` | done, branch `t14-hedge-selection` |
+| T15 Past-contract test, out of sample | `scripts/08_backtest.py` | open question 6 and T12's five past-contract entries (T14 done) |
+| T16 book-hedge policy (the multi-asset no-trade region) | `src/book.py`, `tests/test_book.py` | ready; T14's hedges are chosen, so its scale can be tuned |
+| T16 Book of three, hedge stage | `scripts/09_book.py` (below the marker) | the book-hedge policy above; the joint-model decision (T14's base case is ready) |
+| T17 Sensitivities and Monte Carlo error | `scripts/10_sensitivities.py` | the FHS variant decision before `F.sens.Pstar_fhs` (T14 done) |
 | Team answers: open questions 5 and 6, T12's five past-contract entries, the FHS variant, the book's joint model | DECISIONS.md, AGENTS.md | ready (team decisions, no code) |
 | T18 part 1: draft the sections whose numbers exist (contract, data checks, model and distributions) and the AI-use statement | `report/sections/01_contract.tex` to `03_model.tex`, `report/sections/appendix_ai.tex` | ready; the model-risk paragraph waits for the FHS variant |
 | T18 part 2: the remaining text, the deck, clean rebuild, submit | `report/`, `slides/`, everyone | T13 to T17; every pending DECISIONS.md entry confirmed |
@@ -217,6 +217,22 @@ Owners are not recorded from here on. Each row lists what it is still waiting fo
     - T15: the frozen rule's `sigma_scale` and coefficients come from the forward model. Past contracts need a rule fitted per refit date on that date's model (`LSMCRule.fit` on paths from the refit parameters), or the forward rule labelled as an approximation.
     - T18: `report/sections/04_exercise.tex` has its three keys. The limits section can quote `F.exercise.cv_gap_pct` as what the model holder gives up against the best one at constant volatility; under GJR-GARCH-t that gap is not measured. Before VTI's and XLK's ex-dates the exact rule waits while the frozen rule mostly does not (DECISIONS.md).
 - T14: tune band widths on `train`, report on `test` with paired SEs (Whalley-Wilmott's k well below 1). Log `target.clamp_share(...)` on the paths used, and budget about 131 MB per loaded table. Registers the `hedged`, `unhedged` and `select` keys, `hedge_frontier.png` and `hedge_candidates_F_report.csv`, and sets the final path counts in `config.toml`.
+  - Status: done in branch `t14-hedge-selection` (Claude, AI notebook session 19; five DECISIONS.md entries dated 2026-12-07, the design and the chosen hedges proposed). `scripts/07_hedge_selection.py` runs in about 9 minutes (Claude's workspace) and stops if a check fails; 90 checks pass.
+    - Chosen hedges, each with the lattice delta read at the GJR-GARCH-t forecast average volatility over the remaining life:
+      - VTI: scaled delta, k 1.15, band 0.10. L -0.728 (SE 0.008), P* 2.47 against P 3.20.
+      - GLD: Whalley-Wilmott band, k 1. L -0.593 (0.007), P* 2.45 against 3.04.
+      - XLK: scaled delta, k 1.1, band 0.08. L +0.082 (0.014), P* 6.51 against 6.43: the premium falls 0.08 short.
+    - Daily delta loses 0.88 to 1.14 in L to the chosen hedges, almost all in costs.
+    - Path counts: 50,000 training paths per fund in `[hedge] n_train` (T14's own, so script 11's paths do not move); test stays 200,000 (SE of L 0.007 to 0.014 against |L| of 0.08 to 0.73).
+    - What other tasks can call:
+      - `src.hedge_choice.load_chosen_policy(fund)` returns the chosen hedge as a `src.policies` object; `load_chosen_spec(fund)` returns its `HedgeSpec`. `HedgeSpec(family, vol_input, k, w).policy(garch_params)` builds any candidate.
+      - `outputs/tables/hedge_choice.csv` (one row per fund), `hedge_candidates.csv` (finalists on the test paths, full precision), `hedge_train_grid.csv` (every candidate on the training paths), `hedge_checks.csv`, `hedge_clamp.csv`.
+      - Number keys, per fund F: `F.hedged.{E_C, E_C_disc, SD_W, E_W, L, Pstar, Pstar_payoff, Pstar_costs, Pstar_risk, E_gains_disc}`, `F.unhedged.{E_C, SD_W, E_W, L, Pstar}`, `F.select.{dL_runner_up, dL_unhedged, dL_daily_delta, E_C_daily_delta, sd_cut_pct, train_dL_vs_lowest, n_tuned, k, w, clamp_pct}`; also `hedge.n_paths_{train, test}` and `hedge.n_candidates`.
+    - Follow-ups for other tasks:
+      - T15: `F.backtest.model_sd_W` is `F.hedged.SD_W`. On past contracts build the hedge with `load_chosen_spec(f).policy(params_at_refit)`, so `GarchAverageVol` uses the parameters known at each trade date; past paths need `sigma` for it (T12's volatility filter).
+      - T16: the base case is `load_chosen_policy(f)` on each fund's joint paths. The book hedge's scale is tuned against these.
+      - T17: rerun the chosen policy under each sensitivity without retuning (the hedge is fixed at 19 Nov 2026); report retuning as a check only if time allows. For the FHS run, `GarchAverageVol` keeps GJR-t persistence (noted under T17 already).
+      - T18: `05_hedge.tex` and `06_cost_risk.tex` have every key. The design paragraph can quote that the GARCH-average input beats current sigma in every family and fund (`hedge_candidates.csv`). For GLD the test paths favour the runner-up by 0.009 (z 3.3), which the 2-SE rule on the training paths did not see (DECISIONS.md).
 - T15: decide the minimum history per fund (GLD's early fits sit at the stationarity bound), every trading day or every fifth, whether the exercise rule and hedge parameters are refit each quarter, and whether the hedge target is rebuilt per refit date (pass `table_settings()`; about 8 s per fund) or the forward table is used as a stated approximation. For FHS residuals at a refit date, pass `params=` to `standardized_residual_set`.
 - T16 book-hedge policy: penalize the vector of hedge errors e = H - Delta by e' P e, with P a scale times the covariance of the funds' one-day moves in dollars, charge c I_i on each fund's trade, and solve at each close by a few sweeps of coordinate descent, vectorized across paths (AGENTS.md, "The book"; 1116 Lecture pp. 31, 32 and 60). It can be written and tested on `book_paths` now; the scale is tuned on training paths once T14 fixes each fund's own hedge.
 - T16: start at the marker in `scripts/09_book.py` from `joint["joint_model"]`. Use separate train and test streams (for example `rng("book", extra=1)` for training). Register `book.Pstar`, `book.L`, `book.SD_W`, `book.sum_Pstar` and `book.cov.*`; write `book_stress_report.csv` (2008, Feb to Mar 2020) through the T12 harness. Book hedge: the multi-asset no-trade region in AGENTS.md, "The book".
@@ -226,7 +242,8 @@ Owners are not recorded from here on. Each row lists what it is still waiting fo
 
 ### Decisions still open, and what each blocks
 
-- Open question 5, which E[C] the tables show: blocks T14's `F.hedged.E_C`.
+- Open question 5, which E[C] the tables show: T14 registered the undiscounted sum as `F.hedged.E_C` (the template's caption) and the discounted sum as `F.hedged.E_C_disc`; the answer only picks which the table shows.
+- The T14 entries (selection design, the chosen hedges, the E[C] choice, `src/hedge_choice.py`): every reported P* uses the chosen hedge, so review them before T15 to T17 report.
 - Open question 6, DTB3 as the historical short rate, and T12's five past-contract entries: block T15.
 - FHS variance dynamics, plain or `match_persistence=True` (DECISIONS.md, 2026-12-07): blocks T17's `F.sens.Pstar_fhs` and the bootstrap sensitivity in T16.
 - Joint model for the book (Gaussian copula base, common-date bootstrap sensitivity, full-history correlation): blocks T16's reported numbers.

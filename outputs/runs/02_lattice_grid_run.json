@@ -3,16 +3,16 @@
   "description": "Lattice value, delta and gamma table of the knock-out put",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-07T16:08:44.718364-05:00",
-  "seconds": 32.95,
+  "started": "2026-12-07T21:38:17.782300-05:00",
+  "seconds": 20.88,
   "command": "02_lattice_grid.py",
   "git": {
-    "commit": "bffed3f",
+    "commit": "4403ce9",
     "uncommitted_changes": true
   },
-  "config_sha256": "bbe6011769d16c22d588b6be4039ed6dd9089f577e73da4caa44185d0127e243",
+  "config_sha256": "87748c63cd6fb4942f5baaa64f4483bdd41c8dc9ba22948eac976a9409db4cbd",
   "versions": {
-    "python": "3.12.4",
+    "python": "3.12.9",
     "numpy": "2.4.6",
     "scipy": "1.17.1",
     "pandas": "3.0.3",
@@ -143,9 +143,9 @@
       ]
     },
     "build_seconds": {
-      "VTI": 5.23,
-      "GLD": 5.25,
-      "XLK": 5.26
+      "VTI": 3.3,
+      "GLD": 3.31,
+      "XLK": 3.36
     },
     "cache_mb": {
       "VTI": 63.3,

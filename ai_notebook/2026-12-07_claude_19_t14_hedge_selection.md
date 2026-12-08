@@ -1,0 +1,34 @@
+# 2026-12-07, Claude (Opus 5.5), session 19: T14 hedge selection per fund
+
+- Run by: Wonjun Jo, in the team's Claude project, with the repository folder on his computer connected (branch `t14-hedge-selection` from `main` at pull request #13). Same chat as sessions 6 and 8. Full transcript in the project's chat history.
+- Prompt (summary): Wonjun asked which tasks to take next. Claude recommended T14, the critical path, after checking that no `t14` branch existed. Wonjun then wrote "Implement T14." No plan was asked for this time. Claude followed `TASKS.md` (T14 and the T13, T6 and T2 follow-ups), `AGENTS.md` ("Choosing a hedge", "Hedge policies to compare", course conventions on tuning by simulation) and the report templates (`report/README.md`, `05_hedge.tex` to `07_premium.tex`), and recorded each design choice in DECISIONS.md for the team to confirm.
+- Sources read before coding:
+  - `src/policies.py`, `src/engine.py` (`summarize`, `compare`, `influence_L`), `src/lattice.py` (`load_target`, `clamp_share`), `src/exercise.py` (`load_frozen_rule`);
+  - `scripts/05_baseline_gbm.py` and `scripts/06_exercise_rule.py` (structure, checks, path sets);
+  - the DECISIONS.md entries for T6, T11 and T13;
+  - 1116 Lecture frames on tuning by simulation and the no-trade band, as mapped in AGENTS.md.
+- Output, on branch `t14-hedge-selection`:
+  - `scripts/07_hedge_selection.py`: tunes every T6 family at two volatility inputs on 50,000 training paths per fund, chooses by the lowest L with the 2-SE simplicity rule, reports the finalists on the 200,000 test paths, runs 90 checks, registers the report's `hedged`, `unhedged` and `select` keys, and writes `hedge_frontier.png` and the report tables.
+  - `src/hedge_choice.py` (`HedgeSpec`, `load_chosen_policy`) and `tests/test_hedge_choice.py` (29 tests).
+  - `config.toml` `[hedge]`; entries in DECISIONS.md (five), `TASKS.md` and `AGENTS.md`.
+  - Full-size outputs: `outputs/tables/hedge_*.csv`, `outputs/figures/hedge_frontier.png`, `outputs/numbers/07_hedge_selection.csv`, the run record, and `outputs/numbers.csv`, `report/numbers.tex` and the DECISIONS.md number map from `99_collect_numbers`.
+- Results (test paths; DECISIONS.md, "The chosen hedges"):
+  - VTI: scaled delta, k 1.15, band 0.10, L -0.728 (SE 0.008).
+  - GLD: Whalley-Wilmott band, k 1, L -0.593 (0.007).
+  - XLK: scaled delta, k 1.1, band 0.08, L +0.082 (0.014): its premium falls 0.08 short.
+  - Every chosen hedge reads the delta at the GARCH average volatility, which beat the current sigma in every family and fund.
+- Checks:
+  - 90 script checks pass: the unhedged payoff equals 06's option value on the same paths to 2e-16; mean hedging gains are within 1.9 SE of zero; the P* split holds to 1e-13; the lattice table clamps at most 0.11% of live states; each chosen parameter is inside its grid.
+  - 382 tests pass, 1 skipped (`arch` not installed), in Claude's workspace (Python 3.13.18, numpy 2.5.3, scipy 1.18.1; newer than the pins).
+  - `run_all.py --quick` passes.
+  - The frontier figure was viewed, and its legend moved off the plots after the first look.
+  - Every T14 key the report templates use is registered; 44 keys remain for T15 to T17.
+- Errors found during the session:
+  - The first full run put VTI's scaled k at 1.2, the end of its grid, and the script's own check stopped it. The k grid was widened to 1.5; VTI settled at 1.15.
+  - Two of Claude's own tests were wrong at first and were fixed: the loader test lacked `garch_fits.csv` in its temporary folder, and the selection-rule test built two candidates differing by a constant, which makes the paired SE exactly zero.
+  - Rerunning `03_fit_returns` in Claude's workspace (scipy 1.18.1) changed the GJR-GARCH-t parameters by about 1e-7 relative, and T13's numbers within noise downstream (XLK `dvalue_select` 0.149 against 0.167). Claude restored the committed `garch_fits.csv` (fitted with the pinned versions), reran 06, and reproduced every committed 06 number exactly before running T14. Logged in DECISIONS.md as a note for T18: the final numbers must come from one rebuild in the pinned environment.
+- Decisions for the team (DECISIONS.md, 2026-12-07):
+  - the selection design and path counts;
+  - the chosen hedges, including GLD, where the test paths favour the runner-up by 0.009 (z 3.3) after the 2-SE rule on the training paths kept the simpler band;
+  - open question 5 (E[C] undiscounted, the discounted sum alongside);
+  - `src/hedge_choice.py` as the shared loader.
