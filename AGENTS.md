@@ -4,7 +4,7 @@ Context for AI agents and team members working on 15.456 Project 3, "Hedge the P
 
 ## Status
 
-Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 19 (T14: hedge selection per fund, in branch `t14-hedge-selection`, run by Wonjun Jo).
+Last updated: Tue 8 Dec 2026, 00:00, by Claude (Opus 5.5), session 23 (T15 to T17 merged, every decision confirmed, path to submission written; run by Wonjun Jo).
 
 - Team: Wonjun Jo, Shaurik Deshpande, Ishaan Agrawal. Language: Python 3.12 (DECISIONS.md, 2026-12-05).
 - Due: Wed 9 Dec 2026, 9:00 am. One Canvas upload, by any member, naming every team member. Some teams are called to present that afternoon.
@@ -39,23 +39,7 @@ Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 19 (T14: hedge selec
 
 ### Left to do, in order
 
-1. Review and merge the `t14-hedge-selection` pull request (T14).
-2. Now, in parallel (nothing blocks any of them):
-   - T16's book-hedge policy (code and tests on joint paths; tuning waits for T14);
-   - team answers: open questions 5 and 6, T12's five past-contract entries, the FHS variant and the book's joint model;
-   - T18 part 1: draft the contract, data and model sections and the AI-use statement, whose numbers already exist.
-3. T14: done in branch `t14-hedge-selection`; see `TASKS.md`, T14, for what later tasks call (`src.hedge_choice.load_chosen_policy`).
-4. In parallel, after T14:
-   - T15 past-contract test, out of sample (needs open question 6 and T12's entries confirmed);
-   - T16 hedge stage: base case on joint paths, then the book hedge across all three funds (the book-hedge policy code can start now);
-   - T17 sensitivities and Monte Carlo error (needs the FHS variant decision for `F.sens.Pstar_fhs`).
-5. T18 part 2, write-up and submission:
-   - fill the remaining `\todo` text and finish the AI-use statement;
-   - a named team member confirms each DECISIONS.md entry still marked proposed or pending;
-   - run `python run_all.py --clean`, then `python report/build.py --final` with no missing keys;
-   - upload.
-
-`TASKS.md`, "Wave 3", lists what each task still waits for. See "Schedule to the deadline" for timing and what to cut if time runs short.
+Every analysis task (T1 to T17) is merged and every decision is confirmed. The remaining steps to submission are listed in order in `TASKS.md`, "Path to submission (read this first)": the 2020 stress bracket, the report text and appendix, the deck, the clean rebuild in the pinned environment, `report/build.py --final`, review, and the upload by Wed 9 Dec, 9:00 am.
 
 ### Waiting on the team
 
