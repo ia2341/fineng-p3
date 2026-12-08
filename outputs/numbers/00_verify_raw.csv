@@ -1,8 +1,0 @@
-key,value,se,unit,fmt,description,script,source_file
-data.VTI_prices.rows_used,6396.0,,rows,.0f,Rows of VTI.csv dated on or before 2026-11-19,00_verify_raw,outputs/tables/raw_inventory.csv
-data.GLD_prices.rows_used,5536.0,,rows,.0f,Rows of GLD.csv dated on or before 2026-11-19,00_verify_raw,outputs/tables/raw_inventory.csv
-data.XLK_prices.rows_used,7021.0,,rows,.0f,Rows of XLK.csv dated on or before 2026-11-19,00_verify_raw,outputs/tables/raw_inventory.csv
-data.DTB3.rows_used,19014.0,,rows,.0f,Rows of DTB3.csv dated on or before 2026-11-19,00_verify_raw,outputs/tables/raw_inventory.csv
-data.VTI_dividends.rows_used,102.0,,rows,.0f,Rows of VTI dividends.csv dated on or before 2026-11-19,00_verify_raw,outputs/tables/raw_inventory.csv
-data.XLK_dividends.rows_used,85.0,,rows,.0f,Rows of XLK dividends.csv dated on or before 2026-11-19,00_verify_raw,outputs/tables/raw_inventory.csv
-data.second_source_closes.rows_used,19.0,,rows,.0f,Rows of second_source_closes.csv dated on or before 2026-11-19,00_verify_raw,outputs/tables/raw_inventory.csv

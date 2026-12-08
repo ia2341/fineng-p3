@@ -1,4 +1,0 @@
-fund,family,vol_input,k,w,candidate,label,vol_label,lowest_L_on_train,runner_up,n_train,n_test
-VTI,scaled_target,garch_avg,1.15,0.1,scaled_target k=1.15 w=0.1 vol=garch_avg,Scaled delta in a band (k = 1.15; w = 0.1),GARCH average to expiry,scaled_target k=1.15 w=0.1 vol=garch_avg,fixed_band w=0.08 vol=garch_avg,50000,200000
-GLD,whalley_wilmott,garch_avg,1.0,,whalley_wilmott k=1 vol=garch_avg,Whalley-Wilmott band (k = 1),GARCH average to expiry,scaled_target k=0.85 w=0.08 vol=garch_avg,scaled_target k=0.85 w=0.08 vol=garch_avg,50000,200000
-XLK,scaled_target,garch_avg,1.1,0.08,scaled_target k=1.1 w=0.08 vol=garch_avg,Scaled delta in a band (k = 1.1; w = 0.08),GARCH average to expiry,scaled_target k=1.1 w=0.08 vol=garch_avg,fixed_band w=0.05 vol=garch_avg,50000,200000
