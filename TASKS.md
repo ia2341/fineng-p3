@@ -198,20 +198,10 @@ Owners are not recorded from here on. Each row lists what it is still waiting fo
 |---|---|---|
 | T13 Fit and freeze the exercise rule | `scripts/06_exercise_rule.py`, `config.toml` `[exercise]`, `src/exercise.py` (loader only) | done, branch `t13-exercise-rule` |
 | T14 Hedge selection per fund (critical path) | `scripts/07_hedge_selection.py`, `src/hedge_choice.py` (new), `tests/test_hedge_choice.py`, `config.toml` `[hedge]` | done, branch `t14-hedge-selection` |
-<<<<<<< HEAD
 | T15 Past-contract test, out of sample | `scripts/08_backtest.py`, `src/backtest_run.py` (new), `tests/test_backtest_script.py`, `config.toml` `[backtest_run]` | done, branch `t15-backtest`; open question 6 and T12's five entries still to confirm |
-=======
-| T15 Past-contract test, out of sample | `scripts/08_backtest.py` | open question 6 and T12's five past-contract entries (T14 done) |
-<<<<<<< HEAD
 | T16 book-hedge policy (the multi-asset no-trade region) | `src/book.py`, `tests/test_book.py` | done, branch `t16-book-hedge` |
 | T16 Book of three, hedge stage | `scripts/09_book.py` (below the marker) | done, branch `t16-book-hedge`; the t copula and the anchored book hedge await the team |
-| T17 Sensitivities and Monte Carlo error | `scripts/10_sensitivities.py` | the FHS variant decision before `F.sens.Pstar_fhs` (T14 done) |
-=======
->>>>>>> origin/main
-| T16 book-hedge policy (the multi-asset no-trade region) | `src/book.py`, `tests/test_book.py` | ready; T14's hedges are chosen, so its scale can be tuned |
-| T16 Book of three, hedge stage | `scripts/09_book.py` (below the marker) | the book-hedge policy above; the joint-model decision (T14's base case is ready) |
 | T17 Sensitivities and Monte Carlo error | `scripts/10_sensitivities.py`, `src/sensitivities.py` (new), `tests/test_sensitivities.py`, `config.toml` `[sensitivities]` | done, branch `t17-sensitivities`; the FHS headline follows the team's variant choice |
->>>>>>> origin/main
 | Team answers: open questions 5 and 6, T12's five past-contract entries, the FHS variant, the book's joint model | DECISIONS.md, AGENTS.md | ready (team decisions, no code) |
 | T18 part 1: draft the sections whose numbers exist (contract, data checks, model and distributions) and the AI-use statement | `report/sections/01_contract.tex` to `03_model.tex`, `report/sections/appendix_ai.tex` | ready; the model-risk paragraph waits for the FHS variant |
 | T18 part 2: the remaining text, the deck, clean rebuild, submit | `report/`, `slides/`, everyone | T13 to T17; every pending DECISIONS.md entry confirmed |
@@ -293,14 +283,8 @@ Owners are not recorded from here on. Each row lists what it is still waiting fo
 
 ### Decisions still open, and what each blocks
 
-- Open question 5, which E[C] the tables show: T14 registered the undiscounted sum as `F.hedged.E_C` (the template's caption) and the discounted sum as `F.hedged.E_C_disc`; the answer only picks which the table shows.
-- The T14 entries (selection design, the chosen hedges, the E[C] choice, `src/hedge_choice.py`): every reported P* uses the chosen hedge, so review them before T15 to T17 report.
-- Open question 6, DTB3 as the historical short rate, and T12's five past-contract entries: block T15.
-- FHS variance dynamics, plain or `match_persistence=True` (DECISIONS.md, 2026-12-07): blocks T17's `F.sens.Pstar_fhs` and the bootstrap sensitivity in T16.
-- Joint model for the book (Gaussian copula base, common-date bootstrap sensitivity, full-history correlation): blocks T16's reported numbers.
-- The four lattice-table entries: T14 reads the table, so review them before T14's numbers are final.
-- The four T13 entries (basis choice, 200,000 fitting paths, the constant-volatility gap, the model-gap table): every reported number uses the frozen rule, so review them before T14's numbers are final.
-- Every other entry still marked proposed or pending (T5, T10 ex-dates and proportional yield, T11, T12, the terms entry): blocks T18's final build.
+- Decided 7 Dec by Wonjun Jo (DECISIONS.md, "Team decisions on the open items"): open questions 5 and 6, the FHS variant, the book's joint model, the book hedge to report, GLD's hedge, and the T12, T13 and T14 entries.
+- Every other entry still marked proposed or pending (T5, T10 ex-dates and proportional yield, T11, the four lattice-table entries, T15's five, T16's stress windows and joint simulator, T17's design, Monte Carlo error and gap entries, the terms entry): blocks T18's final build.
 
 ### Smaller items not on a task
 

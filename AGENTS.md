@@ -32,16 +32,10 @@ Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 19 (T14: hedge selec
     - GLD: Whalley-Wilmott band, k 1. P* 2.45 (0.007) against 3.04.
     - XLK: scaled delta, k 1.1, band 0.08. P* 6.51 (0.014) against 6.43, short by 0.08.
     - The hedges remove 55% to 67% of the unhedged SD(W). Daily delta loses 0.88 to 1.14 in L to them, almost all in costs.
-<<<<<<< HEAD
-  - Past-contract test (T15, proposed; `scripts/08_backtest.py`, branch `t15-backtest`): 1,078 VTI, 906 GLD and 1,203 XLK contracts traded every fifth day from 2002 to 2025, with the return model, exercise rule and lattice table refitted each quarter on data to that date (hedge design from T14, labelled in sample). Mean X -2.48 (SE 0.29), -1.37 (0.27) and -3.55 (0.30), each above -P; the hedge cut the SD of X by 24% (GLD) to 63% against no hedge; hedging gains are negative in every fund, the realized equity and gold premia. 8%, 6% and 2% of contracts fell below the model's 5% quantile.
-=======
-<<<<<<< HEAD
-  - Book of three (T16, proposed; `scripts/09_book.py`, branch `t16-book-hedge`): the t copula beats the Gaussian on the 2021 to 2026 holdout (+33.7 log-likelihood, SE 10.5). With each fund's own T14 hedge, P*_book is 12.41 (SE 0.03) against $12.67; the book costs 0.99 more than the three priced alone, 0.84 of it from VTI-XLK. The anchored book hedge (lam 0.5) lowers it to 12.36 (paired -0.046, SE 0.005); the plan's covariance penalty loses by 0.19. Stress windows: 2008 mean X_book -20.2 hedged against -32.5 unhedged; Feb to Mar 2020 -18.4 against 0.0, because the frozen rule never exercised at the trough and every contract knocked out in the rebound.
-=======
   - Sensitivities (T17, proposed; `scripts/10_sensitivities.py`, branch `t17-sensitivities`): the chosen hedges are rerun without retuning under starting volatility +-25%, FHS (matched and plain), European exercise, distributions x 0.5 and x 1.5, and a one-day gap of 1.5 x the worst historical day. Paired SEs everywhere but FHS. The batch-means and bootstrap SEs of L agree with the delta method. Starting volatility moves P* most: +-25% moves it by about 0.45 (VTI), 0.83 (GLD) and 1.3 (XLK), enough to flip GLD's verdict (short by 0.28) and XLK's (enough by 1.28). Plain FHS raises VTI's and XLK's P* by 1.2 to 1.3; matched FHS moves P* by 0.22 or less. The one-day gap stress adds 7 to 11.5. Monte Carlo error cannot flip any verdict (|L| / SE 92, 88 and 5.9).
->>>>>>> origin/main
->>>>>>> origin/main
-  - 44 number keys await T15 to T17 (`report/README.md`, `report/generated/missing_keys.txt`).
+  - Book of three (T16, proposed; `scripts/09_book.py`, branch `t16-book-hedge`): the t copula beats the Gaussian on the 2021 to 2026 holdout (+33.7 log-likelihood, SE 10.5). With each fund's own T14 hedge, P*_book is 12.41 (SE 0.03) against $12.67; the book costs 0.99 more than the three priced alone, 0.84 of it from VTI-XLK. The anchored book hedge (lam 0.5) lowers it to 12.36 (paired -0.046, SE 0.005); the plan's covariance penalty loses by 0.19. Stress windows: 2008 mean X_book -20.2 hedged against -32.5 unhedged; Feb to Mar 2020 -18.4 against 0.0, because the frozen rule never exercised at the trough and every contract knocked out in the rebound.
+  - Past-contract test (T15, proposed; `scripts/08_backtest.py`, branch `t15-backtest`): 1,078 VTI, 906 GLD and 1,203 XLK contracts traded every fifth day from 2002 to 2025, with the return model, exercise rule and lattice table refitted each quarter on data to that date (hedge design from T14, labelled in sample). Mean X -2.48 (SE 0.29), -1.37 (0.27) and -3.55 (0.30), each above -P; the hedge cut the SD of X by 24% (GLD) to 63% against no hedge; hedging gains are negative in every fund, the realized equity and gold premia. 8%, 6% and 2% of contracts fell below the model's 5% quantile.
+  - Every number key the report templates expect is registered (T13 to T17 merged; `report/README.md`, `report/generated/missing_keys.txt` is empty).
 
 ### Left to do, in order
 
@@ -65,12 +59,9 @@ Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 19 (T14: hedge selec
 
 ### Waiting on the team
 
-- Open questions 5 (which E[C] the tables show; T14 registered both, undiscounted as `E_C`) and 6 (DTB3 as the historical short rate).
-- The T14 entries (DECISIONS.md, 2026-12-07): the selection design and the chosen hedges. For GLD the test paths favour the runner-up by 0.009 (z 3.3), which the 2-SE rule on the training paths did not see.
-- The FHS variant: plain i.i.d. residuals, or `match_persistence=True` so the variance dynamics match GJR-t (DECISIONS.md, 2026-12-07).
-- The book's joint model: Gaussian copula with each fund's t marginal as the base, common-date bootstrap as the sensitivity (DECISIONS.md, 2026-12-07).
-- The four T13 entries (DECISIONS.md, 2026-12-07): the `x3_sigma` basis, 200,000 fitting paths, the constant-volatility gap, the model-gap table. Every reported number uses the frozen rule.
-- Review of every other entry marked proposed or pending, before T18.
+- Decided 7 Dec by Wonjun Jo (DECISIONS.md, "Team decisions on the open items"): open questions 5 and 6, the FHS variant (matched persistence as the headline), the book's joint model (t copula), the book hedge to report (each fund's own hedge; the anchored book hedge as advice), GLD's hedge, and the T12, T13 and T14 entries.
+- Still to confirm before T18's final build: every other entry marked proposed or pending (T5, T10, T11, the lattice-table entries, T15's five, T16's stress windows and simulator, T17's other three).
+- The 2020 stress window depends on the holder rule (no exercise at the March 2020 trough); bracketing it is a follow-up in TASKS.md.
 
 ### Reading
 
@@ -458,7 +449,7 @@ Dead ends get entries too.
 
 - Keep `ai_notebook/` with one dated file per session: tool and model, who ran it, the prompts (or a summary with a link to the full transcript), what came back, how it was checked, errors found and decisions overruled.
 - The syllabus asks to keep drafts, version history and agent session records until grades are posted.
-- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1), `2026-12-05_claude_04_t5_simulator.md` (T5), `2026-12-05_claude_05_t2_lattice.md` (T2), `2026-12-05_claude_06_t3_t4.md` (T3 and T4), `2026-12-05_claude_07_t6_policies.md` (T6) `2026-12-05_claude_08_t7_exercise.md` (T7) `2026-12-07_claude_09_t8_t9.md` (T8 and T9) `2026-12-07_claude_10_team_answers.md` (team answers, plan), `2026-12-07_claude_11_t10_distributions.md` (T10), `2026-12-07_claude_12_t11_baseline.md` (T11), `2026-12-07_claude_13_t12_backtest_harness.md` (T12), `2026-12-07_claude_14_status_prework.md` (status review, wave 2b orchestration and pipeline rerun), `2026-12-07_claude_15_t2_vol_grid.md` (T2 follow-up), `2026-12-07_claude_16_t5_fhs.md` (T5 follow-up) and `2026-12-07_claude_17_t16_joint_paths.md` (T16 part 1) `2026-12-07_claude_18_t13_exercise_rule.md` (T13) and `2026-12-07_claude_19_t14_hedge_selection.md` (T14). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
+- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1), `2026-12-05_claude_04_t5_simulator.md` (T5), `2026-12-05_claude_05_t2_lattice.md` (T2), `2026-12-05_claude_06_t3_t4.md` (T3 and T4), `2026-12-05_claude_07_t6_policies.md` (T6) `2026-12-05_claude_08_t7_exercise.md` (T7) `2026-12-07_claude_09_t8_t9.md` (T8 and T9) `2026-12-07_claude_10_team_answers.md` (team answers, plan), `2026-12-07_claude_11_t10_distributions.md` (T10), `2026-12-07_claude_12_t11_baseline.md` (T11), `2026-12-07_claude_13_t12_backtest_harness.md` (T12), `2026-12-07_claude_14_status_prework.md` (status review, wave 2b orchestration and pipeline rerun), `2026-12-07_claude_15_t2_vol_grid.md` (T2 follow-up), `2026-12-07_claude_16_t5_fhs.md` (T5 follow-up) and `2026-12-07_claude_17_t16_joint_paths.md` (T16 part 1) `2026-12-07_claude_18_t13_exercise_rule.md` (T13) and `2026-12-07_claude_19_t14_hedge_selection.md` (T14), `2026-12-07_claude_20_t17_sensitivities.md` (T17), `2026-12-07_claude_21_t15_backtest.md` (T15), `2026-12-07_claude_22_t16_book.md` (T16) and `2026-12-07_claude_23_merges_decisions.md` (parallel run, merges, team decisions). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
 
 ## Writing style
 
@@ -474,8 +465,8 @@ Record each answer in DECISIONS.md and update this list.
 2. Answered 5 Dec: Python 3.12.
 3. Answered 7 Dec (team): the book of three may trade all three funds and cash; each contract priced alone uses its own fund only (DECISIONS.md, 2026-12-07).
 4. Answered 5 Dec (T7, Wonjun Jo): the value-maximizing LSMC rule is the base case, European exercise the sensitivity, and the lattice rule the constant-volatility check (DECISIONS.md).
-5. E[C]: undiscounted sum as the handout literally defines it, with the discounted sum shown alongside? T14 registered both (`F.hedged.E_C` undiscounted, `F.hedged.E_C_disc`); still to confirm.
-6. Historical short rate for the past-contract test: 3-month T-bill from FRED (DTB3)? The team has downloaded DTB3; confirm it as the choice and the conversion from discount basis. Implemented in T3 as -ln(1 - d * 91/360) * 365/91 (DECISIONS.md); still to confirm.
+5. Answered 7 Dec (Wonjun Jo): E[C] in the tables is the undiscounted sum, the handout's C, with the discounted sum alongside (`F.hedged.E_C`, `F.hedged.E_C_disc`; DECISIONS.md).
+6. Answered 7 Dec (Wonjun Jo): DTB3 is the historical short rate, converted as -ln(1 - d * 91/360) * 365/91 (DECISIONS.md).
 7. Answered 7 Dec (Ishaan Agrawal, for the team): full history for all three funds, XLK's 1999 to 2002 included, because it beat the last 10 years (and XLK from 2003) on the 2021 to 2026 holdout (DECISIONS.md, 2026-12-05).
 8. Answered: members are Wonjun Jo, Shaurik Deshpande and Ishaan Agrawal; the repository is github.com/ia2341/fineng-p3, with the AI notebook in `ai_notebook/`. T1 to T12 owners are in `TASKS.md`. From T13 on the team splits the work among themselves and does not record owners on the board (Ishaan Agrawal, 7 Dec).
 9. Answered 7 Dec (team): `config.toml` stays the settings file.

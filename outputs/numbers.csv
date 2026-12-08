@@ -526,19 +526,16 @@ XLK.unhedged.E_W,1.8032746182310049,0.0248568929768425,USD,.3f,"XLK: E[W], unhed
 XLK.unhedged.L,10.554027951013088,0.117667871243722,USD,.3f,"XLK: L = P* - P, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 XLK.unhedged.Pstar,16.98402795101309,0.117667871243722,USD,.3f,"XLK: P*, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 XLK.unhedged.SD_W,11.116340481131411,0.043008653697195,USD,.3f,"XLK: SD(W), unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
-<<<<<<< HEAD
 backtest.block_len,50.0,,contracts,.0f,contracts per bootstrap block,08_backtest,outputs/tables/backtest_summary.csv
 backtest.n_lsmc,20000.0,,paths,.0f,paths behind each refitted exercise rule,08_backtest,outputs/tables/backtest_summary.csv
 backtest.n_predict,1000.0,,paths,.0f,model paths per past contract for its predicted X,08_backtest,outputs/tables/backtest_summary.csv
 backtest.refit_months,3.0,,months,.0f,months between refits,08_backtest,outputs/tables/backtest_summary.csv
 backtest.step,5.0,,trading days,.0f,trading days between past trade dates,08_backtest,outputs/tables/backtest_summary.csv
-=======
 book.E_C,1.2647368824441625,0.0013670495615875,USD,.2f,"E[C] summed over the three funds (undiscounted), base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
 book.E_W,3.402942589943052,0.0125357251084272,USD,.2f,"E[W_book], base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
 book.L,-0.2600545100619928,0.0280458773008014,USD,.2f,"L_book = P*_book - 12.67, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
 book.Pstar,12.409945489938009,0.0280458773008014,USD,.2f,"P*_book, each fund with its chosen T14 hedge, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
 book.SD_W,5.606146697938843,0.0166613196024923,USD,.2f,"SD(W_book), base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
->>>>>>> origin/main
 book.coexceed.GLD_XLK.lower1_ratio,2.5262726552677908,1.977191362409673,,.2f,"Days with both GLD and XLK residuals below their 1% quantile, over the Gaussian copula's expected count (2 against 0.8)",09_book,outputs/tables/book_joint_model.csv
 book.coexceed.GLD_XLK.lower5_ratio,1.8648657884212847,0.3123007221177937,,.2f,"Days with both GLD and XLK residuals below their 5% quantile, over the Gaussian copula's expected count (32 against 17.2)",09_book,outputs/tables/book_joint_model.csv
 book.coexceed.VTI_GLD.lower1_ratio,2.9817156764099404,1.7207471714594404,,.2f,"Days with both VTI and GLD residuals below their 1% quantile, over the Gaussian copula's expected count (3 against 1.0)",09_book,outputs/tables/book_joint_model.csv
