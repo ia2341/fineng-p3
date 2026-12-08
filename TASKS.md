@@ -283,8 +283,7 @@ Owners are not recorded from here on. Each row lists what it is still waiting fo
 
 ### Decisions still open, and what each blocks
 
-- Decided 7 Dec by Wonjun Jo (DECISIONS.md, "Team decisions on the open items"): open questions 5 and 6, the FHS variant, the book's joint model, the book hedge to report, GLD's hedge, and the T12, T13 and T14 entries.
-- Every other entry still marked proposed or pending (T5, T10 ex-dates and proportional yield, T11, the four lattice-table entries, T15's five, T16's stress windows and joint simulator, T17's design, Monte Carlo error and gap entries, the terms entry): blocks T18's final build.
+- None. Wonjun Jo confirmed every entry on 7 Dec 2026 (DECISIONS.md, "Team decisions on the open items"). Follow-up: bracket the Feb to Mar 2020 stress window with a first-in-the-money holder (T16).
 
 ### Smaller items not on a task
 
