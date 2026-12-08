@@ -97,6 +97,60 @@ def test_european_rule_by_hand():
     np.testing.assert_array_equal(e.exercised, [False, False, True, False, False])
 
 
+def test_first_itm_rule_by_hand():
+    """Knock-out path, early exercise at the first in-the-money close, expiry exercise, a quiet
+    end at N, and exercise at t = 1 (path 4 is in the money at once, so it never reaches its
+    knock-out at t = 3)."""
+    p = hand_paths()
+    e = X.FirstInTheMoneyRule().end(p, 114.0, K)
+    np.testing.assert_array_equal(e.tau, [1, 2, 5, 5, 1])
+    np.testing.assert_array_equal(e.knocked_out, [True, False, False, False, False])
+    np.testing.assert_array_equal(e.exercised, [False, True, True, False, True])
+    v, _, d = X.option_value(p, e, K)
+    np.testing.assert_allclose(d, [0, 35, 5, 0, 1])
+    assert v == pytest.approx(41 / 5)
+
+
+def test_first_itm_rule_is_strict_and_dead_options_stay_dead():
+    """I_t = K is not in the money (payoff 0), so the holder waits; after a knock-out a later
+    in-the-money close pays nothing."""
+    I = np.array([
+        [100, 85, 90, 84, 80, 70],      # at the strike at t = 1: waits; exercises at t = 3 (pays 1)
+        [100, 105, 116, 80, 70, 60],    # knocked out at t = 2, before it is ever in the money
+        [100, 85, 85, 85, 85, 85],      # at the strike every close: never exercised, ends at N
+    ], dtype=float).T
+    p = Paths(I=I, dist=np.zeros_like(I), growth=np.ones(I.shape[0]))
+    e = X.FirstInTheMoneyRule().end(p, 114.0, K)
+    np.testing.assert_array_equal(e.tau, [3, 2, 5])
+    np.testing.assert_array_equal(e.knocked_out, [False, True, False])
+    np.testing.assert_array_equal(e.exercised, [True, False, False])
+    # every exercise pays a positive amount, and no alive close before tau was in the money
+    cols = np.arange(p.n)
+    assert np.all(K - p.I[e.tau[e.exercised], cols[e.exercised]] > 0)
+    for j in range(p.n):
+        assert not np.any(p.I[1:e.tau[j], j] < K)
+
+
+def test_first_itm_rule_against_a_loop(garch_sets):
+    """On GJR-GARCH paths the rule matches a plain per-path loop over the contract terms."""
+    _, _, ev = garch_sets
+    sub = Paths(I=ev.I[:, :500], dist=ev.dist[:, :500], growth=ev.growth, sigma=ev.sigma[:, :500],
+                cal=ev.cal)
+    e = X.FirstInTheMoneyRule().end(sub, B, K)
+    for j in range(sub.n):
+        tau, ko, ex = N, False, False
+        for t in range(1, N + 1):
+            x = sub.I[t, j]
+            if x >= B:
+                tau, ko = t, True
+                break
+            if x < K:
+                tau, ex = t, True
+                break
+        assert (e.tau[j], e.knocked_out[j], e.exercised[j]) == (tau, ko, ex), j
+    assert e.exercised.any() and e.knocked_out.any()
+
+
 # ------------------------------------------------------------------ the lecture's 8-path example
 
 def test_reproduces_longstaff_schwartz_example():
@@ -172,6 +226,20 @@ def test_no_decision_uses_later_prices(garch_sets):
     base = peek.end(sub, B, K)
     moved = peek.end(changed_after(sub, 90, seed=7), B, K)
     assert not decisions_agree_up_to(base, moved, 90)
+
+
+def test_first_itm_rule_uses_no_later_prices(garch_sets):
+    """Changing prices, volatilities and distributions after close t changes no decision of
+    FirstInTheMoneyRule at or before t."""
+    _, _, ev = garch_sets
+    sub = Paths(I=ev.I[:, :3000], dist=ev.dist[:, :3000], growth=ev.growth,
+                sigma=ev.sigma[:, :3000], cal=ev.cal)
+    rule = X.FirstInTheMoneyRule()
+    base = rule.end(sub, B, K)
+    assert base.exercised.any() and np.any(base.exercised & (base.tau < N))
+    for k, t0 in enumerate([1, 5, 20, 90, 180, N - 1]):
+        moved = rule.end(changed_after(sub, t0, seed=200 + k), B, K)
+        assert decisions_agree_up_to(base, moved, t0), t0
 
 
 # ------------------------------------------------------------------ against the lattice
@@ -254,6 +322,24 @@ def test_endings_pass_the_engine(garch_sets):
         res = run_account(sub, np.zeros_like(sub.I), e, P=3.04, K=K, c=0.005)
         np.testing.assert_allclose(res.W, 3.04 - d, rtol=0, atol=1e-10)
         np.testing.assert_allclose(res.payoff_disc, d, rtol=0, atol=1e-10)
+
+
+def test_first_itm_endings_pass_the_engine(garch_sets):
+    """run_account accepts the rule's endings, unhedged and with a hedge that closes at tau,
+    and the unhedged W is P minus the discounted payoff."""
+    _, _, ev = garch_sets
+    sub = Paths(I=ev.I[:, :2000], dist=ev.dist[:, :2000], growth=ev.growth,
+                sigma=ev.sigma[:, :2000], cal=ev.cal)
+    e = X.FirstInTheMoneyRule().end(sub, B, K)
+    v, _, d = X.option_value(sub, e, K)
+    res = run_account(sub, np.zeros_like(sub.I), e, P=3.04, K=K, c=0.005)
+    np.testing.assert_allclose(res.W, 3.04 - d, rtol=0, atol=1e-10)
+    np.testing.assert_allclose(res.payoff_disc, d, rtol=0, atol=1e-10)
+    assert np.all(res.payoff[e.exercised] > 0)
+    H = np.where(np.arange(N + 1)[:, None] < e.tau[None, :], -0.2, 0.0)
+    hedged = run_account(sub, H, e, P=3.04, K=K, c=0.005)
+    np.testing.assert_allclose(hedged.payoff_disc, d, rtol=0, atol=1e-10)
+    assert np.all(hedged.C > 0)
 
 
 # ------------------------------------------------------------------ storage and guards

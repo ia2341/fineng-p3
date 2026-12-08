@@ -1,6 +1,7 @@
 """The holder's exercise rules (T7).
 
     EuropeanRule()                 exercise only at N, if in the money
+    FirstInTheMoneyRule()          exercise at the first close t >= 1 with I_t < K while alive
     LSMCRule.fit(paths, B, K, ...) Longstaff-Schwartz least-squares Monte Carlo, fitted on one
                                    path set and then frozen; rule.end(paths, B, K) applies it
     LatticeRule(solution)          exercise where T2's constant-volatility lattice value equals
@@ -118,6 +119,21 @@ class EuropeanRule:
 
     def end(self, paths: Paths, B: float, K: float) -> Ending:
         return _forward(paths, B, K, lambda t, idx: np.zeros(idx.size, dtype=bool))
+
+
+class FirstInTheMoneyRule:
+    """Exercise at the first close t >= 1 with I_t < K while alive; knock-out from t = 1.
+
+    A holder who takes any positive payoff at once. The comparison is strict, so every
+    exercise pays K - I_t > 0. A path that is never in the money while alive ends at its
+    knock-out close or quietly at N. The decision at close t uses only I_t and whether the
+    option is still alive. A bracket for the holder rule (the past-contract stress windows of
+    scripts/09_book.py); it is not a value-maximizing rule.
+    """
+    name = "first_itm"
+
+    def end(self, paths: Paths, B: float, K: float) -> Ending:
+        return _forward(paths, B, K, lambda t, idx: np.ones(idx.size, dtype=bool))
 
 
 def design(I: np.ndarray, sigma: np.ndarray | None, K: float, basis: str,

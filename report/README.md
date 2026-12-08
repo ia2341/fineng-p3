@@ -43,6 +43,8 @@ Register each with `run.number(key, value, se=..., fmt=..., unit=...)` in the sc
 | `F.backtest.{n_contracts, mean_X, sd_X, model_sd_W, mean_payoff, mean_gains, mean_costs}` | `08_backtest` (T15) | Past-contract test, out of sample; block-bootstrap SE on `mean_X` |
 | `F.sens.{Pstar_vol_up, Pstar_vol_down, Pstar_fhs, Pstar_european, Pstar_dist_half, Pstar_dist_up}` | `10_sensitivities` (T17) | P* when one input changes (GLD has no distribution rows) |
 | `book.{Pstar, L, SD_W, sum_Pstar}`, `book.cov.{VTI_GLD, VTI_XLK, GLD_XLK}` | `09_book` (T16) | Book of three; `cov.*` are the gamma Cov(W_i, W_j) terms |
+| `book.stress.{2008,2020}.{mean_X, worst_X, worst_pct}` | `09_book` (T16) | Stress windows, chosen hedges, frozen LSMC holder (registered); `worst_pct` against the base case's model distribution |
+| `book.stress.{2008,2020}.{mean_X, worst_X}_{first_itm, european}`, `book.stress.{2008,2020}.{mean_X, worst_X}_unhedged_{base, first_itm, european}`, `book.stress.{2008,2020}.exercised_share_{base, first_itm, european}` | `09_book` (step 1, 8 Dec) | The stress windows under three holder rules (frozen LSMC, first in-the-money close, European): hedged and unhedged mean and worst X_book, and the percent of contracts exercised; no SE (overlapping contracts). DECISIONS.md, 2026-12-08 |
 | `contract.*`, `F.{S0, B, P}`, `book.premium` | `98_contract_terms` (T8) | Contract terms from `config.toml` (registered) |
 | `F.garch.*`, `F.holdout.*`, `data.*` | `01_check_data`, `03_fit_returns` (T3, T4) | Data and return model (registered) |
 
