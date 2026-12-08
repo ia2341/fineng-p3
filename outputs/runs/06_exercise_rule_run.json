@@ -3,20 +3,20 @@
   "description": "Fit, choose and freeze the holder's exercise rule (T13)",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-07T21:36:30.431436+00:00",
-  "seconds": 101.93,
+  "started": "2026-12-07T21:38:39.687056-05:00",
+  "seconds": 39.45,
   "command": "06_exercise_rule.py",
   "git": {
-    "commit": "c8a980d",
-    "uncommitted_changes": false
+    "commit": "4403ce9",
+    "uncommitted_changes": true
   },
-  "config_sha256": "393c1c667e161fa4f11427509ae9877d9b231aa13e6c012047288a67bcd8558b",
+  "config_sha256": "87748c63cd6fb4942f5baaa64f4483bdd41c8dc9ba22948eac976a9409db4cbd",
   "versions": {
-    "python": "3.13.18",
-    "numpy": "2.5.3",
-    "scipy": "1.18.1",
-    "pandas": "3.0.5",
-    "matplotlib": "3.11.2"
+    "python": "3.12.9",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.0.3",
+    "matplotlib": "3.10.9"
   },
   "inputs": [
     {
@@ -67,10 +67,10 @@
       "quick": false,
       "sigmas": [
         0.0035,
-        0.003871938241221114,
+        0.0038719382412211144,
         0.00428340164109441,
-        0.004738590461903634,
-        0.005242151319694371,
+        0.004738590461903635,
+        0.005242151319694372,
         0.005799224617426384,
         0.0064154970187554556,
         0.007097259498102655,
@@ -131,7 +131,7 @@
       "0.5": 0.01408234925143545,
       "0.9": 0.035070079892317724
     },
-    "VTI_seconds": 32.2,
+    "VTI_seconds": 12.9,
     "sim_GLD_lsmc_n_nonpositive_level": 2,
     "sim_GLD_lsmc_n_bad": 2,
     "sim_GLD_select_n_nonpositive_level": 1,
@@ -159,7 +159,7 @@
       "0.5": 0.012235482444277754,
       "0.9": 0.020426634661770516
     },
-    "GLD_seconds": 33.3,
+    "GLD_seconds": 12.4,
     "sim_XLK_lsmc_n_nonpositive_level": 66,
     "sim_XLK_lsmc_n_bad": 66,
     "sim_XLK_select_n_nonpositive_level": 69,
@@ -183,12 +183,12 @@
     "XLK_chosen_basis": "x3_sigma",
     "XLK_check_sigma_daily": 0.024609338311123986,
     "XLK_sigma_quantiles": {
-      "0.1": 0.01083554283026975,
-      "0.5": 0.02479084945709449,
+      "0.1": 0.01083554283026976,
+      "0.5": 0.024790849457094498,
       "0.9": 0.05454617952744536
     },
-    "XLK_seconds": 36.2,
-    "seconds_total": 101.9
+    "XLK_seconds": 14.0,
+    "seconds_total": 39.5
   },
   "seeds": [
     {

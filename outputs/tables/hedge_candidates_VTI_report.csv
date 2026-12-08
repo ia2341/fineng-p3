@@ -1,0 +1,12 @@
+Hedge,Delta read at,E[C],SD(W),E[W],L,L minus chosen (SE)
+Scaled delta in a band (k = 1.15; w = 0.1) [chosen],GARCH average to expiry,0.366,2.086,1.163,-0.728,0
+Fixed band (w = 0.08) [runner-up],GARCH average to expiry,0.334,2.256,1.192,-0.683,+0.045 (0.003)
+Whalley-Wilmott band (k = 0.7),GARCH average to expiry,0.351,2.244,1.174,-0.671,+0.057 (0.003)
+Scaled delta in a band (k = 1.1; w = 0.13),current sigma,0.384,2.228,1.147,-0.650,+0.078 (0.004)
+Fixed band (w = 0.1),current sigma,0.391,2.274,1.136,-0.620,+0.109 (0.005)
+Whalley-Wilmott band (k = 1.4),current sigma,0.397,2.444,1.130,-0.532,+0.196 (0.005)
+Leland delta,GARCH average to expiry,1.169,1.886,0.371,-0.015,+0.713 (0.004)
+Daily delta,GARCH average to expiry,1.186,2.245,0.351,0.153,+0.881 (0.004)
+Leland delta,current sigma,1.505,2.030,0.037,0.375,+1.103 (0.005)
+Daily delta,current sigma,1.463,2.203,0.076,0.409,+1.137 (0.005)
+Unhedged,none,0.000,5.760,1.503,1.814,+2.542 (0.049)

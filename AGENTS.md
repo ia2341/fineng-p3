@@ -4,15 +4,15 @@ Context for AI agents and team members working on 15.456 Project 3, "Hedge the P
 
 ## Status
 
-Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 18 (T13: the exercise rule fitted, chosen and frozen, in the pull request from `t13-exercise-rule`).
+Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 19 (T14: hedge selection per fund, in branch `t14-hedge-selection`, run by Wonjun Jo).
 
 - Team: Wonjun Jo, Shaurik Deshpande, Ishaan Agrawal. Language: Python 3.12 (DECISIONS.md, 2026-12-05).
 - Due: Wed 9 Dec 2026, 9:00 am. One Canvas upload, by any member, naming every team member. Some teams are called to present that afternoon.
 
 ### Done
 
-- Merged on `main` (pull requests #1 to #12): scaffold; T1 calendar and account engine; T2 lattice; T3 data checks; T4 return models; T5 simulator; T6 hedge policies; T7 exercise rules; T8 report and deck templates; T9 lecture decks; T10 distribution schedule; T11 constant-volatility run; T12 past-contract harness; wave 2b. Each task's API and follow-ups are under it in `TASKS.md`.
-- In the pull request from `t13-exercise-rule`: T13, `scripts/06_exercise_rule.py`. It fits both LSMC bases on 200,000 paths per fund (up from 50,000), chooses on 200,000 separate paths, freezes the rule to `outputs/cache/06_exercise_rule_<fund>.npz` and registers the report's `F.exercise.*` keys. Later scripts load the rule with `src.exercise.load_frozen_rule(fund)`.
+- Merged on `main` (pull requests #1 to #13): scaffold; T1 calendar and account engine; T2 lattice; T3 data checks; T4 return models; T5 simulator; T6 hedge policies; T7 exercise rules; T8 report and deck templates; T9 lecture decks; T10 distribution schedule; T11 constant-volatility run; T12 past-contract harness; wave 2b. Each task's API and follow-ups are under it in `TASKS.md`.
+- T13 (pull request #13, merged): `scripts/06_exercise_rule.py`. It fits both LSMC bases on 200,000 paths per fund (up from 50,000), chooses on 200,000 separate paths, freezes the rule to `outputs/cache/06_exercise_rule_<fund>.npz` and registers the report's `F.exercise.*` keys. Later scripts load the rule with `src.exercise.load_frozen_rule(fund)`.
 - Merged with wave 2b (pull request #11 from `t2-t5-t16-prework`):
   - T2 follow-up: the lattice table uses T10's schedule and covers 0.35% to 12% a day; script 11 checks coverage (at most 0.31% of live XLK states clamped) and interpolation.
   - T5 follow-up: filtered historical simulation in `src/simulate.py`.
@@ -27,16 +27,21 @@ Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 18 (T13: the exercis
   - At constant volatility, daily delta costs more than it removes for VTI; bands that trade less should win (T11).
   - Filtered historical simulation with i.i.d. residuals lengthens volatility shocks for VTI and XLK; the variant is an open decision.
   - VTI and XLK residuals correlate at 0.87; unhedged, the book costs about 10 more than the three contracts priced alone (exploratory).
-  - 86 number keys await T14 to T17 (`report/README.md`, `report/generated/missing_keys.txt`).
+  - Hedges (T14, proposed; `scripts/07_hedge_selection.py`, branch `t14-hedge-selection`). Each follows the lattice delta read at the GJR-GARCH-t forecast average volatility, inside a no-trade band, tuned on 50,000 training paths and reported on the 200,000 test paths:
+    - VTI: scaled delta, k 1.15, band 0.10. P* 2.47 (SE 0.008) against P 3.20.
+    - GLD: Whalley-Wilmott band, k 1. P* 2.45 (0.007) against 3.04.
+    - XLK: scaled delta, k 1.1, band 0.08. P* 6.51 (0.014) against 6.43, short by 0.08.
+    - The hedges remove 55% to 67% of the unhedged SD(W). Daily delta loses 0.88 to 1.14 in L to them, almost all in costs.
+  - 44 number keys await T15 to T17 (`report/README.md`, `report/generated/missing_keys.txt`).
 
 ### Left to do, in order
 
-1. Review and merge the `t13-exercise-rule` pull request.
+1. Review and merge the `t14-hedge-selection` pull request (T14).
 2. Now, in parallel (nothing blocks any of them):
    - T16's book-hedge policy (code and tests on joint paths; tuning waits for T14);
    - team answers: open questions 5 and 6, T12's five past-contract entries, the FHS variant and the book's joint model;
    - T18 part 1: draft the contract, data and model sections and the AI-use statement, whose numbers already exist.
-3. T14: hedge selection per fund, the critical path; it registers most of the report's numbers. Needs T13's pull request merged, and open question 5 before `F.hedged.E_C`.
+3. T14: done in branch `t14-hedge-selection`; see `TASKS.md`, T14, for what later tasks call (`src.hedge_choice.load_chosen_policy`).
 4. In parallel, after T14:
    - T15 past-contract test, out of sample (needs open question 6 and T12's entries confirmed);
    - T16 hedge stage: base case on joint paths, then the book hedge across all three funds (the book-hedge policy code can start now);
@@ -51,7 +56,8 @@ Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 18 (T13: the exercis
 
 ### Waiting on the team
 
-- Open questions 5 (which E[C] the tables show) and 6 (DTB3 as the historical short rate).
+- Open questions 5 (which E[C] the tables show; T14 registered both, undiscounted as `E_C`) and 6 (DTB3 as the historical short rate).
+- The T14 entries (DECISIONS.md, 2026-12-07): the selection design and the chosen hedges. For GLD the test paths favour the runner-up by 0.009 (z 3.3), which the 2-SE rule on the training paths did not see.
 - The FHS variant: plain i.i.d. residuals, or `match_persistence=True` so the variance dynamics match GJR-t (DECISIONS.md, 2026-12-07).
 - The book's joint model: Gaussian copula with each fund's t marginal as the base, common-date bootstrap as the sensitivity (DECISIONS.md, 2026-12-07).
 - The four T13 entries (DECISIONS.md, 2026-12-07): the `x3_sigma` basis, 200,000 fitting paths, the constant-volatility gap, the model-gap table. Every reported number uses the frozen rule.
@@ -385,6 +391,7 @@ fineng-p3/
   src/exercise.py     T7: European, LSMC and lattice exercise rules
   src/distributions.py, src/backtest.py   T10 and T12: distribution schedule; past-contract harness
   src/book.py         T16: joint paths for the three funds (the book hedge comes with T16's hedge stage)
+  src/hedge_choice.py T14: HedgeSpec (one candidate hedge) and load_chosen_policy(fund)
   scripts/            numbered steps run in order by run_all.py; 98_contract_terms.py registers the
                       contract terms; 99_collect_numbers.py runs last; _template.py to copy
   tests/              test_config.py, test_data_io.py, test_runlog.py; engine and identity tests to come
@@ -442,7 +449,7 @@ Dead ends get entries too.
 
 - Keep `ai_notebook/` with one dated file per session: tool and model, who ran it, the prompts (or a summary with a link to the full transcript), what came back, how it was checked, errors found and decisions overruled.
 - The syllabus asks to keep drafts, version history and agent session records until grades are posted.
-- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1), `2026-12-05_claude_04_t5_simulator.md` (T5), `2026-12-05_claude_05_t2_lattice.md` (T2), `2026-12-05_claude_06_t3_t4.md` (T3 and T4), `2026-12-05_claude_07_t6_policies.md` (T6) `2026-12-05_claude_08_t7_exercise.md` (T7) `2026-12-07_claude_09_t8_t9.md` (T8 and T9) `2026-12-07_claude_10_team_answers.md` (team answers, plan), `2026-12-07_claude_11_t10_distributions.md` (T10), `2026-12-07_claude_12_t11_baseline.md` (T11), `2026-12-07_claude_13_t12_backtest_harness.md` (T12), `2026-12-07_claude_14_status_prework.md` (status review, wave 2b orchestration and pipeline rerun), `2026-12-07_claude_15_t2_vol_grid.md` (T2 follow-up), `2026-12-07_claude_16_t5_fhs.md` (T5 follow-up) and `2026-12-07_claude_17_t16_joint_paths.md` (T16 part 1) and `2026-12-07_claude_18_t13_exercise_rule.md` (T13). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
+- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1), `2026-12-05_claude_04_t5_simulator.md` (T5), `2026-12-05_claude_05_t2_lattice.md` (T2), `2026-12-05_claude_06_t3_t4.md` (T3 and T4), `2026-12-05_claude_07_t6_policies.md` (T6) `2026-12-05_claude_08_t7_exercise.md` (T7) `2026-12-07_claude_09_t8_t9.md` (T8 and T9) `2026-12-07_claude_10_team_answers.md` (team answers, plan), `2026-12-07_claude_11_t10_distributions.md` (T10), `2026-12-07_claude_12_t11_baseline.md` (T11), `2026-12-07_claude_13_t12_backtest_harness.md` (T12), `2026-12-07_claude_14_status_prework.md` (status review, wave 2b orchestration and pipeline rerun), `2026-12-07_claude_15_t2_vol_grid.md` (T2 follow-up), `2026-12-07_claude_16_t5_fhs.md` (T5 follow-up) and `2026-12-07_claude_17_t16_joint_paths.md` (T16 part 1) `2026-12-07_claude_18_t13_exercise_rule.md` (T13) and `2026-12-07_claude_19_t14_hedge_selection.md` (T14). File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
 
 ## Writing style
 
@@ -458,7 +465,7 @@ Record each answer in DECISIONS.md and update this list.
 2. Answered 5 Dec: Python 3.12.
 3. Answered 7 Dec (team): the book of three may trade all three funds and cash; each contract priced alone uses its own fund only (DECISIONS.md, 2026-12-07).
 4. Answered 5 Dec (T7, Wonjun Jo): the value-maximizing LSMC rule is the base case, European exercise the sensitivity, and the lattice rule the constant-volatility check (DECISIONS.md).
-5. E[C]: undiscounted sum as the handout literally defines it, with the discounted sum shown alongside?
+5. E[C]: undiscounted sum as the handout literally defines it, with the discounted sum shown alongside? T14 registered both (`F.hedged.E_C` undiscounted, `F.hedged.E_C_disc`); still to confirm.
 6. Historical short rate for the past-contract test: 3-month T-bill from FRED (DTB3)? The team has downloaded DTB3; confirm it as the choice and the conversion from discount basis. Implemented in T3 as -ln(1 - d * 91/360) * 365/91 (DECISIONS.md); still to confirm.
 7. Answered 7 Dec (Ishaan Agrawal, for the team): full history for all three funds, XLK's 1999 to 2002 included, because it beat the last 10 years (and XLK from 2003) on the 2021 to 2026 holdout (DECISIONS.md, 2026-12-05).
 8. Answered: members are Wonjun Jo, Shaurik Deshpande and Ishaan Agrawal; the repository is github.com/ia2341/fineng-p3, with the AI notebook in `ai_notebook/`. T1 to T12 owners are in `TASKS.md`. From T13 on the team splits the work among themselves and does not record owners on the board (Ishaan Agrawal, 7 Dec).

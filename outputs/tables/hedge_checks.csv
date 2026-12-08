@@ -1,0 +1,91 @@
+fund,check,value,bound,result,criterion,note
+VTI,unhedged_payoff_equals_06_value,0.0,1e-06,pass,unhedged mean discounted payoff on the test paths minus 06's F.exercise.value_lsmc (same paths and rule),06 value 1.696865
+VTI,unhedged_costs_zero,0.0,0.0,pass,the unhedged book pays no trading costs,
+VTI,gains_zero: unhedged,0.0,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0000 (SE 0.0000)
+VTI,pstar_split: unhedged,4.440892098500626e-15,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+VTI,gains_zero: daily_delta vol=current,1.5741374998122015,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0178 (SE 0.0113)
+VTI,pstar_split: daily_delta vol=current,1.9984014443252818e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+VTI,gains_zero: daily_delta vol=garch_avg,1.5940678529458645,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0169 (SE 0.0106)
+VTI,pstar_split: daily_delta vol=garch_avg,1.8207657603852567e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+VTI,gains_zero: leland vol=current,1.6698323835838864,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0200 (SE 0.0119)
+VTI,pstar_split: leland vol=current,1.9095836023552692e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+VTI,gains_zero: leland vol=garch_avg,1.7239385981558415,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0192 (SE 0.0111)
+VTI,pstar_split: leland vol=garch_avg,2.0872192862952943e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+VTI,gains_zero: fixed_band w=0.1 vol=current,1.8516763874955384,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0192 (SE 0.0104)
+VTI,pstar_split: fixed_band w=0.1 vol=current,2.353672812205332e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+VTI,gains_zero: fixed_band w=0.08 vol=garch_avg,1.7451796756675613,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0174 (SE 0.0100)
+VTI,pstar_split: fixed_band w=0.08 vol=garch_avg,2.220446049250313e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+VTI,gains_zero: whalley_wilmott k=1.4 vol=current,1.8244746141582828,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0192 (SE 0.0105)
+VTI,pstar_split: whalley_wilmott k=1.4 vol=current,1.865174681370263e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+VTI,gains_zero: whalley_wilmott k=0.7 vol=garch_avg,1.6894656108976833,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0170 (SE 0.0101)
+VTI,pstar_split: whalley_wilmott k=0.7 vol=garch_avg,1.9095836023552692e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+VTI,gains_zero: scaled_target k=1.1 w=0.13 vol=current,1.9170036667309411,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0213 (SE 0.0111)
+VTI,pstar_split: scaled_target k=1.1 w=0.13 vol=current,2.531308496145357e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+VTI,gains_zero: scaled_target k=1.15 w=0.1 vol=garch_avg,1.7581472375415386,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0200 (SE 0.0114)
+VTI,pstar_split: scaled_target k=1.15 w=0.1 vol=garch_avg,2.4424906541753444e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+VTI,clamp_share: current,9.949751826751613e-05,0.005,pass,share of live test states whose volatility the lattice table clamps,
+VTI,clamp_share: garch_avg,1.9620898746826237e-05,0.005,pass,share of live test states whose volatility the lattice table clamps,
+VTI,clamp_share: leland_current,0.0001150282598737653,0.005,pass,share of live test states whose volatility the lattice table clamps,
+VTI,clamp_share: leland_garch_avg,2.2169837254722093e-05,0.005,pass,share of live test states whose volatility the lattice table clamps,
+VTI,chosen_inside_grid,0.0,0.0,pass,the chosen hedge's tuned parameters are not at the end of their grid,
+VTI,chosen_beats_unhedged,51.60319249611289,3.0,pass,"L unhedged minus L chosen, paired z > z_max on the test paths",+2.5423 (SE 0.0493)
+GLD,unhedged_payoff_equals_06_value,0.0,1e-06,pass,unhedged mean discounted payoff on the test paths minus 06's F.exercise.value_lsmc (same paths and rule),06 value 1.710038
+GLD,unhedged_costs_zero,0.0,0.0,pass,the unhedged book pays no trading costs,
+GLD,gains_zero: unhedged,0.0,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0000 (SE 0.0000)
+GLD,pstar_split: unhedged,8.43769498715119e-15,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+GLD,gains_zero: daily_delta vol=current,0.7977272875610872,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0083 (SE 0.0103)
+GLD,pstar_split: daily_delta vol=current,2.4868995751603507e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+GLD,gains_zero: daily_delta vol=garch_avg,0.8336653221979001,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0086 (SE 0.0103)
+GLD,pstar_split: daily_delta vol=garch_avg,2.6645352591003757e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+GLD,gains_zero: leland vol=current,0.8705188852630867,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0097 (SE 0.0112)
+GLD,pstar_split: leland vol=current,3.019806626980426e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+GLD,gains_zero: leland vol=garch_avg,0.9000135386605644,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0100 (SE 0.0111)
+GLD,pstar_split: leland vol=garch_avg,2.886579864025407e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+GLD,gains_zero: fixed_band w=0.1 vol=current,0.6929983717964593,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0068 (SE 0.0098)
+GLD,pstar_split: fixed_band w=0.1 vol=current,2.4868995751603507e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+GLD,gains_zero: fixed_band w=0.1 vol=garch_avg,0.6952316599277399,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0068 (SE 0.0097)
+GLD,pstar_split: fixed_band w=0.1 vol=garch_avg,2.353672812205332e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+GLD,gains_zero: whalley_wilmott k=1 vol=current,0.6903573696071775,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0067 (SE 0.0096)
+GLD,pstar_split: whalley_wilmott k=1 vol=current,2.4868995751603507e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+GLD,gains_zero: whalley_wilmott k=1 vol=garch_avg,0.7025669964525143,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0067 (SE 0.0095)
+GLD,pstar_split: whalley_wilmott k=1 vol=garch_avg,2.220446049250313e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+GLD,gains_zero: scaled_target k=0.85 w=0.08 vol=current,0.7029191251690105,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0059 (SE 0.0084)
+GLD,pstar_split: scaled_target k=0.85 w=0.08 vol=current,2.3092638912203256e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+GLD,gains_zero: scaled_target k=0.85 w=0.08 vol=garch_avg,0.706429136206444,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0059 (SE 0.0083)
+GLD,pstar_split: scaled_target k=0.85 w=0.08 vol=garch_avg,1.865174681370263e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+GLD,clamp_share: current,2.528844634107792e-07,0.005,pass,share of live test states whose volatility the lattice table clamps,
+GLD,clamp_share: garch_avg,2.528844634107792e-07,0.005,pass,share of live test states whose volatility the lattice table clamps,
+GLD,clamp_share: leland_current,2.528844634107792e-07,0.005,pass,share of live test states whose volatility the lattice table clamps,
+GLD,clamp_share: leland_garch_avg,2.528844634107792e-07,0.005,pass,share of live test states whose volatility the lattice table clamps,
+GLD,chosen_inside_grid,0.0,0.0,pass,the chosen hedge's tuned parameters are not at the end of their grid,
+GLD,chosen_beats_unhedged,53.04002245256279,3.0,pass,"L unhedged minus L chosen, paired z > z_max on the test paths",+1.2960 (SE 0.0244)
+XLK,unhedged_payoff_equals_06_value,0.0,1e-06,pass,unhedged mean discounted payoff on the test paths minus 06's F.exercise.value_lsmc (same paths and rule),06 value 4.626725
+XLK,unhedged_costs_zero,0.0,0.0,pass,the unhedged book pays no trading costs,
+XLK,gains_zero: unhedged,0.0,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0000 (SE 0.0000)
+XLK,pstar_split: unhedged,7.105427357601002e-15,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+XLK,gains_zero: daily_delta vol=current,-0.6415069890963196,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0144 (SE 0.0224)
+XLK,pstar_split: daily_delta vol=current,3.2862601528904634e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+XLK,gains_zero: daily_delta vol=garch_avg,-0.5279502278742543,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0114 (SE 0.0216)
+XLK,pstar_split: daily_delta vol=garch_avg,3.108624468950438e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+XLK,gains_zero: leland vol=current,-0.7212193977832831,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0167 (SE 0.0231)
+XLK,pstar_split: leland vol=current,3.375077994860476e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+XLK,gains_zero: leland vol=garch_avg,-0.6215935123620624,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0139 (SE 0.0223)
+XLK,pstar_split: leland vol=garch_avg,2.4868995751603507e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+XLK,gains_zero: fixed_band w=0.065 vol=current,-0.6505359992347141,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0141 (SE 0.0216)
+XLK,pstar_split: fixed_band w=0.065 vol=current,3.552713678800501e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+XLK,gains_zero: fixed_band w=0.05 vol=garch_avg,-0.5544651218606432,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0118 (SE 0.0212)
+XLK,pstar_split: fixed_band w=0.05 vol=garch_avg,2.1316282072803006e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+XLK,gains_zero: whalley_wilmott k=1 vol=current,-0.6846033106303273,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0151 (SE 0.0221)
+XLK,pstar_split: whalley_wilmott k=1 vol=current,3.730349362740526e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+XLK,gains_zero: whalley_wilmott k=0.7 vol=garch_avg,-0.5601987167328196,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0120 (SE 0.0213)
+XLK,pstar_split: whalley_wilmott k=0.7 vol=garch_avg,3.4638958368304884e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+XLK,gains_zero: scaled_target k=1.05 w=0.08 vol=current,-0.6348621438170788,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0142 (SE 0.0224)
+XLK,pstar_split: scaled_target k=1.05 w=0.08 vol=current,3.552713678800501e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+XLK,gains_zero: scaled_target k=1.1 w=0.08 vol=garch_avg,-0.5327034250031478,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0122 (SE 0.0229)
+XLK,pstar_split: scaled_target k=1.1 w=0.08 vol=garch_avg,3.108624468950438e-14,1e-09,pass,|P* - (payoff + costs - gains + (gamma/2) Var(W))|,
+XLK,clamp_share: current,0.0009359689166893949,0.005,pass,share of live test states whose volatility the lattice table clamps,
+XLK,clamp_share: garch_avg,0.00035153829301117336,0.005,pass,share of live test states whose volatility the lattice table clamps,
+XLK,clamp_share: leland_current,0.001104441175550061,0.005,pass,share of live test states whose volatility the lattice table clamps,
+XLK,clamp_share: leland_garch_avg,0.00041864104409877626,0.005,pass,share of live test states whose volatility the lattice table clamps,
+XLK,chosen_inside_grid,0.0,0.0,pass,the chosen hedge's tuned parameters are not at the end of their grid,
+XLK,chosen_beats_unhedged,94.70925810384537,3.0,pass,"L unhedged minus L chosen, paired z > z_max on the test paths",+10.4718 (SE 0.1106)
