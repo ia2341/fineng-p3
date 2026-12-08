@@ -4,7 +4,7 @@ Context for AI agents and team members working on 15.456 Project 3, "Hedge the P
 
 ## Status
 
-Last updated: Tue 8 Dec 2026, evening, by Claude (Opus 5.5), session 33 (steps 1 to 5 of the path to submission merged; run by Ishaan Agrawal).
+Last updated: Tue 8 Dec 2026, evening, by Claude (Opus 5.5), session 34 (steps 1 to 5 merged and every decision confirmed; run by Ishaan Agrawal).
 
 - Team: Wonjun Jo, Shaurik Deshpande, Ishaan Agrawal. Language: Python 3.12 (DECISIONS.md, 2026-12-05).
 - Due: Wed 9 Dec 2026, 9:00 am. One Canvas upload, by any member, naming every team member. Some teams are called to present that afternoon.
@@ -45,11 +45,11 @@ Last updated: Tue 8 Dec 2026, evening, by Claude (Opus 5.5), session 33 (steps 1
 
 ### Left to do, in order
 
-Steps 1 to 5 of `TASKS.md`, "Path to submission (read this first)", are done. Left, in order: confirm the three pending DECISIONS.md entries; `python report/build.py --final` on a Mac with MacTeX; review by all three members and one rehearsal of the deck; commit the PDFs with `git add -f` and tag `submission`; upload to Canvas by Wed 9 Dec, 9:00 am, naming all three members.
+Steps 1 to 5 of `TASKS.md`, "Path to submission (read this first)", are done. Every DECISIONS.md entry is confirmed. Left, in order: `python report/build.py --final` on a Mac with MacTeX; review by all three members and one rehearsal of the deck; commit the PDFs with `git add -f` and tag `submission`; upload to Canvas by Wed 9 Dec, 9:00 am, naming all three members.
 
 ### Waiting on the team
 
-- Confirmation of three DECISIONS.md entries from 8 Dec: the 2020 holder bracket (step 1), the c and gamma sensitivities (step 2) and the clean rebuild (step 5). Every earlier entry was confirmed on 7 Dec (DECISIONS.md, "Team decisions on the open items"). The AI-use appendix says every proposal was confirmed, so these three must be confirmed before the final build.
+- No decision is pending. Ishaan Agrawal confirmed the step 1, 2 and 5 entries on 8 Dec; every earlier entry was confirmed on 7 Dec (DECISIONS.md, "Team decisions on the open items").
 - Step 7's review: the appendix says each member read the full report and deck before submission.
 
 ### Reading
@@ -438,7 +438,7 @@ Dead ends get entries too.
 
 - Keep `ai_notebook/` with one dated file per session: tool and model, who ran it, the prompts (or a summary with a link to the full transcript), what came back, how it was checked, errors found and decisions overruled.
 - The syllabus asks to keep drafts, version history and agent session records until grades are posted.
-- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1), `2026-12-05_claude_04_t5_simulator.md` (T5), `2026-12-05_claude_05_t2_lattice.md` (T2), `2026-12-05_claude_06_t3_t4.md` (T3 and T4), `2026-12-05_claude_07_t6_policies.md` (T6) `2026-12-05_claude_08_t7_exercise.md` (T7) `2026-12-07_claude_09_t8_t9.md` (T8 and T9) `2026-12-07_claude_10_team_answers.md` (team answers, plan), `2026-12-07_claude_11_t10_distributions.md` (T10), `2026-12-07_claude_12_t11_baseline.md` (T11), `2026-12-07_claude_13_t12_backtest_harness.md` (T12), `2026-12-07_claude_14_status_prework.md` (status review, wave 2b orchestration and pipeline rerun), `2026-12-07_claude_15_t2_vol_grid.md` (T2 follow-up), `2026-12-07_claude_16_t5_fhs.md` (T5 follow-up) and `2026-12-07_claude_17_t16_joint_paths.md` (T16 part 1) `2026-12-07_claude_18_t13_exercise_rule.md` (T13) and `2026-12-07_claude_19_t14_hedge_selection.md` (T14), `2026-12-07_claude_20_t17_sensitivities.md` (T17), `2026-12-07_claude_21_t15_backtest.md` (T15), `2026-12-07_claude_22_t16_book.md` (T16) and `2026-12-07_claude_23_merges_decisions.md` (parallel run, merges, team decisions); entries 24 to 33 (8 Dec) cover steps 1 to 5 of the path to submission, the text fixes and this status update. File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
+- Entries so far: `2026-12-05_claude_01_agents_md.md` (this file), `2026-12-05_claude_02_repo_setup.md` (work plan and scaffold), `2026-12-05_claude_03_t1_engine.md` (T1), `2026-12-05_claude_04_t5_simulator.md` (T5), `2026-12-05_claude_05_t2_lattice.md` (T2), `2026-12-05_claude_06_t3_t4.md` (T3 and T4), `2026-12-05_claude_07_t6_policies.md` (T6) `2026-12-05_claude_08_t7_exercise.md` (T7) `2026-12-07_claude_09_t8_t9.md` (T8 and T9) `2026-12-07_claude_10_team_answers.md` (team answers, plan), `2026-12-07_claude_11_t10_distributions.md` (T10), `2026-12-07_claude_12_t11_baseline.md` (T11), `2026-12-07_claude_13_t12_backtest_harness.md` (T12), `2026-12-07_claude_14_status_prework.md` (status review, wave 2b orchestration and pipeline rerun), `2026-12-07_claude_15_t2_vol_grid.md` (T2 follow-up), `2026-12-07_claude_16_t5_fhs.md` (T5 follow-up) and `2026-12-07_claude_17_t16_joint_paths.md` (T16 part 1) `2026-12-07_claude_18_t13_exercise_rule.md` (T13) and `2026-12-07_claude_19_t14_hedge_selection.md` (T14), `2026-12-07_claude_20_t17_sensitivities.md` (T17), `2026-12-07_claude_21_t15_backtest.md` (T15), `2026-12-07_claude_22_t16_book.md` (T16) and `2026-12-07_claude_23_merges_decisions.md` (parallel run, merges, team decisions); entries 24 to 34 (8 Dec) cover steps 1 to 5 of the path to submission, the text fixes, the status update and the last confirmations. File name format: `YYYY-MM-DD_<tool>_<NN>_<topic>.md`.
 
 ## Writing style
 

@@ -17,8 +17,8 @@ Updated Tue 8 Dec 2026, evening, after pull request #32.
   - GLD: P* 2.45 against 3.04; premium enough.
   - XLK: P* 6.51 against 6.43; short by 0.08, 5.9 SE.
   - Book: P*_book 12.41 against $12.67; enough.
-- Three DECISIONS.md entries from 8 Dec still await a named member's confirmation (see "Decisions still open" below). The AI-use appendix says every proposal was confirmed, so confirm them before step 6.
-- What remains: confirm those entries, then steps 6 to 9 (final build, review, freeze, upload).
+- Every DECISIONS.md entry is confirmed by a named team member. Ishaan Agrawal confirmed the last three (steps 1, 2 and 5) on 8 Dec.
+- What remains: steps 6 to 9 (final build, review, freeze, upload).
 
 ### Steps
 
@@ -26,10 +26,10 @@ Updated Tue 8 Dec 2026, evening, after pull request #32.
    - Who: Claude, on request; about 30 minutes, in its own branch.
    - What: rerun the Feb to Mar 2020 window of `scripts/09_book.py` with a holder who exercises at the first in-the-money close, so the report shows both holder rules. Under the frozen rule the hedged book lost 18.4 against 0.0 unhedged, because the rule never exercised at the March trough.
    - Done when: merged, with the result added to the stress entry in DECISIONS.md.
-   - Status (8 Dec): done, merged in pull request #21. It adds `FirstInTheMoneyRule` and reruns both stress windows under three holders. Feb to Mar 2020, mean X_book hedged against unhedged: frozen rule -18.42 against 0.00; first in the money -5.63 against -4.44; European the same as the frozen rule. Its DECISIONS.md entry ("The 2020 stress window bracketed by the holder rule") still awaits confirmation.
+   - Status (8 Dec): done, merged in pull request #21. It adds `FirstInTheMoneyRule` and reruns both stress windows under three holders. Feb to Mar 2020, mean X_book hedged against unhedged: frozen rule -18.42 against 0.00; first in the money -5.63 against -4.44; European the same as the frozen rule. Its DECISIONS.md entry was confirmed by Ishaan Agrawal on 8 Dec.
 2. Tue 8 Dec, morning. Optional: c and gamma sensitivities for the advice section (AGENTS.md, "Checks and uncertainty").
    - Who: Claude, if the team wants it; about 30 minutes. Skip it if time is short; nothing else depends on it.
-   - Status (8 Dec): done, merged in pull request #22. New `scripts/12_cost_risk_sensitivities.py` adds about 11 minutes to step 5. XLK's verdict flips with either input (enough at c 25 bp or gamma 0.1, short at c 100 bp or gamma 0.4); VTI and GLD hold throughout; P*_book is short at gamma 0.4. Its DECISIONS.md entry ("P* under other trading costs and risk aversions") still awaits confirmation.
+   - Status (8 Dec): done, merged in pull request #22. New `scripts/12_cost_risk_sensitivities.py` adds about 11 minutes to step 5. XLK's verdict flips with either input (enough at c 25 bp or gamma 0.1, short at c 100 bp or gamma 0.4); VTI and GLD hold throughout; P*_book is short at gamma 0.4. Its DECISIONS.md entry was confirmed by Ishaan Agrawal on 8 Dec.
 3. Tue 8 Dec, morning to early afternoon. Write the report text: fill every `\todo` in `report/sections/`.
    - Each note says what to write. Every number goes through `\pv{key}` or `\pn{key}`, never typed (keys in `report/README.md`, values in `outputs/numbers.csv`). Follow `tropes.md`.
    - Suggested split (names to be filled in):
@@ -55,7 +55,7 @@ Updated Tue 8 Dec 2026, evening, after pull request #32.
      - that no decision was overruled.
    - Deck: a title slide plus six, for 10 minutes. The first slide after the title gives, per fund, the hedge in one sentence, P* against P and whether to write the option again, and P*_book against $12.67 and whether to write the three together again (18 `\todo` notes).
    - Done when: no `\todo` is left in either file.
-   - Status (8 Dec, evening): done, merged in pull requests #31 (appendix) and #32 (deck). Drafted by Claude, then edited at Ishaan Agrawal's request (the team's role in decisions, the read-through line). Every deck slide was rendered and read back with no overfull box. Two sentences in the appendix become true only later: that every proposal was confirmed (needs the three pending entries confirmed) and that each member read the report and deck in full (step 7).
+   - Status (8 Dec, evening): done, merged in pull requests #31 (appendix) and #32 (deck). Drafted by Claude, then edited at Ishaan Agrawal's request (the team's role in decisions, the read-through line). Every deck slide was rendered and read back with no overfull box. One sentence in the appendix becomes true only at step 7: that each member read the report and deck in full.
 5. Tue 8 Dec, start by 1 pm. Clean rebuild, on one Mac.
    - `python3.12 -m venv .venv`, `source .venv/bin/activate`, `pip install -r requirements.txt`, then `python run_all.py --clean`.
    - It takes about 1.5 to 2 hours (08 alone about 40 minutes); each script stops if one of its checks fails. Start it while steps 3 and 4 are under way: the text reads its numbers from macros, so it does not wait for the rebuild.
@@ -63,7 +63,7 @@ Updated Tue 8 Dec 2026, evening, after pull request #32.
      - compare the new `outputs/numbers.csv` with the one on `main`. No reported number should move beyond its standard error; Claude can write the comparison script.
      - fill "Expected runtime" in DECISIONS.md, "How to run", from `outputs/runs/run_all.json`.
    - Done when: every script ran, every check passed, and the rebuilt outputs are committed and merged.
-   - Status (8 Dec): done, merged in pull request #30. `run_all.py --clean` took about 55 minutes after two fixes: tests now run after the scripts with `--clean`, and `PROJECT_TOL` went from 1e-8 to 1e-6 for GLD's 2008 refit. "Expected runtime" is filled in DECISIONS.md. Its DECISIONS.md entry ("Step 5: clean rebuild in the pinned Python 3.12 environment") still awaits confirmation.
+   - Status (8 Dec): done, merged in pull request #30. `run_all.py --clean` took about 55 minutes after two fixes: tests now run after the scripts with `--clean`, and `PROJECT_TOL` went from 1e-8 to 1e-6 for GLD's 2008 refit. "Expected runtime" is filled in DECISIONS.md. Its DECISIONS.md entry was confirmed by Ishaan Agrawal on 8 Dec.
 6. Tue 8 Dec, evening. Build the PDFs: `python report/build.py --final` (needs MacTeX with `latexmk`).
    - It refuses any missing number, figure, table or `\todo`.
    - Done when: `report/report.pdf` and `slides/deck.pdf` build with no error.
@@ -369,11 +369,7 @@ Owners are not recorded from here on. Each row lists what it is still waiting fo
 ### Decisions still open, and what each blocks
 
 - Wonjun Jo confirmed every entry written up to 7 Dec 2026 (DECISIONS.md, "Team decisions on the open items").
-- Three entries from 8 Dec await a named member's confirmation. Each blocks step 6 only because the AI-use appendix says every proposal was confirmed:
-  - "The 2020 stress window bracketed by the holder rule: first in the money and European against the frozen rule (step 1)";
-  - "P* under other trading costs and risk aversions, for the advice section: fixed and retuned hedges (step 2)";
-  - "Step 5: clean rebuild in the pinned Python 3.12 environment".
-- To confirm one, change its Status line to "kept; confirmed by <name> on <date>" and commit.
+- Ishaan Agrawal confirmed the three entries from 8 Dec (steps 1, 2 and 5) on 8 Dec 2026. No entry is pending.
 
 ### Smaller items not on a task
 
