@@ -38,21 +38,23 @@
 %    whether to write again; then P*_book against $12.67 (handout section 7).
 \begin{frame}{Recommendation}
 \footnotesize
-\begin{tabularx}{\linewidth}{l X r r r r l}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}X r r r r >{\raggedright\arraybackslash}p{1.9cm}}
 \toprule
-Fund & Hedge & \SDW\ hedged / unhedged & \EC & $P$ & \Pstar & Write again? \\
+Fund & Hedge & \shortstack[r]{\SDW\\hedged / unhedged} & \EC & $P$ & \Pstar & Write again? \\
 \midrule
-VTI & \todo{one sentence} & \pn{VTI.hedged.SD_W} / \pn{VTI.unhedged.SD_W} & \pn{VTI.hedged.E_C} & \pn{VTI.P} & \pv{VTI.hedged.Pstar} & \todo{yes/no} \\
-GLD & \todo{one sentence} & \pn{GLD.hedged.SD_W} / \pn{GLD.unhedged.SD_W} & \pn{GLD.hedged.E_C} & \pn{GLD.P} & \pv{GLD.hedged.Pstar} & \todo{yes/no} \\
-XLK & \todo{one sentence} & \pn{XLK.hedged.SD_W} / \pn{XLK.unhedged.SD_W} & \pn{XLK.hedged.E_C} & \pn{XLK.P} & \pv{XLK.hedged.Pstar} & \todo{yes/no} \\
+VTI & Hold \pn{VTI.select.k} times the lattice delta, trading only when the position drifts more than \pn{VTI.select.w} from it. & \pn{VTI.hedged.SD_W} / \pn{VTI.unhedged.SD_W} & \pn{VTI.hedged.E_C} & \pn{VTI.P} & \pv{VTI.hedged.Pstar} & Yes \\
+GLD & Hold the lattice delta inside a Whalley--Wilmott band, $k = \pn{GLD.select.k}$. & \pn{GLD.hedged.SD_W} / \pn{GLD.unhedged.SD_W} & \pn{GLD.hedged.E_C} & \pn{GLD.P} & \pv{GLD.hedged.Pstar} & Yes \\
+XLK & Hold \pn{XLK.select.k} times the lattice delta, trading only when the position drifts more than \pn{XLK.select.w} from it. & \pn{XLK.hedged.SD_W} / \pn{XLK.unhedged.SD_W} & \pn{XLK.hedged.E_C} & \pn{XLK.P} & \pv{XLK.hedged.Pstar} & No, not at \pn{XLK.P} \\
 \midrule
-Book & \todo{each keeps its own hedge?} & \pn{book.SD_W} & & \pn{book.premium} & \pv{book.Pstar} & \todo{yes/no} \\
+Book & Each fund keeps its own hedge. & \pn{book.SD_W} & & \pn{book.premium} & \pv{book.Pstar} & Yes \\
 \bottomrule
 \end{tabularx}
 
-\medskip
-Dollars per contract; Monte Carlo standard errors in brackets. The premium covers the cost when
-$\Pstar \le P$.
+\smallskip
+Dollars per contract, Monte Carlo standard errors in brackets; the premium is enough when
+$\Pstar \le P$. XLK is short by \pv{XLK.hedged.L}, \pn{XLK.sens.L_z} standard errors. In the book,
+VTI's and GLD's margins cover it and the \pn{book.gap} that correlation adds.
 \end{frame}
 
 % 2. Data and model
@@ -68,23 +70,38 @@ $\Pstar \le P$.
   \pn{VTI.garch.uncond_vol_ann}\%, GLD \pn{GLD.garch.sigma1_ann}\% against
   \pn{GLD.garch.uncond_vol_ann}\%, XLK \pn{XLK.garch.sigma1_ann}\% against
   \pn{XLK.garch.uncond_vol_ann}\%.
-\item \todo{distributions, and the model's weak spot: its 1\% left tail is breached too often
-  for XLK}
+\item Distributions paid on projected ex-dates as a yield of the level: VTI
+  \pn{VTI.dist.annual_yield}\% and XLK \pn{XLK.dist.annual_yield}\% over the contract; GLD pays none.
+\item Weak spot, the left tail: on the 2021 to 2026 holdout the 1\% value at risk was breached on
+  \pn{XLK.holdout.left1_rate}\% of days for XLK and \pn{VTI.holdout.left1_rate}\% for VTI.
+  Filtered historical simulation, drawing each fund's own residuals, is the model-risk alternative.
 \end{itemize}
 \end{frame}
 
 % 3. Exercise rule and hedge design
 \begin{frame}{Exercise rule and hedge design}
-\small
+\footnotesize
+\centering
+\outfig{0.82\linewidth}{hedge_frontier.png}{cost against SD$(W)$ per candidate}
+\raggedright
 \begin{columns}[T]
-\column{0.48\linewidth}
+\column{0.49\linewidth}
 \begin{itemize}
-\item \todo{holder's rule: LSMC on the same model, frozen, the same for hedged and unhedged}
-\item \todo{candidates tried, and the chosen hedge per fund with its tuned parameter}
-\item \todo{why: the runner-up's $L$ is higher by \pv{VTI.select.dL_runner_up} (VTI), \dots}
+\item Holder: least-squares Monte Carlo on the same model, regressing on $I_t/K$ and volatility;
+  fitted on \pn{exercise.n_paths_fit} paths, frozen, and the same for hedged and unhedged.
+\item Tried: daily delta, fixed band, Whalley--Wilmott, Leland and scaled delta, with the delta
+  read at the current or the forecast average volatility. Tuned on \pn{hedge.n_paths_train} paths,
+  scored on \pn{hedge.n_paths_test} others.
 \end{itemize}
-\column{0.5\linewidth}
-\outfig{\linewidth}{hedge_frontier.png}{cost against SD$(W)$ per candidate}
+\column{0.49\linewidth}
+\begin{itemize}
+\item Chosen, all at the forecast average: VTI $\pn{VTI.select.k}\,\Delta$, band \pn{VTI.select.w};
+  GLD Whalley--Wilmott, $k = \pn{GLD.select.k}$; XLK $\pn{XLK.select.k}\,\Delta$, band
+  \pn{XLK.select.w}.
+\item The runner-up's $L$ is higher by \pv{VTI.select.dL_runner_up} (VTI) and
+  \pv{XLK.select.dL_runner_up} (XLK). For GLD the training paths could not separate the two, so
+  the simpler band stayed; the test paths favour the runner-up by about a cent.
+\end{itemize}
 \end{columns}
 \end{frame}
 
@@ -103,21 +120,43 @@ XLK & \pn{XLK.hedged.E_C} & \pn{XLK.hedged.SD_W} & \pn{XLK.hedged.Pstar_payoff} 
 
 \medskip
 Unhedged \SDW: VTI \pn{VTI.unhedged.SD_W}, GLD \pn{GLD.unhedged.SD_W}, XLK
-\pn{XLK.unhedged.SD_W}. \todo{one line: what the hedge removes and what it costs}
+\pn{XLK.unhedged.SD_W}. The hedge removes \pn{VTI.select.sd_cut_pct}\%, \pn{GLD.select.sd_cut_pct}\%
+and \pn{XLK.select.sd_cut_pct}\% of it for the costs \EC\ above. Daily delta would cost more than it
+removes: its $L$ is higher by \pv{VTI.select.dL_daily_delta}, \pv{GLD.select.dL_daily_delta} and
+\pv{XLK.select.dL_daily_delta}. XLK's payout and costs fit inside $P$; its shortfall is the risk left.
 \end{frame}
 
 % 5. Historical test
 \begin{frame}{Contracts written in the funds' past}
-\small
+\footnotesize
+A contract every \pn{backtest.step} trading days from 2002 to 2025 (\pn{VTI.backtest.n_contracts}
+VTI, \pn{GLD.backtest.n_contracts} GLD, \pn{XLK.backtest.n_contracts} XLK), on actual closes with
+cash at DTB3. The model, distributions, exercise rule and delta table are refitted each quarter on data to
+that date; the hedge's family, $k$ and $w$ come from 2026 and are in sample.
+
+\smallskip
 \begin{columns}[T]
-\column{0.42\linewidth}
+\column{0.5\linewidth}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r}
+\toprule
+Fund & Mean $X$ & SD $X$ & \shortstack[r]{SD $X$\\unhedged} & \shortstack[r]{Model\\SD$(W)$} \\
+\midrule
+VTI & \pv{VTI.backtest.mean_X} & \pn{VTI.backtest.sd_X} & \pn{VTI.backtest.sd_X_unhedged} & \pn{VTI.backtest.model_sd_W_avg} \\
+GLD & \pv{GLD.backtest.mean_X} & \pn{GLD.backtest.sd_X} & \pn{GLD.backtest.sd_X_unhedged} & \pn{GLD.backtest.model_sd_W_avg} \\
+XLK & \pv{XLK.backtest.mean_X} & \pn{XLK.backtest.sd_X} & \pn{XLK.backtest.sd_X_unhedged} & \pn{XLK.backtest.model_sd_W_avg} \\
+\bottomrule
+\end{tabular}
+
+\medskip
 \begin{itemize}
-\item \todo{design: trade dates, out-of-sample refits, cash at DTB3}
-\item Mean $X$: VTI \pv{VTI.backtest.mean_X}, GLD \pv{GLD.backtest.mean_X}, XLK
-  \pv{XLK.backtest.mean_X}
-\item \todo{realized SD of $X$ against the model's SD$(W)$}
+\item Mean $X$ is above $-P$ in every fund; block-bootstrap standard errors, with
+  \pn{GLD.backtest.n_blocks} to \pn{XLK.backtest.n_blocks} one-life blocks per fund.
+\item Realized SD of $X$ is close to the model's for VTI and GLD and below it for XLK.
+\item Hedging gains were negative in every fund: the short hedge paid the realized equity and gold
+  premia, which the model leaves out.
 \end{itemize}
-\column{0.56\linewidth}
+\column{0.48\linewidth}
 \outfig{\linewidth}{backtest_X.png}{realized $X$ by trade date}
 \end{columns}
 \end{frame}
@@ -126,11 +165,22 @@ Unhedged \SDW: VTI \pn{VTI.unhedged.SD_W}, GLD \pn{GLD.unhedged.SD_W}, XLK
 \begin{frame}{Limits and advice}
 \small
 \begin{itemize}
-\item \todo{the input that moves \Pstar\ most (starting volatility $\pm25\%$, model, exercise rule)}
-\item \todo{when not to rely on the hedge: overnight gaps, volatility outside the model, a better
-  holder}
-\item Book: \Pbook\ $=$ \pv{book.Pstar} against \pn{book.premium} received;
-  \todo{price as a book or one at a time}
+\item Starting volatility moves \Pstar\ most. At $+25\%$ it changes by
+  \pn{VTI.sens.dPstar_vol_up}, \pn{GLD.sens.dPstar_vol_up} and \pn{XLK.sens.dPstar_vol_up}, and GLD's
+  premium falls short; at $-25\%$ XLK's premium is enough. Plain filtered historical simulation
+  moves VTI's \Pstar\ by \pn{VTI.sens.dPstar_fhs_plain} and XLK's by \pn{XLK.sens.dPstar_fhs_plain}.
+  Monte Carlo error cannot flip a verdict.
+\item Do not rely on the hedge across a gap, or once volatility moves a quarter or more from the
+  forecast. If a one-day fall of 1.5 times the worst day on record were certain, \Pstar\ would be
+  \pn{VTI.sens.Pstar_gap}, \pn{GLD.sens.Pstar_gap} and \pn{XLK.sens.Pstar_gap}.
+\item A holder who exercises better than the model's rule costs more, and in a crash and rebound
+  the holder's rule matters as much as the hedge. Feb to Mar 2020, hedged book's mean $X$:
+  \pn{book.stress.2020.mean_X} under the frozen rule, \pn{book.stress.2020.mean_X_first_itm} if the
+  holder exercises at the first close in the money.
+\item Book: \Pbook\ $=$ \pv{book.Pstar} against \pn{book.premium} received. Price the three as a
+  book: correlation adds \pv{book.gap} to the three priced alone, \pn{book.cov.VTI_XLK} of it from
+  VTI and XLK. The verdict turns at $\gamma = \pv{book.sens.gamma_breakeven}$, close to the
+  handout's \pn{contract.gamma}.
 \end{itemize}
 \end{frame}
 
