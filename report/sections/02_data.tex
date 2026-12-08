@@ -22,11 +22,28 @@ XLK & \pn{data.XLK.first_date_year} & \pn{data.XLK.n_returns} & \pn{data.XLK.n_d
 \end{tabular}
 \end{table}
 
-The checks in \texttt{outputs/tables/data\_checks.csv} (\pn{data.checks.n} in all,
+The checks in \path{outputs/tables/data_checks.csv} (\pn{data.checks.n} in all,
 \pn{data.checks.n_fail} failed) cover the trading calendar, duplicates, outliers, the XLK split of
 December 2025, distributions against Yahoo's adjusted close, the price drop on each ex-date, a
 second source for the close, and DTB3. On 19 November 2026 DTB3 was
 \pn{data.DTB3.r_cc_at_cutoff}\% a year continuously compounded.
 
-\todo{One paragraph on what the checks found and what was kept, from DECISIONS.md, ``Data checks,
-and what was kept''.}
+Nothing was removed from the data. Against NYSE holiday rules, with the special closures since
+1998 such as 11 to 14 September 2001, no fund misses a trading day or has a row on a closure;
+there are no duplicate dates, blanks or non-positive closes, and the three funds share every date
+from 18 November 2004, GLD's first. The outliers in Table~\ref{tab:data} are daily returns above
+10\% or above six standard deviations of the previous 60 days, listed in
+\path{outputs/tables/data_outliers.csv}. They include October 2008, 16 March 2020 and 9 April
+2025, and they stay in because the put pays in that tail. Yahoo's Close is split-adjusted for
+VTI's 2-for-1 split of June 2008 and XLK's of December 2025: no daily move within five trading
+days of either split is anywhere near a split-sized jump, and XLK's dividends on both sides of its
+split are on one basis. Every ex-date in the VTI and XLK dividend files matches the step in
+Yahoo's Adj Close to Close ratio, so the files are on Close's split basis and a distribution
+credited as $\delta_t$ is not also folded into the price. GLD's Adj Close equals its Close on
+every row, as expected for a fund that holds bullion and pays nothing. On ex-dates the mean
+overnight return falls by about the dividend for both VTI and XLK. For XLK over its full history
+the test passes only narrowly, because of noisy opens in 2008, and comfortably since November
+2016. Yahoo's close agrees to the cent with FinancialContent and StockAnalysis on
+\pn{data.second_source_closes.rows_used} dates from October 2025 to 19 November 2026, including
+two of XLK's pre-split closes once halved; those dates say nothing about older history beyond what
+the split and dividend checks show.
