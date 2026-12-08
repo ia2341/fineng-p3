@@ -2,6 +2,82 @@
 
 Task board for parallel work, 5 to 9 Dec 2026. Claim a task by putting your name in its Owner cell, committing this file on its own, and pushing before you start, so two people never take the same task. Pick from wave 1 in priority order. When you finish, mark it done here in the same pull request as the code. From wave 3 on, the team splits the work among themselves and does not record owners here (Ishaan Agrawal, 7 Dec 2026).
 
+## Path to submission (read this first)
+
+Written 8 Dec 2026, 00:00, by Claude for Wonjun Jo, at the end of his session. Do these in order. Each step says who does it, how long it takes and when it is done. Put your name next to a step when you take it, commit TASKS.md on its own and push, so two people never take the same step.
+
+### Where things stand
+
+- `main` at pull request #19 has every analysis task done and merged: T1 to T17. Every number key the report expects is registered (`report/generated/missing_keys.txt` is empty), and 429 tests pass.
+- Every entry in DECISIONS.md is confirmed by a named team member. Nothing is marked proposed (entry "Team decisions on the open items", 7 Dec).
+- The numbers on `main` were made in Claude's workspace (Python 3.13) with the committed fits. Step 5's clean rebuild in the pinned Python 3.12 environment replaces them; only its outputs go into the report.
+- Headline results, to be re-read after step 5:
+  - VTI: P* 2.47 against P 3.20; premium enough.
+  - GLD: P* 2.45 against 3.04; premium enough.
+  - XLK: P* 6.51 against 6.43; short by 0.08, 5.9 SE.
+  - Book: P*_book 12.41 against $12.67; enough.
+- What remains is writing, the clean rebuild and the upload: 28 `\todo` notes in `report/sections/` and 18 in `slides/deck.tex`.
+
+### Steps
+
+1. Tue 8 Dec, morning. 2020 stress bracket, wanted by Wonjun Jo (DECISIONS.md, "The book in stressed windows").
+   - Who: Claude, on request; about 30 minutes, in its own branch.
+   - What: rerun the Feb to Mar 2020 window of `scripts/09_book.py` with a holder who exercises at the first in-the-money close, so the report shows both holder rules. Under the frozen rule the hedged book lost 18.4 against 0.0 unhedged, because the rule never exercised at the March trough.
+   - Done when: merged, with the result added to the stress entry in DECISIONS.md.
+2. Tue 8 Dec, morning. Optional: c and gamma sensitivities for the advice section (AGENTS.md, "Checks and uncertainty").
+   - Who: Claude, if the team wants it; about 30 minutes. Skip it if time is short; nothing else depends on it.
+3. Tue 8 Dec, morning to early afternoon. Write the report text: fill every `\todo` in `report/sections/`.
+   - Each note says what to write. Every number goes through `\pv{key}` or `\pn{key}`, never typed (keys in `report/README.md`, values in `outputs/numbers.csv`). Follow `tropes.md`.
+   - Suggested split (names to be filled in):
+     - Member A: `02_data.tex` (1 note), `03_model.tex` (2), `04_exercise.tex` (1).
+     - Member B: `05_hedge.tex` (4), `06_cost_risk.tex` (1), `07_premium.tex` (1), `08_evidence.tex` (3).
+     - Member C: `09_limits.tex` (1), `10_book.tex` (2), then `00_summary.tex` (9), written last.
+   - Points the text must make:
+     - T15's hedge design (family, k, w) is in sample; everything else in the past-contract test is out of sample. Quote n_blocks next to each SE.
+     - In history, hedging gains are negative in every fund, because a short-fund hedge pays the equity and gold premia.
+     - The gap stress and the stress windows are conditional, not probabilities.
+     - The 2020 window depends on the holder rule (step 1).
+     - Starting volatility moves P* most: plus or minus 25% flips GLD's and XLK's verdicts.
+     - Plain FHS raises VTI's and XLK's P* by about 1.25.
+     - The book hedge reported is each fund's own hedge; the anchored book hedge is advice only.
+   - Claude can draft any section on request, for a team member to review and edit.
+   - Done when: no `\todo` is left in the sections except the two `run report/build.py` notes, which the build fills.
+4. Tue 8 Dec, in parallel with step 3. AI-use appendix (`report/sections/appendix_ai.tex`) and the deck (`slides/deck.tex`).
+   - Appendix:
+     - what AI did, from `ai_notebook/` entries 01 to 23;
+     - how its output was checked: tests, identity checks, full-size reruns, every decision confirmed by a member;
+     - the material errors found: T16's wrong correlation check, two misdescriptions corrected before confirmation, conflict markers committed to `main` and repaired in #18, T14's grid-end check;
+     - that no decision was overruled.
+   - Deck: a title slide plus six, for 10 minutes. The first slide after the title gives, per fund, the hedge in one sentence, P* against P and whether to write the option again, and P*_book against $12.67 and whether to write the three together again (18 `\todo` notes).
+   - Done when: no `\todo` is left in either file.
+5. Tue 8 Dec, start by 1 pm. Clean rebuild, on one Mac.
+   - `python3.12 -m venv .venv`, `source .venv/bin/activate`, `pip install -r requirements.txt`, then `python run_all.py --clean`.
+   - It takes about 1.5 to 2 hours (08 alone about 40 minutes); each script stops if one of its checks fails. Start it while steps 3 and 4 are under way: the text reads its numbers from macros, so it does not wait for the rebuild.
+   - Then:
+     - compare the new `outputs/numbers.csv` with the one on `main`. No reported number should move beyond its standard error; Claude can write the comparison script.
+     - fill "Expected runtime" in DECISIONS.md, "How to run", from `outputs/runs/run_all.json`.
+   - Done when: every script ran, every check passed, and the rebuilt outputs are committed and merged.
+6. Tue 8 Dec, evening. Build the PDFs: `python report/build.py --final` (needs MacTeX with `latexmk`).
+   - It refuses any missing number, figure, table or `\todo`.
+   - Done when: `report/report.pdf` and `slides/deck.pdf` build with no error.
+7. Tue 8 Dec, evening. Review.
+   - Each member reads the report and the deck in full and checks that:
+     - every verdict sentence still holds with the rebuilt numbers;
+     - the in-sample labels are present;
+     - all three members are named.
+   - Rehearse the deck once against 10 minutes.
+   - Done when: all three members have signed off in the team chat.
+8. Tue 8 Dec, night. Freeze.
+   - Final commit on `main`, tagged `submission`.
+   - Done when: the tag is pushed.
+9. Wed 9 Dec, before 9:00 am. Upload to Canvas, one member for the team, naming all three members:
+   - the report PDF, with the AI-use appendix and the relevant `ai_notebook/` entries attached;
+   - the deck PDF;
+   - the code: a zip of the `submission` tag, with `DECISIONS.md` at the top and `data/raw/`.
+10. Wed 9 Dec, afternoon. If called to present, use the deck. AGENTS.md, "Questions to expect from the red team", lists the likely questions; each has an output file behind it.
+
+If time runs short, keep steps 3 to 9 and drop step 2, then step 1. Record any cut in DECISIONS.md.
+
 ## Rules
 
 - One task, one branch: `t<number>-<short-name>`, for example `t1-engine`. Pull `main` before you branch and again before you push.
