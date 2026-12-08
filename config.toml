@@ -312,6 +312,28 @@ simpler_within_se = 2.0  # AGENTS.md "Choosing a hedge": a simpler hedge within 
 complexity = ["unhedged", "daily_delta", "leland", "fixed_band", "whalley_wilmott", "scaled_target"]
 z_max = 3.0              # Monte Carlo checks pass when |z| <= z_max (full size only)
 
+[sensitivities]
+# T17: scripts/10_sensitivities.py, DECISIONS.md 2026-12-07 (proposed). Each fund's chosen hedge
+# (src.hedge_choice.load_chosen_policy) is fixed at 19 Nov 2026 and rerun, without retuning, when
+# one input changes. Base, starting-volatility, distribution, European and gap runs use the
+# n_paths("test") paths from rng("test", fund), the paths 07 reports on, so their differences
+# from the base P* are paired. FHS runs draw other kinds of random numbers and use their own
+# streams, so their differences carry independent-sample SEs.
+vol_scale_up = 1.25        # starting volatility sigma1 times 1.25 and times 0.75
+vol_scale_down = 0.75
+fhs_extra = 1701           # FHS: exercise rule refitted on n_paths("lsmc") FHS paths from
+                           # rng("lsmc", fund, extra), valued on n_paths("test") FHS paths from
+                           # rng("test", fund, extra); both FHS variants share these streams
+n_batches = 50             # batch-means SE of L on the base paths (4,000 paths per batch at full size)
+n_boot = 500               # bootstrap SE of L, resampling the base paths, from rng("bootstrap", fund)
+n_boot_quick = 100
+batch_ratio_tol = 0.30     # full size: stop if |SE_batch / SE_delta - 1| exceeds this (with 50
+                           # batches the batch SE itself is uncertain by about 10%)
+boot_ratio_tol = 0.15      # same for the bootstrap SE (500 draws: about 3%)
+gap_close = 10             # red-team stress: at close 10 (4 Dec 2026) every path takes one
+gap_multiple = 1.5         # close-to-close total return of 1.5 x the fund's worst historical day
+z_max = 3.0                # Monte Carlo checks pass when |z| <= z_max (full size only)
+
 [seeds]
 # One seed per path set. src/config.rng(purpose, fund) mixes in the fund index, so each
 # fund gets its own stream and every policy scored on a set sees the same paths.

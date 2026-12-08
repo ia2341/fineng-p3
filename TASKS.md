@@ -199,9 +199,15 @@ Owners are not recorded from here on. Each row lists what it is still waiting fo
 | T13 Fit and freeze the exercise rule | `scripts/06_exercise_rule.py`, `config.toml` `[exercise]`, `src/exercise.py` (loader only) | done, branch `t13-exercise-rule` |
 | T14 Hedge selection per fund (critical path) | `scripts/07_hedge_selection.py`, `src/hedge_choice.py` (new), `tests/test_hedge_choice.py`, `config.toml` `[hedge]` | done, branch `t14-hedge-selection` |
 | T15 Past-contract test, out of sample | `scripts/08_backtest.py` | open question 6 and T12's five past-contract entries (T14 done) |
+<<<<<<< HEAD
 | T16 book-hedge policy (the multi-asset no-trade region) | `src/book.py`, `tests/test_book.py` | done, branch `t16-book-hedge` |
 | T16 Book of three, hedge stage | `scripts/09_book.py` (below the marker) | done, branch `t16-book-hedge`; the t copula and the anchored book hedge await the team |
 | T17 Sensitivities and Monte Carlo error | `scripts/10_sensitivities.py` | the FHS variant decision before `F.sens.Pstar_fhs` (T14 done) |
+=======
+| T16 book-hedge policy (the multi-asset no-trade region) | `src/book.py`, `tests/test_book.py` | ready; T14's hedges are chosen, so its scale can be tuned |
+| T16 Book of three, hedge stage | `scripts/09_book.py` (below the marker) | the book-hedge policy above; the joint-model decision (T14's base case is ready) |
+| T17 Sensitivities and Monte Carlo error | `scripts/10_sensitivities.py`, `src/sensitivities.py` (new), `tests/test_sensitivities.py`, `config.toml` `[sensitivities]` | done, branch `t17-sensitivities`; the FHS headline follows the team's variant choice |
+>>>>>>> origin/main
 | Team answers: open questions 5 and 6, T12's five past-contract entries, the FHS variant, the book's joint model | DECISIONS.md, AGENTS.md | ready (team decisions, no code) |
 | T18 part 1: draft the sections whose numbers exist (contract, data checks, model and distributions) and the AI-use statement | `report/sections/01_contract.tex` to `03_model.tex`, `report/sections/appendix_ai.tex` | ready; the model-risk paragraph waits for the FHS variant |
 | T18 part 2: the remaining text, the deck, clean rebuild, submit | `report/`, `slides/`, everyone | T13 to T17; every pending DECISIONS.md entry confirmed |
@@ -245,6 +251,33 @@ Owners are not recorded from here on. Each row lists what it is still waiting fo
     - Tables: `book_copula_choice`, `book_hedge_train`, `book_results` (full precision), `book_report` (printable), `book_checks`, `book_stress`, `book_stress_report`.
     - Follow-ups: T18 can fill `10_book.tex` from `book_report.csv` and `book_stress_report.csv`; the table's `\pv{book.Pstar}` and the cov rows have their keys. The 2020 stress window turns on the holder rule (no exercise at the trough; see DECISIONS.md): bracket it with a first-in-the-money or European holder before the limits section quotes it. The team decides on the t copula, on whether the anchored hedge may be reported as the book hedge, and on setting `joint_model` to match.
 - T17: starting volatility up and down 25%, FHS, European exercise, distributions times 0.5 and 1.5, and the Monte Carlo error on P* - P. Proposed addition: a one-day gap larger than any in each fund's history (red-team question; item 5). On plain FHS paths `GarchAverageVol` assumes GJR-t persistence; refit the exercise rule on FHS `lsmc` paths.
+  - Status: done in branch `t17-sensitivities` (Claude, AI notebook session 20; four DECISIONS.md entries dated 2026-12-07, all proposed). `scripts/10_sensitivities.py` reruns each fund's chosen hedge, without retuning, under:
+    - starting volatility x 1.25 and x 0.75;
+    - FHS, with matched persistence and plain, the exercise rule refitted on FHS paths;
+    - European exercise;
+    - distributions x 0.5 and x 1.5;
+    - a one-day gap of 1.5 x the worst historical day at close 10.
+
+    Every run but FHS shares the base run's innovations (paired SEs). The script cross-checks the SE of L by batch means and bootstrap, and stops at full size if a check fails. Full-size run: 4.5 minutes and 2.2 GB peak in Claude's workspace.
+    - Number keys, per fund F:
+      - `F.sens.{Pstar, dPstar}_{vol_up, vol_down, fhs, fhs_plain, european, gap}`, and for VTI and XLK `_{dist_half, dist_up}`, each with an SE (paired, or independent for FHS);
+      - `F.sens.dPstar_fhs_rule` and `F.sens.dPstar_fhs_plain_rule`;
+      - `F.sens.{sigma1_ann, worst_day_pct, gap_return_pct, mc_se_L_delta, mc_se_L_batch, mc_se_L_boot, L_z}`;
+      - also `sens.{n_paths, n_paths_fhs_fit, vol_scale_up, vol_scale_down, gap_close}`.
+    - Tables (each with a `_quick` twin):
+      - `outputs/tables/sensitivities.csv`: every run at full precision, with the unhedged book, option value, exercise shares, clamp share and bad draws;
+      - `sensitivities_<fund>_report.csv`: printable, no commas in cells;
+      - `sensitivities_mc_error.csv`;
+      - `sensitivities_checks.csv`.
+    - Figure: `outputs/figures/sensitivities.png`, P* per run with 2-SE bars against P, per fund.
+    - What other tasks can call: `src.sensitivities` (`paired_diff`, `independent_diff`, `batch_means_se_L`, `bootstrap_se_L`, `worst_day`, `simulate_paths_with_gap`).
+    - Follow-ups for T18:
+      - `09_limits.tex`'s table has every key it uses. It can also quote `F.sens.Pstar_fhs_plain`, `F.sens.Pstar_gap` with `F.sens.gap_return_pct`, and `F.sens.L_z` for "could Monte Carlo error flip the verdict".
+      - `\outtable{sensitivities_<fund>_report}{...}` prints the per-fund table. The figure can go next to the limits table.
+      - The FHS row's caption should say which variant it is, once the team chooses (open decision). The rule was refitted for FHS and kept frozen elsewhere.
+      - The gap row is a conditional stress, not a model probability; say so where it is quoted.
+      - The base P* must equal `F.hedged.Pstar`. The script checks this, so rerun 10 after any rerun of 06 or 07.
+    - Not done: retuning the hedge under each change; refitting the exercise rule for the volatility and distribution runs; c and gamma sensitivities for the advice section (AGENTS.md lists them).
 - T18 part 1: the `\todo` notes in `02_data.tex` and `03_model.tex` and the AI-use statement need only numbers already registered (data checks, GARCH fits, holdout, distribution schedule) and the notebook. Write the model-risk paragraph once the FHS variant is chosen.
 - T18 part 2: the rest of the 26 `\todo` notes in the report and the 19 in the deck; the AI-use statement; "Expected runtime" in DECISIONS.md; `run_all.py --clean`, then `report/build.py --final` on a Mac with MacTeX; upload naming all three members.
 
