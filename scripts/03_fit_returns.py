@@ -24,6 +24,7 @@ Reads:  data/raw/<FUND>.csv, "<FUND> dividends.csv" (through src.data), cut at 1
 Writes: outputs/tables/garch_fits.csv            final fits with standard errors and holdout scores
         outputs/tables/return_model_holdout.csv  holdout scores per fund, window and model
         outputs/tables/return_model_refits.csv   parameters of every holdout refit
+        outputs/tables/return_model_holdout_report.csv  printable holdout comparisons, "gain (t)"
         outputs/figures/returns_qq_holdout.png, returns_qq_insample.png, returns_condvol.png
         outputs/runs/03_fit_returns_run.json, outputs/numbers/03_fit_returns.csv
 Seeds:  none (maximum likelihood is deterministic)
@@ -61,6 +62,12 @@ MODELS = PARAMETRIC + ["fhs_gjr_t"]
 BASE = "gjr_t"
 FITS_TABLE = "outputs/tables/garch_fits.csv"
 HOLDOUT_TABLE = "outputs/tables/return_model_holdout.csv"
+# the alternatives gjr_t is compared with in the report, with their printed labels
+ALTERNATIVES = {"const_normal": "Constant volatility normal", "const_t": "Constant volatility t",
+                "garch_t": "Symmetric GARCH-t", "gjr_normal": "GJR-GARCH normal errors",
+                "fhs_gjr_t": "Filtered historical simulation"}
+WINDOW_LABELS = {"10y": "Last 10 years", "from2003": "XLK from 2003"}
+WINDOW_DESC = {"10y": "the last 10 years before each refit", "from2003": "returns from 2003"}
 
 
 def windows_for(fund: str) -> list[str]:
@@ -162,6 +169,69 @@ def score(fund: str, preds, blocks) -> tuple[pd.DataFrame, dict]:
         tab.loc[(tab["window"] == w) & (tab["model"] == BASE), "t_vs_full_window"] = \
             float(d.mean() / se) if se > 0 else float("nan")
     return tab, {"resid": resid, "dates": dates}
+
+
+def holdout_comparisons(hold: pd.DataFrame, fund: str, window: str) -> list[tuple[str, float, float]]:
+    """(name, gain, t) for gjr_t on `window` against each alternative model on the same window,
+    then for gjr_t on full history against gjr_t on each shorter window.
+
+    gain is a total holdout log-likelihood difference and t its Newey-West t-statistic, both signed
+    so that a positive value means the base case (gjr_t, full history) scored higher. They are read
+    from the holdout table: gain = total_ll(gjr_t) - total_ll(m), t = -t_vs_gjr_t(m); for a window w,
+    gain = total_ll(full) - total_ll(w), t = -t_vs_full_window(w), since that column is w minus full.
+    """
+    h = hold[hold["fund"] == fund]
+    hw = h[h["window"] == window].set_index("model")
+    out = [(m, hw.loc[BASE, "total_ll"] - hw.loc[m, "total_ll"], -hw.loc[m, "t_vs_gjr_t"])
+           for m in ALTERNATIVES]
+    wins = windows_for(fund)
+    assert wins[0] == "full", "t_vs_full_window compares each window with full history"
+    hb = h[h["model"] == BASE].set_index("window")
+    out += [(w, hb.loc["full", "total_ll"] - hb.loc[w, "total_ll"], -hb.loc[w, "t_vs_full_window"])
+            for w in wins[1:]]
+    return out
+
+
+def register_holdout_comparisons(run, hold: pd.DataFrame, f: str, w: str) -> None:
+    """Register F.holdout.ll_gain_vs_<m> and F.holdout.t_vs_<m> for every row of holdout_comparisons.
+
+    ll_gain_vs_const_normal is registered in main() (with fmt .0f, its original form) and not here.
+    """
+    for m, gain, t in holdout_comparisons(hold, f, w):
+        if m in ALTERNATIVES:
+            if m != "const_normal":
+                run.number(f"{f}.holdout.ll_gain_vs_{m}", gain, fmt=".1f", unit="log-likelihood",
+                           desc=f"{f}: holdout log-likelihood of gjr_t minus {m} ({ALTERNATIVES[m]}), "
+                                f"{w} window; positive means gjr_t scored higher",
+                           source=HOLDOUT_TABLE)
+            run.number(f"{f}.holdout.t_vs_{m}", t, fmt=".1f", unit="",
+                       desc=f"{f}: Newey-West t-statistic (5 lags) of the daily holdout log-likelihood "
+                            f"gain of gjr_t over {m} ({ALTERNATIVES[m]}), {w} window; positive means "
+                            f"gjr_t scored higher", source=HOLDOUT_TABLE)
+        else:
+            run.number(f"{f}.holdout.ll_gain_vs_{m}", gain, fmt=".1f", unit="log-likelihood",
+                       desc=f"{f}: holdout log-likelihood of gjr_t fitted on full history minus "
+                            f"gjr_t fitted on {WINDOW_DESC[m]} (positive means full "
+                            f"history scored higher)", source=HOLDOUT_TABLE)
+            run.number(f"{f}.holdout.t_vs_{m}", t, fmt=".1f", unit="",
+                       desc=f"{f}: Newey-West t-statistic (5 lags) of the daily holdout log-likelihood "
+                            f"gain of full history over {WINDOW_DESC[m]} for gjr_t "
+                            f"(minus t_vs_full_window; positive means full history scored higher)",
+                       source=HOLDOUT_TABLE)
+
+
+def holdout_report(hold: pd.DataFrame) -> pd.DataFrame:
+    """Printable holdout comparison: one row per alternative, one column per fund, cells 'gain (t)'."""
+    rows = {}
+    for f in FUNDS:
+        for m, gain, t in holdout_comparisons(hold, f, RC["window"][f]):
+            label = ALTERNATIVES.get(m) or WINDOW_LABELS[m]
+            rows.setdefault(label, {})[f] = f"{gain:.1f} ({t:.1f})"
+    order = list(ALTERNATIVES.values()) + [WINDOW_LABELS[w] for w in WINDOW_LABELS
+                                           if any(w in windows_for(f) for f in FUNDS)]
+    tab = pd.DataFrame([{"Alternative": k, **{f: rows[k].get(f, "") for f in FUNDS}} for k in order])
+    assert not tab.apply(lambda c: c.astype(str).str.contains(",")).any().any()
+    return tab
 
 
 def qq_panel(ax, z, nu, title):
@@ -309,6 +379,8 @@ def main() -> None:
                        desc=f"{f}: share of holdout days below the gjr_t 1% VaR", source=HOLDOUT_TABLE)
             run.number(f"{f}.holdout.n", h.loc[BASE, "n"], fmt=".0f", unit="days",
                        desc=f"{f}: one-step-ahead forecasts in the holdout", source=HOLDOUT_TABLE)
+            register_holdout_comparisons(run, hold, f, w)
+        run.save_table(holdout_report(hold), "return_model_holdout_report")
 
         with pd.option_context("display.width", 220, "display.max_columns", 30):
             show = ["fund", "window", "model", "mean_ll", "diff_vs_gjr_t", "t_vs_gjr_t", "t_vs_full_window",
