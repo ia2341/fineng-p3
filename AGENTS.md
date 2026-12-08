@@ -32,7 +32,11 @@ Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 19 (T14: hedge selec
     - GLD: Whalley-Wilmott band, k 1. P* 2.45 (0.007) against 3.04.
     - XLK: scaled delta, k 1.1, band 0.08. P* 6.51 (0.014) against 6.43, short by 0.08.
     - The hedges remove 55% to 67% of the unhedged SD(W). Daily delta loses 0.88 to 1.14 in L to them, almost all in costs.
+<<<<<<< HEAD
+  - Book of three (T16, proposed; `scripts/09_book.py`, branch `t16-book-hedge`): the t copula beats the Gaussian on the 2021 to 2026 holdout (+33.7 log-likelihood, SE 10.5). With each fund's own T14 hedge, P*_book is 12.41 (SE 0.03) against $12.67; the book costs 0.99 more than the three priced alone, 0.84 of it from VTI-XLK. The anchored book hedge (lam 0.5) lowers it to 12.36 (paired -0.046, SE 0.005); the plan's covariance penalty loses by 0.19. Stress windows: 2008 mean X_book -20.2 hedged against -32.5 unhedged; Feb to Mar 2020 -18.4 against 0.0, because the frozen rule never exercised at the trough and every contract knocked out in the rebound.
+=======
   - Sensitivities (T17, proposed; `scripts/10_sensitivities.py`, branch `t17-sensitivities`): the chosen hedges are rerun without retuning under starting volatility +-25%, FHS (matched and plain), European exercise, distributions x 0.5 and x 1.5, and a one-day gap of 1.5 x the worst historical day. Paired SEs everywhere but FHS. The batch-means and bootstrap SEs of L agree with the delta method. Starting volatility moves P* most: +-25% moves it by about 0.45 (VTI), 0.83 (GLD) and 1.3 (XLK), enough to flip GLD's verdict (short by 0.28) and XLK's (enough by 1.28). Plain FHS raises VTI's and XLK's P* by 1.2 to 1.3; matched FHS moves P* by 0.22 or less. The one-day gap stress adds 7 to 11.5. Monte Carlo error cannot flip any verdict (|L| / SE 92, 88 and 5.9).
+>>>>>>> origin/main
   - 44 number keys await T15 to T17 (`report/README.md`, `report/generated/missing_keys.txt`).
 
 ### Left to do, in order
