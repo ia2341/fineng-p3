@@ -24,7 +24,10 @@ Hedge stage (below the marker, T16): the copula choice (Gaussian against t, by h
 log-likelihood), the base case (each fund's chosen T14 hedge on joint paths), the book hedges
 across the three funds tuned on training paths, the book under the chosen joint model and each
 sensitivity model on test paths, the book identity, and the stress windows through the T12
-harness. Its own comment block lists its outputs; it stops at full size if a check fails.
+harness. Each stress window runs under three holder rules: the frozen LSMC rule (the base, as
+everywhere else), exercise at the first in-the-money close, and European exercise; the same
+ending serves the chosen hedges and no hedge. Its own comment block lists its outputs; it stops
+at full size if a check fails.
 
 Reads:  data/raw/<FUND>.csv and the dividend files through src.data (cut at 19 Nov 2026);
         outputs/tables/garch_fits.csv (03_fit_returns); config.toml [book]
@@ -421,7 +424,12 @@ def main() -> None:
 #    each sensitivity model; the book identity P*_book = sum P*_i + gamma sum Cov(W_i, W_j),
 #    checked to rounding, with every term's SE.
 # D. Stress windows: past contracts traded in 2008 and in Feb to Mar 2020 through the T12
-#    harness (src.backtest), each fund with its chosen hedge, GJR-GARCH-t refitted quarterly.
+#    harness (src.backtest), each fund with its chosen hedge and no hedge, GJR-GARCH-t refitted
+#    quarterly. Every window runs under three holder rules (STRESS_HOLDERS, the table's holder
+#    column): base = the frozen LSMC rule (book.stress.<w>.mean_X, worst_X, worst_pct),
+#    first_itm = exercise at the first close with I_t < K while alive (src.exercise.
+#    FirstInTheMoneyRule), european = exercise only at N. One ending per holder serves the hedged
+#    and the unhedged book; only the ending changes, the hedge policies are the same.
 #
 # Writes: outputs/tables/book_copula_choice, book_hedge_train, book_results, book_report,
 #         book_checks, book_stress, book_stress_report (each [_quick].csv)
@@ -434,7 +442,7 @@ import time  # noqa: E402
 from src import backtest as BT  # noqa: E402
 from src.config import CONTRACT, PATHS, fund  # noqa: E402
 from src.engine import influence_L, run_account  # noqa: E402
-from src.exercise import load_frozen_rule  # noqa: E402
+from src.exercise import EuropeanRule, FirstInTheMoneyRule, knockout_time, load_frozen_rule  # noqa: E402
 from src.hedge_choice import load_chosen_spec  # noqa: E402
 from src.lattice import load_target  # noqa: E402
 from src.models import fit_gjr  # noqa: E402
@@ -1010,73 +1018,170 @@ def load_fund_returns(f: str) -> pd.Series:
     return df.set_index("date")["total_ret"].dropna()
 
 
+# The holder rules each stress window runs under. "base" is the frozen LSMC rule (06), the rule
+# behind every other number; the other two bracket it. Each ends a contract once, and the same
+# ending serves the chosen hedges and no hedge (AGENTS.md, Hard rules).
+STRESS_HOLDERS = {
+    "base": "frozen LSMC",
+    "first_itm": "first in the money",
+    "european": "European",
+}
+STRESS_COMPARE = ["mean_X_book", "min_X_book", "max_X_book", "worst_model_percentile",
+                  "share_below_model_1pct"] + [f"{k}_{f}" for f in FUNDS for k in
+                                               ("mean_X", "min_X", "mean_payoff", "mean_gains", "mean_costs",
+                                                "knocked_out", "exercised")]
+
+
+def _stress_rule(book: Book, holder: str, f: str):
+    if holder == "base":
+        return book.rules[f]
+    if holder == "first_itm":
+        return FirstInTheMoneyRule()
+    if holder == "european":
+        return EuropeanRule()
+    raise ValueError(f"unknown holder {holder!r}")
+
+
+def _holder_violations(holder: str, paths, ending, B: float, K: float) -> int:
+    """Contracts whose ending breaks the holder's definition (0 expected). first_itm: every
+    exercise pays K - I_tau > 0 and no alive close before tau was in the money; european: every
+    exercise is at N; both: tau is the knock-out close wherever the barrier came first."""
+    I, N = paths.I, paths.N
+    cols = np.arange(paths.n)
+    ko = knockout_time(I, B)
+    bad = (ending.knocked_out & (ending.tau != ko)) | ((ko <= N) & (ending.tau > ko))
+    if holder == "first_itm":
+        bad |= ending.exercised & ~(I[ending.tau, cols] < K)
+        t = np.arange(N + 1)[:, None]
+        early_itm = ((t >= 1) & (t < ending.tau[None, :]) & (I < K)).any(axis=0)
+        bad |= early_itm
+    elif holder == "european":
+        bad |= ending.exercised & (ending.tau != N)
+    return int(bad.sum())
+
+
+def _previous_base_rows() -> tuple[pd.DataFrame | None, bool]:
+    """The stress table already on disk, if any, and whether it predates the holder column
+    (written before the holder bracket was added, 8 Dec 2026)."""
+    path = PATHS["tables"] / f"{H_TABLES['stress']}.csv"
+    if not path.exists():
+        return None, False
+    prev = pd.read_csv(path)
+    legacy = "holder" not in prev.columns
+    if not legacy:
+        prev = prev[prev["holder"] == "base"]
+    return prev, legacy
+
+
 def stress_stage(run, book: Book, Xb_model: np.ndarray, checks: list) -> pd.DataFrame:
     full, pretty = [], []
     caches = {f: {} for f in FUNDS}
     q01 = float(np.quantile(Xb_model, 0.01))
+    prev, prev_legacy = _previous_base_rows()
     for w in SET["stress_windows"]:
         lo, hi = np.datetime64(w["start"], "D"), np.datetime64(w["end"], "D")
-        per_fund, per_unh, info = {}, {}, {}
         dates = None
         for f in FUNDS:
             td = BT.past_trade_dates(f)
             td = td[(td >= lo) & (td <= hi)]
             dates = td if dates is None else np.intersect1d(dates, td)
+        per = {h: ({}, {}) for h in STRESS_HOLDERS}         # holder -> (chosen hedges, no hedge)
+        info, viol = {}, {h: {} for h in STRESS_HOLDERS}
         for f in FUNDS:
             cs = BT.build_contracts(f, dates)
             cs = BT.attach_sigma(cs, _params_for(f, caches[f]))
             tm = book.terms[f]
-            rule, target, spec = book.rules[f], book.targets[f], book.specs[f]
-            ending = rule.end(cs.paths, tm["B"], tm["K"])
-            H = np.zeros_like(cs.paths.I)
+            target, spec = book.targets[f], book.specs[f]
             refit = BT.refit_dates(f, cs.trade_dates)
-            for d in np.unique(refit):
-                cols = np.flatnonzero(refit == d)
-                sub = cs.subset(cols)
-                pol = spec.policy(caches[f][d])
-                end_sub = type(ending)(ending.tau[cols], ending.knocked_out[cols], ending.exercised[cols])
-                H[:, cols] = pol.positions(sub.paths, end_sub, target)
-            per_fund[f] = BT.evaluate(cs, H, ending, tm["P"], tm["K"], tm["c"])
-            per_unh[f] = BT.evaluate(cs, np.zeros_like(H), ending, tm["P"], tm["K"], tm["c"])
+            for holder in STRESS_HOLDERS:
+                ending = _stress_rule(book, holder, f).end(cs.paths, tm["B"], tm["K"])
+                viol[holder][f] = _holder_violations(holder, cs.paths, ending, tm["B"], tm["K"])
+                H = np.zeros_like(cs.paths.I)
+                for d in np.unique(refit):
+                    cols = np.flatnonzero(refit == d)
+                    sub = cs.subset(cols)
+                    pol = spec.policy(caches[f][d])
+                    end_sub = type(ending)(ending.tau[cols], ending.knocked_out[cols], ending.exercised[cols])
+                    H[:, cols] = pol.positions(sub.paths, end_sub, target)
+                per[holder][0][f] = BT.evaluate(cs, H, ending, tm["P"], tm["K"], tm["c"])
+                per[holder][1][f] = BT.evaluate(cs, np.zeros_like(H), ending, tm["P"], tm["K"], tm["c"])
             info[f] = {"in_sample": bool(cs.info["in_sample"].any()), "refits": len(np.unique(refit)),
                        "persistence": max(p.alpha + p.asym / 2 + p.beta for d0, p in caches[f].items()
                                           if d0 in set(refit))}
-        for pol_name, tabs in (("chosen hedges", per_fund), ("no hedge", per_unh)):
-            X = {f: tabs[f]["X"].to_numpy() for f in FUNDS}
-            Xb = sum(X.values())
-            j = int(np.argmin(Xb))
-            pct = float(np.mean(Xb_model <= Xb[j]))
-            row = {"window": w["name"], "hedge": pol_name, "first_trade": str(dates[0]), "last_trade": str(dates[-1]),
-                   "contracts": len(dates), "mean_X_book": float(Xb.mean()), "min_X_book": float(Xb.min()),
-                   "max_X_book": float(Xb.max()), "worst_trade_date": str(dates[j]),
-                   "worst_model_percentile": pct, "share_below_model_1pct": float(np.mean(Xb <= q01)),
-                   "model_1pct_X_book": q01}
-            for f in FUNDS:
-                t = tabs[f]
-                row.update({f"mean_X_{f}": float(t["X"].mean()), f"min_X_{f}": float(t["X"].min()),
-                            f"mean_payoff_{f}": float(t["payoff_disc"].mean()),
-                            f"mean_gains_{f}": float(t["gains_disc"].mean()), f"mean_costs_{f}": float(t["C_disc"].mean()),
-                            f"knocked_out_{f}": float(t["knocked_out"].mean()), f"exercised_{f}": float(t["exercised"].mean()),
-                            f"refits_{f}": info[f]["refits"], f"max_persistence_{f}": info[f]["persistence"]})
-            full.append(row)
-            pretty.append({"Window": f"{w['name']} ({len(dates)} trade dates)", "Hedge": pol_name,
-                           "Mean X book": f"{Xb.mean():.2f}", "Worst X book": f"{Xb.min():.2f}",
-                           "Best X book": f"{Xb.max():.2f}",
-                           "Mean X VTI / GLD / XLK": " / ".join(f"{X[f].mean():.2f}" for f in FUNDS),
-                           "Model share at or below worst": f"{100 * pct:.2f}%",
-                           "Knocked out VTI / GLD / XLK": " / ".join(f"{100 * tabs[f]['knocked_out'].mean():.0f}%" for f in FUNDS)})
+        for holder, holder_label in STRESS_HOLDERS.items():
+            for pol_name, tabs in (("chosen hedges", per[holder][0]), ("no hedge", per[holder][1])):
+                X = {f: tabs[f]["X"].to_numpy() for f in FUNDS}
+                Xb = sum(X.values())
+                j = int(np.argmin(Xb))
+                pct = float(np.mean(Xb_model <= Xb[j]))
+                row = {"window": w["name"], "holder": holder, "hedge": pol_name, "first_trade": str(dates[0]),
+                       "last_trade": str(dates[-1]),
+                       "contracts": len(dates), "mean_X_book": float(Xb.mean()), "min_X_book": float(Xb.min()),
+                       "max_X_book": float(Xb.max()), "worst_trade_date": str(dates[j]),
+                       "worst_model_percentile": pct, "share_below_model_1pct": float(np.mean(Xb <= q01)),
+                       "model_1pct_X_book": q01}
+                for f in FUNDS:
+                    t = tabs[f]
+                    row.update({f"mean_X_{f}": float(t["X"].mean()), f"min_X_{f}": float(t["X"].min()),
+                                f"mean_payoff_{f}": float(t["payoff_disc"].mean()),
+                                f"mean_gains_{f}": float(t["gains_disc"].mean()),
+                                f"mean_costs_{f}": float(t["C_disc"].mean()),
+                                f"knocked_out_{f}": float(t["knocked_out"].mean()),
+                                f"exercised_{f}": float(t["exercised"].mean()),
+                                f"refits_{f}": info[f]["refits"], f"max_persistence_{f}": info[f]["persistence"]})
+                row["exercised_book"] = float(np.mean(np.concatenate([tabs[f]["exercised"].to_numpy()
+                                                                      for f in FUNDS])))
+                full.append(row)
+                pretty.append({"Window": f"{w['name']} ({len(dates)} trade dates)", "Holder": holder_label,
+                               "Hedge": pol_name,
+                               "Mean X book": f"{Xb.mean():.2f}", "Worst X book": f"{Xb.min():.2f}",
+                               "Best X book": f"{Xb.max():.2f}",
+                               "Mean X VTI / GLD / XLK": " / ".join(f"{X[f].mean():.2f}" for f in FUNDS),
+                               "Model share at or below worst": f"{100 * pct:.2f}%",
+                               "Exercised VTI / GLD / XLK": " / ".join(f"{100 * tabs[f]['exercised'].mean():.0f}%"
+                                                                      for f in FUNDS),
+                               "Knocked out VTI / GLD / XLK": " / ".join(f"{100 * tabs[f]['knocked_out'].mean():.0f}%"
+                                                                        for f in FUNDS)})
         for f in FUNDS:
             hcheck(checks, f"stress_out_of_sample_params_{f}", float(info[f]["in_sample"]), 0.0,
                    not info[f]["in_sample"], "GJR-GARCH-t parameters fitted on data up to each trade date",
                    where=w["name"])
-    note = ("In-sample elements: the exercise rule and the hedge parameters were fitted on the 2026 model "
-            "(data to 19 Nov 2026) and the delta table uses the 2026 calendar rate and distributions. "
-            "Out of sample: GJR-GARCH-t refitted at the last quarter end on or before each trade date. "
-            "X = W - P per contract in USD with W discounted at DTB3; contracts in a window overlap so "
-            "they are close to one outcome and carry no standard error. Model share at or below worst: share "
-            "of the model's X_book (hedge_joint_model base case on the test paths) at or below the worst "
-            "realized X_book. X excludes the premium: the premium covered a contract when X >= -P")
+        for holder in STRESS_HOLDERS:
+            for f in FUNDS:
+                n_bad = viol[holder][f]
+                hcheck(checks, f"stress_holder_{holder}_ending_{f}", float(n_bad), 0.0, n_bad == 0,
+                       "contracts whose ending breaks the holder rule's definition (knock-out at the first "
+                       "close at or above B; first_itm: exercised at the first alive close below K; "
+                       "european: exercised only at N)", where=w["name"])
     tab = pd.DataFrame(full)
+    # the base-holder rows against the table written before the holder bracket (8 Dec 2026):
+    # identical inputs must give identical rows; once the table carries the holder column the
+    # difference is only reported, since a later change upstream may move it legitimately
+    if prev is not None:
+        diffs = []
+        for _, r in tab[tab["holder"] == "base"].iterrows():
+            m = prev[(prev["window"] == r["window"]) & (prev["hedge"] == r["hedge"])]
+            if len(m) != 1:
+                diffs.append(np.inf)
+                continue
+            diffs += [abs(float(r[c]) - float(m.iloc[0][c])) for c in STRESS_COMPARE if c in m.columns]
+        dmax = float(max(diffs)) if diffs else float("nan")
+        hcheck(checks, "stress_base_rows_match_previous_table", dmax, 1e-9,
+               (dmax <= 1e-9) if prev_legacy else None,
+               "largest absolute difference of the base-holder rows from the table on disk before this run "
+               "(pass or fail only against the table written before the holder column existed)")
+    note = ("Holder: each window is run under three exercise rules and the same ending is used for the chosen "
+            "hedges and for no hedge. frozen LSMC (base) is the rule 06_exercise_rule.py fitted on the 2026 model "
+            "(data to 19 Nov 2026) and behind every other number; first in the money exercises at the first close "
+            "with I_t < K while alive; European exercises only at N if in the money. Every holder is knocked out "
+            "at the first close with I_t >= B. In-sample elements: the base exercise rule and the hedge "
+            "parameters were fitted on the 2026 model and the delta table uses the 2026 calendar rate and "
+            "distributions. Out of sample: GJR-GARCH-t refitted at the last quarter end on or before each trade "
+            "date. X = W - P per contract in USD with W discounted at DTB3; contracts in a window overlap so "
+            "they are close to one outcome and carry no standard error. Model share at or below worst: share "
+            "of the model's X_book (hedge_joint_model base case on the test paths with the frozen LSMC rule "
+            "for every holder row) at or below the worst realized X_book. X excludes the premium: the premium "
+            "covered a contract when X >= -P")
     tab["note"] = note
     run.save_table(tab, H_TABLES["stress"])
     pr = pd.DataFrame(pretty)
@@ -1085,17 +1190,38 @@ def stress_stage(run, book: Book, Xb_model: np.ndarray, checks: list) -> pd.Data
     run.note(note)
     S = hsrc("stress")
     for r in full:
-        if r["hedge"] != "chosen hedges":
-            continue
         tag = "2008" if r["window"].startswith("2008") else "2020"
-        run.number(f"book.stress.{tag}.mean_X", r["mean_X_book"], fmt=".2f", unit="USD", source=S,
-                   desc=f"Mean realized X of the book, past contracts traded {r['first_trade']} to {r['last_trade']} "
-                        f"({r['contracts']}), each fund with its chosen hedge (overlapping contracts: no SE)")
-        run.number(f"book.stress.{tag}.worst_X", r["min_X_book"], fmt=".2f", unit="USD", source=S,
-                   desc=f"Worst realized X of the book among those contracts (traded {r['worst_trade_date']})")
-        run.number(f"book.stress.{tag}.worst_pct", 100 * r["worst_model_percentile"], fmt=".2f", unit="percent",
-                   source=S, desc="Percentile of that worst X in the model's distribution of X_book (base case)")
-    print(pr.to_string(index=False))
+        span = f"past contracts traded {r['first_trade']} to {r['last_trade']} ({r['contracts']})"
+        holder, label = r["holder"], STRESS_HOLDERS[r["holder"]]
+        if r["hedge"] == "chosen hedges" and holder == "base":
+            run.number(f"book.stress.{tag}.mean_X", r["mean_X_book"], fmt=".2f", unit="USD", source=S,
+                       desc=f"Mean realized X of the book, {span}, each fund with its chosen hedge, "
+                            f"frozen LSMC exercise rule (overlapping contracts: no SE)")
+            run.number(f"book.stress.{tag}.worst_X", r["min_X_book"], fmt=".2f", unit="USD", source=S,
+                       desc=f"Worst realized X of the book among those contracts (traded {r['worst_trade_date']})")
+            run.number(f"book.stress.{tag}.worst_pct", 100 * r["worst_model_percentile"], fmt=".2f",
+                       unit="percent", source=S,
+                       desc="Percentile of that worst X in the model's distribution of X_book (base case)")
+        elif r["hedge"] == "chosen hedges":
+            run.number(f"book.stress.{tag}.mean_X_{holder}", r["mean_X_book"], fmt=".2f", unit="USD", source=S,
+                       desc=f"Mean realized X of the book, {span}, each fund with its chosen hedge, holder "
+                            f"rule {label} (overlapping contracts: no SE)")
+            run.number(f"book.stress.{tag}.worst_X_{holder}", r["min_X_book"], fmt=".2f", unit="USD", source=S,
+                       desc=f"Worst realized X of the book with the chosen hedges, holder rule {label} "
+                            f"(traded {r['worst_trade_date']}; overlapping contracts: no SE)")
+        else:
+            run.number(f"book.stress.{tag}.mean_X_unhedged_{holder}", r["mean_X_book"], fmt=".2f", unit="USD",
+                       source=S, desc=f"Mean realized X of the unhedged book, {span}, holder rule {label} "
+                                      f"(overlapping contracts: no SE)")
+            run.number(f"book.stress.{tag}.worst_X_unhedged_{holder}", r["min_X_book"], fmt=".2f", unit="USD",
+                       source=S, desc=f"Worst realized X of the unhedged book, holder rule {label} "
+                                      f"(traded {r['worst_trade_date']}; overlapping contracts: no SE)")
+            run.number(f"book.stress.{tag}.exercised_share_{holder}", 100 * r["exercised_book"], fmt=".0f",
+                       unit="percent", source=S,
+                       desc=f"Share of the {3 * r['contracts']} past contracts (three funds, {span}) exercised "
+                            f"under holder rule {label}; the rest knocked out or ended out of the money")
+    with pd.option_context("display.width", 250, "display.max_columns", 20):
+        print(pr.to_string(index=False))
     return tab
 
 
