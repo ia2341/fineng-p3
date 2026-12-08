@@ -2,30 +2,78 @@
 \section{Hedge design}
 \label{sec:hedge}
 
-Every candidate in \texttt{src/policies.py} was tuned on the \texttt{train} paths and is reported
-on independent \texttt{test} paths drawn with common random numbers, so differences between
-candidates carry paired standard errors. When two candidates differ in $L$ by less than two
-standard errors we keep the simpler one.
+Every candidate in \texttt{src/policies.py} was tuned on \pn{hedge.n_paths_train} \texttt{train}
+paths per fund and is reported on \pn{hedge.n_paths_test} independent \texttt{test} paths. All
+candidates for a fund are scored on the same paths with the same frozen exercise rule (common
+random numbers), so differences between them carry paired standard errors. The choice was made on
+the training paths, before the test paths were scored: the lowest $L$, unless a simpler candidate
+came within two paired standard errors of it, in which case we kept the simpler one.
 
-\todo{The candidates in one paragraph: unhedged; daily delta; a fixed no-trade band (the
-one-asset case of the course's tuned-penalty rule, 1116 Lecture, ``Approximate DP: tuning the
-penalty''); the Whalley--Wilmott band; Leland's adjusted-volatility delta; a scaled delta in a
-band. Which volatility each reads the lattice delta at.}
+The desk is short the put, so a hedge holds a short position in the fund near the long put's
+delta, $H_t \approx \Delta_t \le 0$. The delta comes from a lattice for the American knock-out put
+with daily exercise and daily barrier checks, solved at constant volatility over a grid of
+volatilities with the distribution schedule of Section~\ref{sec:model}. The unhedged book
+($H_t = 0$) is the benchmark the handout asks for. Daily delta sets $H_t = \Delta_t$ at every close,
+the replication benchmark of 114 Lecture (``BSM, CRRA: replication''); with daily trading, fat
+tails and costs it cannot replicate the put here. A fixed no-trade band holds the inherited position
+while $|H_{t-1} - \Delta_t| \le w$ and otherwise trades to the nearest edge; with $w$ tuned by
+simulation it is the one-asset case of the course's tuned-penalty rule (1116 Lecture,
+``Approximate DP: tuning the penalty'' and ``Appendix A1: the no-trade band''). The
+Whalley--Wilmott band applies the same rule with a half-width
+$k\,(3cI_t\Gamma_t^2/(2\gamma))^{1/3}$ that grows with the put's gamma $\Gamma_t$ (Whalley and
+Wilmott, 1997, \emph{Mathematical Finance} 7(3), in the form restated by Imaki et al., 2021,
+arXiv:2103.01775, eq.~20), with $k$ tuned. Leland's delta (Leland, 1985, \emph{Journal of
+Finance} 40(5)) is read at the volatility $\sigma\sqrt{1+A}$, $A = \sqrt{2/\pi}\,2c/\sigma$ for a
+one-day step, which prices in the round-trip cost, and is rebalanced every close. The scaled delta
+follows $k\Delta_t$ inside a band of half-width $w$, both tuned, so it can correct a lattice delta
+that is biased under GJR-GARCH-t, where the put is not worth what the constant-volatility lattice
+says (Section~\ref{sec:exercise}).
+
+Every family but the unhedged book was run twice: reading the lattice delta at the path's current
+volatility $\sigma_t$, and at the GJR-GARCH-t forecast of the average volatility over the
+remaining life. With the grids for $w$ and $k$ this gives up to \pn{hedge.n_candidates}
+candidates per fund on the training paths. The forecast average gave the lower $L$ in every family
+and fund (Tables below). For VTI and XLK the volatility at 19 November 2026 sits well above its
+one-year forecast average (Section~\ref{sec:model}), so a delta read at $\sigma_t$ over-hedges
+early in the contract. Each table shows, on the test paths, the best candidate of each family at
+each volatility input.
 
 \subsection{VTI}
-\todo{The chosen hedge in one sentence, and why it beat the runner-up.} Its advantage in $L$ over
-the runner-up is \pv{VTI.select.dL_runner_up} dollars.
-\outtable{hedge_candidates_VTI_report}{candidate hedges for VTI on the test paths}
+For VTI the hedge follows $\pn{VTI.select.k}\,\Delta_t$ inside a band of half-width
+$w = \pn{VTI.select.w}$, with the delta read at the forecast average volatility. It had the lowest
+$L$ on the training paths. Against the runner-up, a fixed band around the unscaled delta, it pays
+a little more in costs and leaves clearly less risk. A $k$ above one fits Section~\ref{sec:exercise}:
+under GJR-GARCH-t VTI's put is worth more than the lattice says at the average volatility, so the
+lattice delta understates the desk's exposure. Its advantage in $L$ over the runner-up is
+\pv{VTI.select.dL_runner_up} dollars.
+\par\noindent\resizebox{\linewidth}{!}{\begin{minipage}{1.1\linewidth}%
+\let\small\scriptsize\setlength{\tabcolsep}{3pt}%
+\outtable{hedge_candidates_VTI_report}{candidate hedges for VTI on the test paths}\end{minipage}}
 
 \subsection{GLD}
-\todo{The chosen hedge in one sentence, and why it beat the runner-up.} Its advantage in $L$ over
-the runner-up is \pv{GLD.select.dL_runner_up} dollars.
-\outtable{hedge_candidates_GLD_report}{candidate hedges for GLD on the test paths}
+For GLD the hedge is the Whalley--Wilmott band with the paper's multiplier, $k = \pn{GLD.select.k}$,
+around the delta read at the forecast average volatility. On the training paths a scaled delta
+(the runner-up in the table below) had a lower $L$ by \pv{GLD.select.train_dL_vs_lowest}, less
+than two paired standard errors, so the rule kept the simpler Whalley--Wilmott band (one tuned
+parameter against two). The test paths reverse the order: the runner-up's $L$ minus the chosen
+hedge's is \pv{GLD.select.dL_runner_up}, a difference the training paths could not resolve. The
+team kept the Whalley--Wilmott band (Wonjun Jo, 7 December 2026), because the rule was fixed before
+the test paths were scored, and choosing on them would put the reported $L$ in sample. Switching
+would lower \Pstar\ by the same amount, about a cent, and would not change the verdict in
+Section~\ref{sec:premium}.
+\par\noindent\resizebox{\linewidth}{!}{\begin{minipage}{1.1\linewidth}%
+\let\small\scriptsize\setlength{\tabcolsep}{3pt}%
+\outtable{hedge_candidates_GLD_report}{candidate hedges for GLD on the test paths}\end{minipage}}
 
 \subsection{XLK}
-\todo{The chosen hedge in one sentence, and why it beat the runner-up.} Its advantage in $L$ over
-the runner-up is \pv{XLK.select.dL_runner_up} dollars.
-\outtable{hedge_candidates_XLK_report}{candidate hedges for XLK on the test paths}
+For XLK the hedge again follows a scaled delta, $\pn{XLK.select.k}\,\Delta_t$ inside a band of
+half-width $w = \pn{XLK.select.w}$, read at the forecast average volatility, and again had the
+lowest $L$ on the training paths. Against the runner-up, a narrower fixed band around the unscaled
+delta, it trades less and leaves less risk, so it is ahead on both parts of $L$. Its advantage in
+$L$ over the runner-up is \pv{XLK.select.dL_runner_up} dollars.
+\par\noindent\resizebox{\linewidth}{!}{\begin{minipage}{1.1\linewidth}%
+\let\small\scriptsize\setlength{\tabcolsep}{3pt}%
+\outtable{hedge_candidates_XLK_report}{candidate hedges for XLK on the test paths}\end{minipage}}
 
 \begin{figure}[h]
 \centering
