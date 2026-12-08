@@ -2,10 +2,110 @@
 \section{Use of AI tools}
 \label{app:ai}
 
-\todo{What AI tools did (Claude, through the team's Claude project and a session connected to the
-repository); how we verified each material output (tests, scripts, sources, hand calculations);
-material errors found and decisions overruled, or a statement that there were none. Team members
-made every decision recorded in DECISIONS.md.}
+All three of us used Claude (Anthropic, model Claude Opus 5.5) between 5 and 8 December 2026.
+Most sessions ran in the team's Claude project with the repository folder on a member's Mac
+connected, so that Claude could read and edit it; Shaurik Deshpande's ran in Claude Code on his own
+branch. Long runs and parallel tasks ran in Claude's cloud workspace on a clone of the repository,
+and from 7 December a lead Claude session handed single tasks to Claude sub-agents, each working in
+its own copy of the repository. Ishaan Agrawal ran most sessions; Wonjun Jo ran those for the data
+checks, the return models, the exercise rules, the hedge selection, the past-contract test, the
+book, the sensitivities and the review of every open decision; Shaurik Deshpande ran those for the
+lattice and the path simulator. Each session has an entry in \texttt{ai\_notebook/} giving who ran
+it, the prompts, what came back, how it was checked and what went wrong. The entries follow this
+statement.
+
+Claude wrote the working plan in \texttt{AGENTS.md} from the handout and the syllabus, the task
+board, and most of the code: the account engine, the lattice, the path simulator, the data checks,
+the return and distribution models, the hedge policies, the exercise rules, the past-contract
+harness, the book and the sensitivities, with their tests and scripts. It ran the full-size
+simulations behind the first set of numbers, drafted every DECISIONS.md entry as a proposal with
+its alternatives and evidence, and drafted the report text, the deck and this appendix from the
+registered numbers. It also typed the second-source closes in
+\texttt{data/raw/second\_source\_closes.csv} from the web pages cited on each row; Wonjun Jo
+downloaded every other raw file. We set each task, answered Claude's questions on method, chose
+among the alternatives it set out, confirmed each decision, merged each pull request on GitHub and
+ran the final rebuild.
+
+\subsection*{How we checked the output}
+No number in the report or the deck was typed. Each is read through a macro from
+\texttt{outputs/numbers.csv}, which the scripts write, and the final build stops on any key that no
+script registered. The code was checked by tests (455 pass in the pinned environment) of several
+kinds. The account engine matches a five-close example worked by hand, and a separate scalar
+transcription of the handout's recursion, to $10^{-12}$. Identities that must hold under the
+no-risk-premia model are tested directly: mean discounted hedging gains of zero, the split of
+\Pstar\ into payout, costs and risk, and the lattice's value against Monte Carlo at constant
+volatility. Deliberate bugs planted in the simulator, the distribution schedule, filtered
+historical simulation, the book and the gap stress were each caught by the tests. The lattice and
+the simulator were also reviewed by a second Claude agent that had not written them. Every script
+writes a table of its own checks and stops if one fails.
+
+Sub-agents worked at reduced size; the lead session read their code before running each script at
+full size. Those runs used Claude's workspace (Python 3.13, newer library versions than our pins).
+Ishaan Agrawal then rebuilt every output from the raw data on his Mac in the pinned Python 3.12
+environment (\texttt{python run\_all.py -{}-clean}), and only the rebuilt numbers are reported.
+Compared key by key with the earlier numbers, the largest move was 0.089 standard errors, and each
+fund's \Pstar\ and \Pbook\ were unchanged to two decimals. The data checks compare the dividend
+files with Yahoo's adjusted close and the closes with two other sources. For the text, each claim
+was checked against the table behind it and the built pages were read back. Before submission
+each of the three of us read the full report and deck against the rebuilt numbers.
+
+Wonjun Jo and Ishaan Agrawal made the decisions. Claude set out the options with their evidence;
+we chose among them, questioned several, and had Claude rework or extend the ones that did not fit
+what the desk needed. Wonjun Jo picked the options for the data checks, the return-model comparison
+and the exercise rule from Claude's plans, and set the rule that chose the exercise regression. Before
+the past-contract test, the book and the sensitivities were run, he asked whether Claude's defaults
+balanced robustness against simplicity and explainability, and the designs that ran were the ones
+agreed with him. He took the open entries in DECISIONS.md one at a time rather than as a batch, and
+asked for the 2020 stress window to be rerun under a second holder rule. Ishaan Agrawal settled, for
+the team, the full-history estimation window, GJR-GARCH-$t$ as the base model and the distribution
+yield rule, and had Claude add the cost and risk-aversion sensitivities to the advice section. Where
+the evidence left one sensible choice, as for most of the implementation details confirmed on
+7 December, we accepted Claude's recommendation. Each entry in DECISIONS.md records who confirmed it.
+
+\subsection*{Errors found}
+Each of these errors in Claude's output was found and corrected before it reached a reported
+number.
+\begin{itemize}
+\item The conversion of the GARCH log-likelihood from percent to decimal returns had the wrong
+sign. A test caught it; only the in-sample log-likelihood column was affected, not the holdout
+scores that chose the model.
+\item A draft of the hedge-policy module said the knock-out put loses convexity near the barrier,
+and offered a Leland variant built on that. The lattice showed gamma non-negative at every close
+and level below the barrier at the volatilities checked, and both were removed.
+\item The first full hedge selection put VTI's multiplier at 1.2, the end of its grid. The
+script's own check stopped the run; the grid was widened to 1.5 and VTI settled at 1.15.
+\item The book's joint-simulation check compared the $t$ copula's normal-scores correlation with
+its correlation matrix, which it should not equal, and failed at $z = -8.2$. Claude replaced it
+with Kendall's tau against $(2/\pi)\arcsin R$, which passes ($|z| < 0.7$). The check was wrong and
+the model right.
+\item In the decision review Claude told Wonjun Jo that the base runs had no rejected simulator
+draws (they had 5 for VTI and 71 for XLK in about 50 million) and that the Whalley--Wilmott formula
+had been checked against the 1997 paper (it came from a 2021 restatement). Both were corrected
+and re-confirmed before they were recorded. Two numbers Claude wrote into the past-contract entry
+without computing them were checked against the tables and corrected.
+\item The merges of pull requests 16 and 17, whose conflicts Claude had resolved, left conflict
+markers in \texttt{AGENTS.md}, \texttt{DECISIONS.md}, \texttt{TASKS.md} and the two number files on
+\texttt{main}. Pull request 18 removed them; no number changed.
+\item Earlier text said the frozen exercise rule was within its standard error of the lattice's
+exact rule, from one early check. The larger check puts the gap 2.7 to 3.2 standard errors from
+zero. The plan and the report were corrected to say the gap is small but real.
+\item In the clean rebuild Claude's instructions ran \texttt{run\_all.py -{}-clean} without first
+checking that the tests could pass on empty outputs. The tests ran before the scripts, found the
+files that \texttt{-{}-clean} had deleted missing, and stopped the run. \texttt{run\_all.py} now runs
+the tests after the scripts when \texttt{-{}-clean} is given.
+\item The tolerance for projecting a GARCH refit onto the constraint $\alpha + \text{asym} \ge 0$
+had been set from the misses seen under Python 3.13, about $10^{-10}$. Under Python 3.12 GLD's
+refit of 31 March 2008 missed by $5.9\times10^{-8}$ and stopped the past-contract test. Claude
+raised the tolerance from $10^{-8}$ to $10^{-6}$; such a fit is still projected and flagged, and a
+larger miss still stops the run. The rebuilt numbers above include this change.
+\end{itemize}
+Smaller errors, such as wrong test expectations, figure labels and draft sentences, are listed in
+the entry of the session that found them.
+
+\subsection*{Decisions overruled}
+None. No AI tool changed or reversed a choice one of us had made, and no AI proposal entered the
+results without a team member confirming it. Each entry in DECISIONS.md names the member who
+decided it and the notebook entry behind it.
 
 The entries of our AI lab notebook (\texttt{ai\_notebook/}) follow, unedited.
 

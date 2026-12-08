@@ -52,6 +52,7 @@ Written 8 Dec 2026, 00:00, by Claude for Wonjun Jo, at the end of his session. D
      - that no decision was overruled.
    - Deck: a title slide plus six, for 10 minutes. The first slide after the title gives, per fund, the hedge in one sentence, P* against P and whether to write the option again, and P*_book against $12.67 and whether to write the three together again (18 `\todo` notes).
    - Done when: no `\todo` is left in either file.
+   - Status (8 Dec, evening): drafted by Claude on two branches cut from `main` at 5e1cf77, for a team member to edit. `step4-appendix-ai`: the appendix text, this status and notebook entry 32. `step4-deck`: text for every deck `\todo` (none left); each slide was rendered and read back with no overfull box. Both build with `report/build.py` in draft mode and `missing_keys.txt` empty. Before `--final`, the three DECISIONS.md entries still marked pending (step 1, step 2, step 5) need a named member's confirmation, or the appendix's last paragraph is not yet true.
 5. Tue 8 Dec, start by 1 pm. Clean rebuild, on one Mac.
    - `python3.12 -m venv .venv`, `source .venv/bin/activate`, `pip install -r requirements.txt`, then `python run_all.py --clean`.
    - It takes about 1.5 to 2 hours (08 alone about 40 minutes); each script stops if one of its checks fails. Start it while steps 3 and 4 are under way: the text reads its numbers from macros, so it does not wait for the rebuild.
