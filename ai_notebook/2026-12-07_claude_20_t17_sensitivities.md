@@ -1,0 +1,34 @@
+# 2026-12-07, Claude (Opus 5.5), session 20: T17 sensitivities and Monte Carlo error
+
+- Run by: Wonjun Jo, in the team's Claude project. His lead Claude agent (the one from session 19) gave this task to a Claude agent working in its own copy of the repository at `main` after T14 merged (T1 to T14). T15 and T16 ran at the same time in other copies. Full transcript in the project's chat history.
+- Prompt (summary): implement T17. Register per fund `F.sens.{Pstar_vol_up, Pstar_vol_down, Pstar_fhs, Pstar_european, Pstar_dist_half, Pstar_dist_up}` with SEs and paired differences against `F.hedged.Pstar`, a batch-means or bootstrap cross-check of the SE of L, the tables and one figure. Choices agreed with Wonjun for this run, all proposed for the team to confirm:
+  - the hedge stays fixed at 19 Nov 2026 (07's chosen policy, no retuning);
+  - base paths are 07's test paths, and the base P* must reproduce `F.hedged.Pstar` to 1e-9;
+  - starting volatility x 1.25 and x 0.75 on the same stream, with the frozen exercise rule;
+  - European exercise on the base paths;
+  - distributions x 0.5 and x 1.5 with the frozen rule;
+  - FHS headline with `match_persistence=True`, the plain variant as `Pstar_fhs_plain`, the rule refitted on FHS `lsmc` paths;
+  - optional red-team gap stress.
+  Work in quick mode only; the lead runs the full size afterwards.
+- Sources read before coding: `AGENTS.md`, `TASKS.md` (T17 and the follow-ups under T10, T13, T14), `report/README.md`, `report/sections/07_premium.tex` and `09_limits.tex`, `scripts/06_exercise_rule.py` and `scripts/07_hedge_selection.py` (structure and checks), DECISIONS.md entries on the delta-method SEs, the simulator, FHS (three entries) and T14, and the code of `src/simulate.py`, `src/exercise.py`, `src/engine.py`, `src/policies.py`, `src/hedge_choice.py`, `src/distributions.py`, `src/runlog.py`.
+- Output (not committed; the lead merges):
+  - `scripts/10_sensitivities.py`: the runs, checks, tables, figure and number keys.
+  - `src/sensitivities.py`: paired and independent differences, batch-means and bootstrap SEs of L, the fund's worst historical day, and `simulate_paths_with_gap`, a copy of the GJR-GARCH-t step with one forced close.
+  - `tests/test_sensitivities.py`: 15 tests, about 2 s.
+  - `config.toml` `[sensitivities]`.
+  - `HANDOFF_T17.md`: the DECISIONS.md entries, the TASKS.md status block and the AGENTS.md status line, for the lead to merge.
+- Quick-mode results (10,000 test paths, 5,000 FHS fitting paths, the quick lattice table and quick hedges; not reportable): the base P* equals 07's quick `F.hedged.Pstar` to 4e-16 for every fund. Starting volatility +25% moves P* by +0.46 (VTI), +0.80 (GLD) and +1.18 (XLK). The gap stress (1.5 x the worst day at close 10) adds 7 to 10.5 to P*. FHS with matched persistence moves P* by -0.07 to +0.18 (independent SEs 0.04 to 0.09), and the plain variant by +1.33 for VTI and +0.97 for XLK.
+- Checks made:
+  - every exact check passes in quick mode: base against 07, and the P* split to 1e-9 for every run;
+  - batch-means and bootstrap SEs of L are 0.91 to 1.13 times the delta-method SE on 10,000 paths (reported in quick mode);
+  - the full test suite passes (397 passed, 1 skipped, 55 s);
+  - the figure was rendered and viewed once, and the label for P was moved off the bottom axis after that look.
+- Mutation tests on the gap simulator, each caught by `tests/test_sensitivities.py`:
+  - the GARCH shock at the gap taken without dividing by growth;
+  - the draw at the gap close skipped, which shifts every later innovation. The first version of the innovation test missed this mutation at closes 1 and 10. Those runs used a -17% gap, which caused bad draws, and the test skipped its innovation check whenever a bad draw occurred. The test now uses a -5% gap and asserts there are no bad draws.
+- Errors found: Claude's own first figure put the "P = ..." label on the x axis; it was moved above the first row. GLD's European run raised P* in quick mode (+0.060, paired SE 0.018) against the expected fall; this is reported as a direction check and not enforced.
+- Full-size run, by the lead agent in its workspace after reviewing the code (4.5 minutes, 2.2 GB peak; Python 3.13, with the committed fits and 06 and 07 outputs, so the base reproduces 07 to 4e-13):
+  - every enforced check passes (`outputs/tables/sensitivities_checks.csv`); batch-means and bootstrap SEs of L are 0.95 to 1.06 times the delta-method SE;
+  - GLD's European run now lowers P* (-0.026, SE 0.002), so the quick-mode direction was noise; the VTI refit-rule shortfall seen in quick mode also disappears (z -1.1);
+  - the lead agent filled the full-size numbers into the handoff text and merged it into DECISIONS.md, TASKS.md and AGENTS.md, and corrected the agent's guess that Ishaan ran the session.
+- Decisions for the team are listed in `HANDOFF_T17.md` and, once merged, in DECISIONS.md under 2026-12-07 (T17).
