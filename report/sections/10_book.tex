@@ -1,4 +1,12 @@
 % Item 6: the three contracts in one book, and further advice (T16).
+% \psu{key}: the standard error of a key, without the plus sign that a signed format (+.3f) puts
+% on it. The text pairs it with the value macro wherever the value-and-SE macro would print "(+0.006)".
+\makeatletter
+\providecommand{\psu}[1]{\ensuremath{%
+  \expandafter\expandafter\expandafter\p@stripplus\csname pse@#1\endcsname\@nil}}
+\providecommand{\p@stripplus}{}
+\def\p@stripplus#1#2\@nil{\ifx+#1\else#1\fi#2}
+\makeatother
 \section{The three contracts as one book}
 \label{sec:book}
 
@@ -25,11 +33,174 @@ $\gamma\,\mathrm{Cov}$ terms: VTI--GLD & \pn{book.cov.VTI_GLD} \\
 \end{tabular}
 \end{table}
 
-\todo{How the joint paths were built (common-date residuals or a correlation model, over which
-dates); how the book fared in stressed windows (2008, February--March 2020), from
-\texttt{outputs/tables/book\_stress\_report.csv}.}
-\outtable{book_stress_report}{the book in stressed historical windows}
+\subsection{Joint paths}
+The book needs the three funds on the same paths. Each fund keeps its own GJR-GARCH-$t$, its own
+Student-$t$ innovations and its distribution schedule, so each contract follows exactly the law
+behind its own \Pstar\ in Section~\ref{sec:premium}, and a Student-$t$ copula joins the three
+innovations each day. The copula's correlations come from Kendall's tau of the funds'
+standardized residuals and its degrees of freedom, \pv{book.copula.t_nu_mle}, from maximum
+likelihood with the correlations held (Demarta and McNeil, 2005, \emph{International Statistical
+Review} 73(1)). Both are fitted on the \pn{book.joint.n_days} dates from 19 November 2004 to
+19 November 2026 on which all three funds have a return. VTI's and XLK's residuals correlate at
+\pv{book.corr.VTI_XLK}; GLD's correlations with VTI and XLK are \pv{book.corr.VTI_GLD} and
+\pv{book.corr.GLD_XLK}. The $t$ copula was chosen over the Gaussian copula on a holdout: both were
+fitted on data to 19 November 2021 and scored on the days from 22 November 2021 to 19 November
+2026, where the $t$ copula's log-likelihood was higher by \pv{book.copula.holdout_ll_diff}
+(Newey--West standard error; \path{outputs/tables/book_copula_choice.csv}). Unlike the Gaussian
+copula, it lets large falls in VTI and XLK arrive together: its lower tail dependence for that pair
+is \pn{book.copula.taildep.VTI_XLK}.
+
+Table~\ref{tab:bookmodels} repeats the book under the Gaussian copula and under a bootstrap of
+whole days of residuals from the common dates. Under the Gaussian copula \Pbook\ is
+\pv{book.sens.gauss.Pstar}, below the premium as in the base case. Under the bootstrap it is
+\pv{book.sens.bootstrap.Pstar}, above the premium, mostly because resampled residuals change each
+fund's own law rather than the dependence: the three \Pstar\ priced alone sum to
+\pn{book.sens.bootstrap.sum_Pstar} under it, against \pn{book.sum_Pstar} in the base case. Its
+residuals are the skewed ones of the fitted-recursion row of Table~\ref{tab:sensitivity}, with the
+same longer-lived volatility shocks.
+
+\begin{table}[h]
+\centering
+\caption{\Pbook\ under each joint model and book hedge, on \pn{book.n_paths_test} test paths per
+model (dollars; \texttt{outputs/tables/book\_report.csv}). The gap is \Pbook\ minus the sum of the
+three \Pstar; the last column is $L_{\mathrm{book}}$ minus that of the same model's base case, with
+a paired standard error. ``Anchored lam 0.5 [rule]'' is the book hedge the training-path rule
+picked; ``covariance kappa'' is the plan's covariance penalty.}
+\label{tab:bookmodels}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\IfFileExists{\tabdir/book_report.csv}{%
+\resizebox{\linewidth}{!}{\csvreader[respect all,
+ tabular={>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{5.4cm}rrrrrr},
+ table head={\toprule Joint model & Hedge & \Pbook\ (SE) & Sum of \Pstar & Gap (SE) &
+  SD$(W_{\mathrm{book}})$ & \EC & \shortstack[r]{$L_{\mathrm{book}}$ minus\\base case (SE)} \\\midrule},
+ table foot=\bottomrule]{\tabdir/book_report.csv}{}%
+{\ifcsvstrcmp{\csvcolii}{No hedge}{\csvcoli}{} & \csvcolii & \csvcoliii & \csvcoliv & \csvcolv &
+ \csvcolvi & \csvcolvii & \csvcolviii}}}%
+{\outtable{book_report}{the book under each joint model and book hedge}}
+\end{table}
+
+\subsection{The book in stressed windows}
+For every trading day of 2008 and of February and March 2020 we wrote one past contract per fund
+and ran it on the fund's actual closes, once with the chosen hedge and once with none, as in
+Section~\ref{sec:evidence}. GJR-GARCH-$t$ is refitted at the last quarter end before each trade
+date; the exercise rule, the hedge parameters and the delta table come from the 2026 model, so
+those parts are in sample (Table~\ref{tab:bookstress}). Contracts traded days apart in one window
+share most of their lives, so each window is close to a single outcome and carries no standard
+error. Like the gap stress, the windows are conditional: they record what two crashes did to the
+book and carry no probability. Each window runs under three holder rules: the frozen LSMC rule behind every other
+number, a holder who exercises at the first close in the money, and exercise only at $N$. These are
+alternative holder rules, not bounds on the desk's loss. A holder who exercised at the best close
+of each contract's life would have been paid more than under any of them, but that holder uses
+later prices, which no exercise rule may.
+
+In 2008 the hedge raised the book's mean $X$ under the frozen rule, from
+\pn{book.stress.2008.mean_X_unhedged_base} unhedged to \pn{book.stress.2008.mean_X} hedged, and
+lifted the worst contract from \pn{book.stress.2008.worst_X_unhedged_base} to
+\pn{book.stress.2008.worst_X}; \pn{book.stress.2008.worst_pct}\% of the model's outcomes for the
+book lie at or below that worst hedged one. The first-in-the-money holder ends most contracts early
+and cheaply (\pn{book.stress.2008.exercised_share_first_itm}\% exercised), and the hedge still
+raised the mean, from \pn{book.stress.2008.mean_X_unhedged_first_itm} to
+\pn{book.stress.2008.mean_X_first_itm}. Under exercise only at $N$ the hedge left the mean about
+where it was (\pn{book.stress.2008.mean_X_european} hedged against
+\pn{book.stress.2008.mean_X_unhedged_european}) and lifted the worst contract from
+\pn{book.stress.2008.worst_X_unhedged_european} to \pn{book.stress.2008.worst_X_european}. Under
+the frozen and European holders the hedged book's mean $X$ lies below $-\pn{book.premium}$, so the
+premium did not cover the average 2008 book even with the hedge.
+
+In February and March 2020 the result depends on the holder. Under the frozen rule no contract was
+exercised and every one knocked out within the year: the rule held through the March trough, when
+contracts traded in February were deep in the money, and the rebound then took every fund through
+its knock-out level. The unhedged book paid nothing. The hedges, short during the fall, lost in the
+rally, and the hedged book's mean $X$ was \pn{book.stress.2020.mean_X}. Exercise only at $N$ gives
+the same result, because every contract knocked out before $N$. A holder who exercises at the first
+close in the money takes \pn{book.stress.2020.exercised_share_first_itm}\% of the contracts early,
+at small payoffs and before the rebound, so the VTI and XLK hedges on those contracts close before
+the rally, and the hedged and unhedged books end close together: \pn{book.stress.2020.mean_X_first_itm} against
+\pn{book.stress.2020.mean_X_unhedged_first_itm}. The worst hedged contract
+(\pn{book.stress.2020.worst_X}, traded 16 March 2020) is the same under all three holders, because
+none of its puts was ever in the money while alive. The hedged book's loss against no hedge in 2020
+comes from a patient holder whose option then knocks out, and in a crash followed by a rebound the
+holder's choices move the desk's result as much as the hedge does.
+
+\begin{table}[h]
+\centering
+\caption{The book in stressed historical windows, under three holder rules. $X = W - P$ in dollars;
+the premium covered a book when $X_{\mathrm{book}} \ge -\pn{book.premium}$. ``Model share at or
+below worst'' places the worst realized $X_{\mathrm{book}}$ in the base case's simulated
+distribution. No standard errors: the contracts in a window overlap.}
+\label{tab:bookstress}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\IfFileExists{\tabdir/book_stress_report.csv}{%
+\csvreader[respect all, tabular={lllrrrr},
+ table head={\toprule Window & Holder & Hedge & Mean $X_{\mathrm{book}}$ & Worst $X_{\mathrm{book}}$ &
+  Best $X_{\mathrm{book}}$ & \shortstack[r]{Model share at\\or below worst} \\\midrule},
+ table foot=\bottomrule]{\tabdir/book_stress_report.csv}{}%
+{\ifcsvstrcmp{\csvcolii\csvcoliii}{frozen LSMCchosen hedges}%
+  {\ifcsvstrcmp{\csvcoli}{2008 (253 trade dates)}{2008}{Feb--Mar 2020}}{} &
+ \ifcsvstrcmp{\csvcoliii}{chosen hedges}{\csvcolii}{} & \csvcoliii & \csvcoliv & \csvcolv &
+ \csvcolvi & \csvcolviii}
+
+\medskip
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\csvreader[respect all, tabular={lllccc},
+ table head={\toprule Window & Holder & Hedge & \shortstack{Mean $X$\\VTI / GLD / XLK} &
+  \shortstack{Exercised\\VTI / GLD / XLK} & \shortstack{Knocked out\\VTI / GLD / XLK} \\\midrule},
+ table foot=\bottomrule]{\tabdir/book_stress_report.csv}{}%
+{\ifcsvstrcmp{\csvcolii\csvcoliii}{frozen LSMCchosen hedges}%
+  {\ifcsvstrcmp{\csvcoli}{2008 (253 trade dates)}{2008}{Feb--Mar 2020}}{} &
+ \ifcsvstrcmp{\csvcoliii}{chosen hedges}{\csvcolii}{} & \csvcoliii & \csvcolvii & \csvcolix &
+ \csvcolx}}}%
+{\outtable{book_stress_report}{the book in stressed historical windows}}
+\end{table}
 
 \subsection{Further advice}
-\todo{Whether to price these contracts one at a time or as a book; which inputs would change the
-verdict; triggers for reviewing the hedge.}
+Held together, the three contracts cost more than when priced alone. \Pbook\ exceeds the sum of
+the three \Pstar\ by \pv{book.gap}, of which \pn{book.cov.VTI_XLK} comes from VTI and XLK,
+\pn{book.cov.GLD_XLK} from GLD and XLK and \pn{book.cov.VTI_GLD} from VTI and GLD
+(Table~\ref{tab:book}). After hedging, $W_{\mathrm{VTI}}$ and $W_{\mathrm{XLK}}$ still correlate
+at \pn{book.corrW.VTI_XLK}, because the two funds fall together and both puts pay in the same
+states. A desk that priced each put alone would understate the book's cost by that gap, so the
+three should be priced as a book. The book premium of \pn{book.premium} covers \Pbook\ by
+\pv{book.premium_minus_Pstar}, and on these terms we would write the three together again: VTI's
+and GLD's margins pay for XLK's shortfall and for the gap. The book's margin is thinner than VTI's
+and GLD's together, because XLK brings its own shortfall and sits in the two pairs that make up
+most of the gap. If the client would take VTI and GLD without XLK, that pair is the better trade
+for the desk.
+
+The book may also trade all three funds. The anchored book hedge keeps each fund's own band and
+adds a penalty on the book's combined hedge error. On the test paths it changes $L_{\mathrm{book}}$
+by \pv{book.hedge.dL_vs_base} (paired standard error) and gives \Pbook\ of \pv{book.hedge.Pstar}.
+All three puts are short the same way, so errors in VTI and XLK rarely offset, and the book hedge
+trades a little more along their common direction; the plan had expected it to trade less. The plan's covariance
+penalty, with one scale for all three funds, raised $L_{\mathrm{book}}$ by
+\pv{book.hedge_cov.dL_vs_base}. The book hedge we report is each fund's own hedge from
+Section~\ref{sec:hedge}; the anchored hedge is advice for a desk that runs the three as one book
+(DECISIONS.md, ``Team decisions on the open items''). It does not change the verdict.
+
+The book's verdict rests on $\gamma$ more than any single fund's does, because the book keeps a
+large variance ($\mathrm{SD}(W_{\mathrm{book}}) = \pv{book.SD_W}$). At $\gamma = \pn{sens.gamma_high}$
+\Pbook\ is \pv{book.sens.Pstar_gamma_high}, above the premium, and at $\gamma =
+\pn{sens.gamma_low}$ it is \pv{book.sens.Pstar_gamma_low}. It equals the premium at $\gamma =
+\pv{book.sens.gamma_breakeven}$, close to the handout's \pn{contract.gamma}. The verdict holds at
+the handout's $\gamma$, but a desk only a little more averse to risk than the handout assumes should
+not write the three for \pn{book.premium}. The model inputs can turn it as well. Any one of the
+25\% rises in starting volatility in Table~\ref{tab:sensitivity} raises the sum of the three \Pstar\
+by more than the book's margin, XLK's by \pn{XLK.sens.dPstar_vol_up} (\psu{XLK.sens.dPstar_vol_up}) on its own, and the bootstrap
+already puts \Pbook\ above the premium. The joint models also carry one correlation matrix through
+the simulated year, while in the data the correlations move from year to year: over the last five
+years VTI and GLD correlated at \pv{book.corr_recent.VTI_GLD}, against \pv{book.corr.VTI_GLD} over
+the full common history (\path{outputs/tables/book_corr_by_year.csv}). Higher correlation widens
+the gap.
+
+The desk should review the hedge and the price when:
+\begin{itemize}[nosep]
+\item a fund's filtered volatility moves a quarter or more away from its GJR-GARCH-$t$ forecast,
+the range over which GLD's and XLK's verdicts turn (Section~\ref{sec:limits});
+\item a fund approaches its strike, where the exercise decision and the delta change fastest, or
+its knock-out level, where a contract and its hedge can end at the next close;
+\item a one-day fall approaches the fund's worst day on record, the scale of the gap stress;
+\item correlations rise, above all GLD's with the two equity funds or VTI's with XLK beyond its
+fitted value;
+\item the holder holds deep in the money through a crash, as the frozen rule did in March 2020,
+which leaves the hedge on into a rebound.
+\end{itemize}

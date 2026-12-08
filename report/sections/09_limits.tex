@@ -1,27 +1,134 @@
 % Item 5: when the hedge works as intended and when not to rely on it (T17).
+% \psu{key}: the standard error of a key, without the plus sign that a signed format (+.3f) puts
+% on it. The text pairs it with the value macro wherever the value-and-SE macro would print "(+0.006)".
+\makeatletter
+\providecommand{\psu}[1]{\ensuremath{%
+  \expandafter\expandafter\expandafter\p@stripplus\csname pse@#1\endcsname\@nil}}
+\providecommand{\p@stripplus}{}
+\def\p@stripplus#1#2\@nil{\ifx+#1\else#1\fi#2}
+\makeatother
 \section{Limits of the hedge}
 \label{sec:limits}
 
 \begin{table}[h]
 \centering\small
-\caption{\Pstar\ under the chosen hedge when one input changes (dollars per contract).}
+\caption{\Pstar\ under the chosen hedge when one input changes (dollars per contract). The hedge,
+its lattice table and the frozen exercise rule stay as in the base case, except that both
+filtered-historical-simulation rows refit the exercise rule on their own paths. Standard errors are
+in \texttt{outputs/tables/sensitivities.csv} and \texttt{outputs/tables/cost\_risk\_sensitivities.csv};
+the text quotes paired differences from the base.}
 \label{tab:sensitivity}
 \begin{tabular}{l r r r}
 \toprule
 Change & VTI & GLD & XLK \\
 \midrule
+Premium received $P$ & \pn{VTI.P} & \pn{GLD.P} & \pn{XLK.P} \\
+\midrule
 Base case & \pn{VTI.hedged.Pstar} & \pn{GLD.hedged.Pstar} & \pn{XLK.hedged.Pstar} \\
 Starting volatility $+25\%$ & \pn{VTI.sens.Pstar_vol_up} & \pn{GLD.sens.Pstar_vol_up} & \pn{XLK.sens.Pstar_vol_up} \\
 Starting volatility $-25\%$ & \pn{VTI.sens.Pstar_vol_down} & \pn{GLD.sens.Pstar_vol_down} & \pn{XLK.sens.Pstar_vol_down} \\
-Filtered historical simulation & \pn{VTI.sens.Pstar_fhs} & \pn{GLD.sens.Pstar_fhs} & \pn{XLK.sens.Pstar_fhs} \\
+Filtered historical simulation, matched (headline) & \pn{VTI.sens.Pstar_fhs} & \pn{GLD.sens.Pstar_fhs} & \pn{XLK.sens.Pstar_fhs} \\
+Filtered historical simulation, fitted recursion & \pn{VTI.sens.Pstar_fhs_plain} & \pn{GLD.sens.Pstar_fhs_plain} & \pn{XLK.sens.Pstar_fhs_plain} \\
 Holder exercises only at $N$ & \pn{VTI.sens.Pstar_european} & \pn{GLD.sens.Pstar_european} & \pn{XLK.sens.Pstar_european} \\
 Distributions halved & \pn{VTI.sens.Pstar_dist_half} & -- & \pn{XLK.sens.Pstar_dist_half} \\
 Distributions $\times 1.5$ & \pn{VTI.sens.Pstar_dist_up} & -- & \pn{XLK.sens.Pstar_dist_up} \\
+One-day fall at close \pn{sens.gap_close} (gap stress) & \pn{VTI.sens.Pstar_gap} & \pn{GLD.sens.Pstar_gap} & \pn{XLK.sens.Pstar_gap} \\
+\midrule
+\multicolumn{4}{l}{\textit{Advice only: the handout fixes $c$ and $\gamma$}} \\
+$c = \pn{sens.c_vlow}$ & \pn{VTI.sens.Pstar_c_vlow} & \pn{GLD.sens.Pstar_c_vlow} & \pn{XLK.sens.Pstar_c_vlow} \\
+$c = \pn{sens.c_low}$ & \pn{VTI.sens.Pstar_c_low} & \pn{GLD.sens.Pstar_c_low} & \pn{XLK.sens.Pstar_c_low} \\
+$c = \pn{sens.c_high}$ & \pn{VTI.sens.Pstar_c_high} & \pn{GLD.sens.Pstar_c_high} & \pn{XLK.sens.Pstar_c_high} \\
+$\gamma = \pn{sens.gamma_low}$ & \pn{VTI.sens.Pstar_gamma_low} & \pn{GLD.sens.Pstar_gamma_low} & \pn{XLK.sens.Pstar_gamma_low} \\
+$\gamma = \pn{sens.gamma_high}$ & \pn{VTI.sens.Pstar_gamma_high} & \pn{GLD.sens.Pstar_gamma_high} & \pn{XLK.sens.Pstar_gamma_high} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{When the hedge works as intended and when not to rely on it: overnight gaps (the hedge
-trades only at closes), volatility outside the fitted model, a holder who exercises better than
-our rule (its value is a lower bound), changes in distributions, the cost level, and the left tail
-the payoff sits in, 15\% below spot. Each with the number above that bounds it.}
+Each row of Table~\ref{tab:sensitivity} reruns the hedge chosen in Section~\ref{sec:hedge}, without
+retuning it, on \pn{sens.n_paths} paths per fund (\texttt{scripts/10\_sensitivities.py} and
+\texttt{scripts/12\_cost\_risk\_sensitivities.py}). Apart from the filtered-historical-simulation
+rows, every run shares its innovations with the base case, so its difference from the base carries
+a paired standard error. Monte Carlo error is not one of the limits: $L$ divided by its standard
+error is \pn{VTI.sens.L_z} for VTI, \pn{GLD.sens.L_z} for GLD and \pn{XLK.sens.L_z} for XLK
+(Section~\ref{sec:evidence}), so a verdict changes only if an input does.
+
+The starting volatility moves \Pstar\ more than any other input. Raising the volatility filtered
+through 19 November 2026 by 25\% changes \Pstar\ by \pn{VTI.sens.dPstar_vol_up} (\psu{VTI.sens.dPstar_vol_up}) for VTI,
+\pn{GLD.sens.dPstar_vol_up} (\psu{GLD.sens.dPstar_vol_up}) for GLD and \pn{XLK.sens.dPstar_vol_up} (\psu{XLK.sens.dPstar_vol_up}) for XLK; lowering it by 25\%
+changes it by \pn{VTI.sens.dPstar_vol_down} (\psu{VTI.sens.dPstar_vol_down}), \pn{GLD.sens.dPstar_vol_down} (\psu{GLD.sens.dPstar_vol_down}) and
+\pn{XLK.sens.dPstar_vol_down} (\psu{XLK.sens.dPstar_vol_down}). Two verdicts turn on it. At the higher volatility GLD's premium
+of \pn{GLD.P} no longer covers \Pstar, and at the lower one XLK's premium of \pn{XLK.P} does. VTI's
+premium is enough at both. The exercise rule and the hedge's delta both read the path's own
+volatility, so they react to the new level, but the hedge's multiplier and band are not retuned.
+
+The return model matters through how long a volatility shock lasts more than through the shape of
+a single day's shock. Filtered historical simulation keeps the GJR filter and draws each day's
+shock from the fund's own standardized residuals instead of the Student-$t$. In the variant the
+team chose as the headline (DECISIONS.md, ``Team decisions on the open items''), the asymmetry is
+scaled so the expected variance path stays that of GJR-GARCH-$t$, and only the shape of the daily
+shock changes. It moves \Pstar\ by \pn{VTI.sens.dPstar_fhs} (\psu{VTI.sens.dPstar_fhs}), \pn{GLD.sens.dPstar_fhs} (\psu{GLD.sens.dPstar_fhs}) and
+\pn{XLK.sens.dPstar_fhs} (\psu{XLK.sens.dPstar_fhs}) (independent-sample standard errors), which leaves every verdict as it
+was, although XLK's \Pstar\ comes close to its premium. With the fitted recursion left unchanged,
+the residuals' left skew lengthens volatility shocks for VTI and XLK (Section~\ref{sec:model}), and
+\Pstar\ rises by \pn{VTI.sens.dPstar_fhs_plain} (\psu{VTI.sens.dPstar_fhs_plain}) and \pn{XLK.sens.dPstar_fhs_plain} (\psu{XLK.sens.dPstar_fhs_plain}). Both premiums
+then fall short; GLD's \Pstar\ hardly moves.
+
+The hedge trades only at closes, so a fall from one close to the next lands on the position it
+held the evening before. The gap stress forces, on every path, a one-day total return of 1.5 times
+the fund's worst day through 19 November 2026 at close \pn{sens.gap_close} (4 December 2026):
+\pn{VTI.sens.gap_return_pct}\% for VTI, \pn{GLD.sens.gap_return_pct}\% for GLD and
+\pn{XLK.sens.gap_return_pct}\% for XLK. \Pstar\ becomes \pn{VTI.sens.Pstar_gap},
+\pn{GLD.sens.Pstar_gap} and \pn{XLK.sens.Pstar_gap}, several times each premium. The stress is
+conditional: it gives the premium the desk would need if that day were certain to come, and says
+nothing about how likely such a day is. The hedge's short position gains on the fall, but it is
+sized for ordinary days, and the jump in volatility the fall sets off raises the risk left for the
+rest of the contract. No premium near $P$ covers such a day.
+
+The holder's exercise rule enters every number. The frozen LSMC rule is one feasible way to
+exercise, so its value is a lower bound on what the best holder could take, and a holder who
+exercises better costs the desk more than \Pstar\ shows (Section~\ref{sec:exercise}). The gap is
+known only at constant volatility, where the lattice's exact rule is worth more than an LSMC rule
+by \pv{VTI.exercise.cv_gap_pct}, \pv{GLD.exercise.cv_gap_pct} and \pv{XLK.exercise.cv_gap_pct}
+percent of the value. That is small, but each figure is more than twice its standard error, so the
+model holder is measurably worse than the best one. In dollars it is \pn{VTI.exercise.cv_gap},
+\pn{GLD.exercise.cv_gap} and \pn{XLK.exercise.cv_gap}, far inside VTI's and GLD's margins; for XLK
+a better holder would only widen the shortfall. A holder who exercises only at $N$ costs the desk
+less: \Pstar\ changes by \pn{VTI.sens.dPstar_european} (\psu{VTI.sens.dPstar_european}), \pn{GLD.sens.dPstar_european} (\psu{GLD.sens.dPstar_european}) and
+\pn{XLK.sens.dPstar_european} (\psu{XLK.sens.dPstar_european}), and XLK's falls to \pn{XLK.sens.Pstar_european}, just under its
+premium. The holder matters most when a crash is followed by a rebound: in the February to March
+2020 stress window the book's result depends on which holder rule ends the contracts
+(Section~\ref{sec:book}).
+
+Distributions move \Pstar\ little. Halving every projected yield or raising it by half changes
+VTI's \Pstar\ by \pn{VTI.sens.dPstar_dist_half} (\psu{VTI.sens.dPstar_dist_half}) and \pn{VTI.sens.dPstar_dist_up} (\psu{VTI.sens.dPstar_dist_up}), and XLK's by
+\pn{XLK.sens.dPstar_dist_half} (\psu{XLK.sens.dPstar_dist_half}) and \pn{XLK.sens.dPstar_dist_up} (\psu{XLK.sens.dPstar_dist_up}). No verdict changes, and GLD pays
+none.
+
+The handout fixes $c$ and $\gamma$, so the last five rows of Table~\ref{tab:sensitivity} are advice
+for a desk whose costs or risk appetite differ, not a change to the verdicts. They hold the hedge
+fixed and change one input with the other at the handout's value. XLK's verdict turns on either.
+Its premium is enough at the two lower costs and at $\gamma = \pn{sens.gamma_low}$, and short at
+$c = \pn{sens.c_high}$ and $\gamma = \pn{sens.gamma_high}$. It breaks even at a cost of
+\pv{XLK.sens.c_breakeven} per dollar traded, just under the handout's \pn{contract.c_bp} basis
+points, or at $\gamma = \pv{XLK.sens.gamma_breakeven}$, just under the handout's
+\pn{contract.gamma}. VTI's and GLD's premiums are enough at every value tried; they break even only
+at costs of \pn{VTI.sens.c_breakeven} and \pn{GLD.sens.c_breakeven} per dollar or at $\gamma$ of
+\pn{VTI.sens.gamma_breakeven} and \pn{GLD.sens.gamma_breakeven}, more than twice the handout's
+values. A desk that retuned the hedge's band and multiplier to the new input would lower \Pstar\ a
+little further (largest change \pn{XLK.sens.dPstar_c_vlow_retuned} (\psu{XLK.sens.dPstar_c_vlow_retuned}), XLK at
+$c = \pn{sens.c_vlow}$), never by enough to change a verdict the fixed hedge gives.
+
+The payoff starts 15\% below spot, so \Pstar\ rests on the left tail of the return model, and that
+is where the model fits worst. On the 2021 to 2026 holdout the GJR-GARCH-$t$ one-day 1\% value at
+risk was breached on \pn{VTI.holdout.left1_rate}\% of days for VTI and \pn{XLK.holdout.left1_rate}\%
+for XLK, more often than the 1\% it promises, and on \pn{GLD.holdout.left1_rate}\% for GLD
+(Section~\ref{sec:model}). The matched filtered-historical-simulation row draws from the funds' own,
+fatter left tails and moves \Pstar\ little, so the thin daily tail by itself does not threaten a
+verdict. In the past-contract test VTI's outcomes also sit low in the model's predicted
+distribution (Section~\ref{sec:evidence}).
+
+The hedge works as intended, and \Pstar\ prices it, while the fund's volatility stays near the
+GJR-GARCH-$t$ forecast (GLD's verdict turns at 25\% above it and XLK's at 25\% below), no day
+falls further than the worst in the fund's history, and the holder exercises much as the model's
+rule does. A desk that sees any of these fail should reprice the contract from
+Table~\ref{tab:sensitivity} rather than trust the base case.
