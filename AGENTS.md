@@ -59,9 +59,9 @@ Last updated: Mon 7 Dec 2026, by Claude (Opus 5.5), session 19 (T14: hedge selec
 
 ### Waiting on the team
 
-- Decided 7 Dec by Wonjun Jo (DECISIONS.md, "Team decisions on the open items"): open questions 5 and 6, the FHS variant (matched persistence as the headline), the book's joint model (t copula), the book hedge to report (each fund's own hedge; the anchored book hedge as advice), GLD's hedge, and the T12, T13 and T14 entries.
-- Still to confirm before T18's final build: every other entry marked proposed or pending (T5, T10, T11, the lattice-table entries, T15's five, T16's stress windows and simulator, T17's other three).
-- The 2020 stress window depends on the holder rule (no exercise at the March 2020 trough); bracketing it is a follow-up in TASKS.md.
+- Nothing is waiting on a decision. On 7 Dec Wonjun Jo answered open questions 5 and 6, chose the FHS variant, the book's joint model, the book hedge to report and GLD's hedge, and confirmed every entry that was still proposed (DECISIONS.md, "Team decisions on the open items").
+- Follow-up he asked for: bracket the Feb to Mar 2020 stress window with a holder who exercises at the first in-the-money close.
+- T18's clean rebuild in the pinned Python 3.12 environment, with a check that no reported number moves beyond its standard error.
 
 ### Reading
 
