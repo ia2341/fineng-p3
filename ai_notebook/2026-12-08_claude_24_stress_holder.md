@@ -1,0 +1,40 @@
+# 2026-12-08, Claude (Opus 5.5), session 24: the stress windows bracketed by the holder rule (step 1)
+
+- Run for: Ishaan Agrawal, in the team's Claude project. Claude acted as a sub-agent orchestrated by Claude: the lead agent gave this task to a Claude agent working in its own git worktree (`/home/claude/wt/step1-stress-holder`, branch `step1-stress-holder`, from `main` at pull request #20). Another agent worked on step 2 (c and gamma sensitivities) in parallel in a separate worktree.
+- Tool and model: Claude Opus 5.5. Python 3.13 with numpy 2.5.3, scipy 1.18.1, pandas 3.0.5 (the container's interpreter, as for the numbers already on `main`; T18's rebuild in the pinned 3.12 environment replaces them). The lattice tables (02) and frozen exercise rules (06) came from a shared read-only cache that the lead agent rebuilt and checked against `main` to 1e-13; this session did not rerun 02 or 06.
+- Prompt (summary): step 1 of TASKS.md, "Path to submission", asked for by Wonjun Jo. Add `FirstInTheMoneyRule` to `src/exercise.py` (exercise at the first close with I_t < K while alive, knock-out from t = 1, no information after close t) with tests; run every stress window of `scripts/09_book.py` under the frozen LSMC rule, first in the money and European, with one ending per holder for the hedged and the unhedged book; add a `holder` column; leave the base rows and keys unchanged; register new keys; run the tests and the full-size script; check that no existing number moved; run 99; write the DECISIONS.md entry, the `report/README.md` keys and this notebook; commit, push and open a pull request without merging. Do not edit AGENTS.md, TASKS.md, `report/sections/` or `slides/`.
+- Sources read: AGENTS.md (Status, Hard rules, Contract and account, Objective, The book, Code conventions, DECISIONS.md format, AI lab notebook, Writing style), TASKS.md ("Path to submission", "Rules"), `src/interfaces.py`, `src/exercise.py`, `tests/test_exercise.py`, `src/backtest.py` (`evaluate`), `scripts/09_book.py`, DECISIONS.md entries "The book in stressed windows" and "Team decisions on the open items", `report/README.md`, `report/macros.tex`, and session 22's notebook for the format. `tropes.md` is in the Claude project and was not reachable from this session; AGENTS.md's "Writing style" was followed instead.
+
+## Output
+
+- `src/exercise.py`: `FirstInTheMoneyRule` (name `first_itm`), built on the module's `_forward` walk with a decision that always exercises, so knock-out, the strict in-the-money test and the automatic exercise at N come from the same code as `EuropeanRule` and `LSMCRule`.
+- `tests/test_exercise.py`: five tests. A hand example with a knock-out path, an early exercise, an expiry exercise, a quiet end at N and an exercise at t = 1; the strict comparison at I_t = K and a dead option staying dead; the rule against a per-path loop on 500 GJR-GARCH paths; no look-ahead (prices, volatilities and distributions changed after close t at six closes, with no decision at or before t moving); `run_account` accepts the endings unhedged and with a hedge that closes at tau.
+- `scripts/09_book.py`, `stress_stage`: a `STRESS_HOLDERS` table (base, first_itm, european); per fund and holder, one ending, then the chosen hedges' positions and no hedge evaluated on it; a `holder` column in both tables; an `exercised_book` column and an "Exercised VTI / GLD / XLK" column in the printable table; 18 checks that no ending breaks its holder's definition; one check of the base rows against the table on disk before the run (pass or fail only against a table without the holder column, reported otherwise); the new keys; the module docstring, the hedge-stage comment block and the table note.
+- Full-size outputs: `outputs/tables/book_stress.csv`, `book_stress_report.csv`, `book_checks.csv`, `outputs/numbers/09_book.csv`, `outputs/runs/09_book_run.json`; then `outputs/numbers.csv`, `report/numbers.tex` and the DECISIONS.md number map from script 99.
+- DECISIONS.md: the entry "2026-12-08 - The 2020 stress window bracketed by the holder rule" (proposed) and one line in the stress entry's follow-up bullet pointing to it. `report/README.md`: the stress keys.
+
+## How each output was checked
+
+- `python3 -m pytest -q`: 434 passed, 1 skipped (429 on `main` plus the five new tests), 78 s.
+- Before the full run, the stress stage alone was run through a stub run record that wrote nothing to `outputs/` (about 21 s). Its base rows matched `main`'s `book_stress.csv` to 8.9e-16 in every column except the model-percentile columns, which the stub could not reproduce.
+- Full-size run: `scripts/09_book.py`, 547 s wall time, 1.19 GB peak resident memory (read from `VmHWM`), every check passed. The base-row check against the pre-change table gave 8.9e-16.
+- Comparison with `main` (`git show HEAD:...` and pandas): all 65 keys already in `outputs/numbers/09_book.csv` have the same value and SE to the last digit; the descriptions of `book.stress.{2008,2020}.mean_X` now name the frozen rule. `book_copula_choice`, `book_hedge_train`, `book_results`, `book_report`, `book_joint_model`, `book_joint_sim_check` and `book_corr_by_year` are byte-identical (git sees no change). The first 96 rows of `book_checks.csv` are identical as text and 19 rows were added. In `book_stress.csv` and `book_stress_report.csv` the base rows equal `main`'s rows in every old column. Script 99 added 26 keys and changed only those two descriptions.
+- The run record's `config_sha256` differs from `main`'s record. config.toml was not edited here; `main`'s 09 run was made on the T16 branch before T15's config keys were merged, and every number is the same.
+
+## Results
+
+- Feb to Mar 2020 (41 trade dates, 123 contracts). Frozen rule: mean X_book -18.42 hedged, 0.00 unhedged; worst -21.01 and 0.00; nothing exercised, everything knocked out. European: the same, since every contract knocked out before N. First in the money: -5.63 hedged, -4.44 unhedged; worst -21.01 and -11.17; exercised VTI 68%, GLD 0%, XLK 66% (45% of the contracts), at small payoffs (2.32 per VTI contract, 2.12 per XLK).
+- 2008 (253 trade dates, 759 contracts). Frozen: -20.15 hedged, -32.50 unhedged (worst -24.38, -56.43). First in the money: +2.84, -3.47 (worst -21.62, -11.22), 82% exercised. European: -21.12, -20.47 (worst -24.79, -55.25), 42% exercised.
+- Exploratory, not registered and not in any output file: a holder who exercises at the best close in hindsight (look-ahead, so no admissible rule) would have been paid 17.37 per book on average in 2020 and 52.3 in 2008. The first-in-the-money holder is the least patient holder, not the worst case for the desk; the team should say so if the report calls the rows a bracket.
+
+## Errors found and corrected during the session
+
+- The first draft of the holder-definition check tested only that a knocked-out contract ended at its knock-out close; it would have missed an ending that ran past the knock-out close without being marked. Added that condition before the full run.
+- The first draft of the DECISIONS.md entry said the hedges "closed at a gain" under the first-in-the-money holder; the 1.48 and 0.76 are averages over all VTI and XLK contracts, knocked-out ones included, and GLD's hedge lost 2.43. It also gave the 2020 hedged-minus-unhedged difference as 1.19 from rounded means; the unrounded difference is 1.18. Both corrected before commit.
+
+## Decisions left to the team
+
+- Confirm the entry (proposed): three holder rows per window, the base keys unchanged, the new keys.
+- Write the 2020 sentences in `report/sections/09_limits.tex` and `10_book.tex` from the new keys: the hedged book's 18.42 loss in 2020 holds under the frozen and European holders and falls to 5.63 (4.44 unhedged) under a holder who exercises at the first in-the-money close.
+- Whether to call the two extra rows a bracket, given the hindsight figure above.
+- The printable table now has 12 rows and 10 columns; check at step 6 that it fits the page at `\small`, or drop columns from the report version.
