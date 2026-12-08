@@ -116,6 +116,27 @@ GLD.select.k,1.0,,,.3g,GLD: chosen hedge's multiplier k,07_hedge_selection,outpu
 GLD.select.n_tuned,1.0,,,.0f,GLD: tuned parameters in the chosen hedge,07_hedge_selection,outputs/tables/hedge_choice.csv
 GLD.select.sd_cut_pct,54.9175060203186,,percent,.1f,"GLD: share of the unhedged SD(W) the chosen hedge removes, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 GLD.select.train_dL_vs_lowest,0.0071180472621548,0.0055393661259087,USD,.3f,"GLD: training paths: L of the chosen hedge minus the lowest L (scaled_target k=0.85 w=0.08 vol=garch_avg), paired SE",07_hedge_selection,outputs/tables/hedge_train_grid.csv
+GLD.sens.L_z,-87.61447092905098,,,.1f,GLD: L / SE(L) on the base paths: how many Monte Carlo SEs separate P* from P,10_sensitivities,outputs/tables/sensitivities_mc_error.csv
+GLD.sens.Pstar_european,2.4209714453365256,0.0070772804957617,USD,.3f,"GLD: P* of the chosen hedge (whalley_wilmott k=1 vol=garch_avg), holder exercises only at N, base paths; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.Pstar_fhs,2.663942893435088,0.0066993541076855,USD,.3f,"GLD: P* of the chosen hedge (whalley_wilmott k=1 vol=garch_avg), filtered historical simulation with persistence matched to GJR-t, exercise rule refitted on FHS paths; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.Pstar_fhs_plain,2.4508266573034065,0.0061071291307723,USD,.3f,"GLD: P* of the chosen hedge (whalley_wilmott k=1 vol=garch_avg), filtered historical simulation with the fitted recursion unchanged, exercise rule refitted on FHS paths; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.Pstar_gap,9.693062049711962,0.0114218206312414,USD,.3f,"GLD: P* of the chosen hedge (whalley_wilmott k=1 vol=garch_avg), stress: total return -15.4% (1.5 x the worst day, 2026-01-30) forced at close 10 (2026-12-04) on every path, otherwise the base innovations; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.Pstar_vol_down,1.6485090428586913,0.0055073769280555,USD,.3f,"GLD: P* of the chosen hedge (whalley_wilmott k=1 vol=garch_avg), starting volatility sigma1 x 0.75, same innovations, frozen rule; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.Pstar_vol_up,3.317258426347274,0.0075404191614876,USD,.3f,"GLD: P* of the chosen hedge (whalley_wilmott k=1 vol=garch_avg), starting volatility sigma1 x 1.25, same innovations, frozen rule; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.dPstar_european,-0.026296096784465,0.0021127684186861,USD,+.3f,"GLD: P* under 'european' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.dPstar_fhs,0.2166753513140969,0.0095210160088428,USD,+.3f,"GLD: P* under 'fhs' minus the base P* (F.hedged.Pstar), independent-sample SE",10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.dPstar_fhs_plain,0.003559115182416,0.0091140236229893,USD,+.3f,"GLD: P* under 'fhs_plain' minus the base P* (F.hedged.Pstar), independent-sample SE",10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.dPstar_fhs_plain_rule,0.0043226409241983,0.0011058987122144,USD,+.3f,"GLD: FHS paths (fhs_plain): P* with the refitted exercise rule minus P* with the frozen GJR-t rule, same paths, paired SE",10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.dPstar_fhs_rule,0.0055808206247227,0.0013999624660889,USD,+.3f,"GLD: FHS paths (fhs): P* with the refitted exercise rule minus P* with the frozen GJR-t rule, same paths, paired SE",10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.dPstar_gap,7.245794507590971,0.0098421060697399,USD,+.3f,"GLD: P* under 'gap' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.dPstar_vol_down,-0.7987584992622995,0.003089555131054,USD,+.3f,"GLD: P* under 'vol_down' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.dPstar_vol_up,0.8699908842262833,0.0031836347654982,USD,+.3f,"GLD: P* under 'vol_up' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.gap_return_pct,-15.411368002557383,,percent,.1f,GLD: one-day total return forced in the gap stress at close 10 (2026-12-04),10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.mc_se_L_batch,0.0071418621392805,,USD,.4f,"GLD: Monte Carlo SE of L on the base paths by batch means (50 batches of 4,000 paths)",10_sensitivities,outputs/tables/sensitivities_mc_error.csv
+GLD.sens.mc_se_L_boot,0.0064360686571108,,USD,.4f,GLD: Monte Carlo SE of L on the base paths by bootstrap (500 resamples of the paths),10_sensitivities,outputs/tables/sensitivities_mc_error.csv
+GLD.sens.mc_se_L_delta,0.0067652346877606,,USD,.4f,"GLD: Monte Carlo SE of L = P* - P on the base paths, delta method (as F.hedged.L)",10_sensitivities,outputs/tables/sensitivities_mc_error.csv
+GLD.sens.sigma1_ann,24.88823803835476,,percent,.1f,"GLD: base starting volatility sigma1 at 19 Nov 2026, annualized (GJR-GARCH-t fit)",10_sensitivities,outputs/tables/sensitivities.csv
+GLD.sens.worst_day_pct,-10.274245335038255,,percent,.1f,GLD: lowest daily total return in the fund's history through 19 Nov 2026 (2026-01-30),10_sensitivities,outputs/tables/sensitivities.csv
 GLD.unhedged.E_C,0.0,0.0,USD,.3f,"GLD: E[C], unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 GLD.unhedged.E_W,1.329961707138977,0.0100828009362225,USD,.3f,"GLD: E[W], unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 GLD.unhedged.L,0.7032957872508214,0.0267258573419149,USD,.3f,"GLD: L = P* - P, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
@@ -283,6 +304,31 @@ VTI.select.n_tuned,2.0,,,.0f,VTI: tuned parameters in the chosen hedge,07_hedge_
 VTI.select.sd_cut_pct,63.78644396987241,,percent,.1f,"VTI: share of the unhedged SD(W) the chosen hedge removes, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 VTI.select.train_dL_vs_lowest,0.0,0.0,USD,.3f,"VTI: training paths: L of the chosen hedge minus the lowest L (scaled_target k=1.15 w=0.1 vol=garch_avg), paired SE",07_hedge_selection,outputs/tables/hedge_train_grid.csv
 VTI.select.w,0.1,,,.3g,VTI: chosen hedge's band half-width w (units of I),07_hedge_selection,outputs/tables/hedge_choice.csv
+VTI.sens.L_z,-92.4892264672555,,,.1f,VTI: L / SE(L) on the base paths: how many Monte Carlo SEs separate P* from P,10_sensitivities,outputs/tables/sensitivities_mc_error.csv
+VTI.sens.Pstar_dist_half,2.4158148652439566,0.0078428745884799,USD,.3f,"VTI: P* of the chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), distribution yields x 0.5, same innovations, frozen rule; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.Pstar_dist_up,2.529967554048452,0.0079026393774991,USD,.3f,"VTI: P* of the chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), distribution yields x 1.5, same innovations, frozen rule; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.Pstar_european,2.377212004309118,0.0075713599088639,USD,.3f,"VTI: P* of the chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), holder exercises only at N, base paths; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.Pstar_fhs,2.445003229129716,0.008266534528085,USD,.3f,"VTI: P* of the chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), filtered historical simulation with persistence matched to GJR-t, exercise rule refitted on FHS paths; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.Pstar_fhs_plain,3.715689460542011,0.0129279131326928,USD,.3f,"VTI: P* of the chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), filtered historical simulation with the fitted recursion unchanged, exercise rule refitted on FHS paths; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.Pstar_gap,13.93227871433458,0.0143505710456537,USD,.3f,"VTI: P* of the chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), stress: total return -17.1% (1.5 x the worst day, 2020-03-16) forced at close 10 (2026-12-04) on every path, otherwise the base innovations; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.Pstar_vol_down,2.0408202786748904,0.0071078195046227,USD,.3f,"VTI: P* of the chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), starting volatility sigma1 x 0.75, same innovations, frozen rule; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.Pstar_vol_up,2.9580374677512427,0.0086054990564961,USD,.3f,"VTI: P* of the chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), starting volatility sigma1 x 1.25, same innovations, frozen rule; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.dPstar_dist_half,-0.0560959906201161,0.0005934353254437,USD,+.3f,"VTI: P* under 'dist_half' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.dPstar_dist_up,0.0580566981843788,0.0005290038224297,USD,+.3f,"VTI: P* under 'dist_up' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.dPstar_european,-0.0946988515549548,0.0018525036094588,USD,+.3f,"VTI: P* under 'european' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.dPstar_fhs,-0.0269076267343568,0.0114151807845997,USD,+.3f,"VTI: P* under 'fhs' minus the base P* (F.hedged.Pstar), independent-sample SE",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.dPstar_fhs_plain,1.2437786046779382,0.0151361057477649,USD,+.3f,"VTI: P* under 'fhs_plain' minus the base P* (F.hedged.Pstar), independent-sample SE",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.dPstar_fhs_plain_rule,0.0054554063141317,0.0019285760878716,USD,+.3f,"VTI: FHS paths (fhs_plain): P* with the refitted exercise rule minus P* with the frozen GJR-t rule, same paths, paired SE",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.dPstar_fhs_rule,-0.0051985870194337,0.0015162999183586,USD,+.3f,"VTI: FHS paths (fhs): P* with the refitted exercise rule minus P* with the frozen GJR-t rule, same paths, paired SE",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.dPstar_gap,11.460367858470509,0.014275710259544,USD,+.3f,"VTI: P* under 'gap' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.dPstar_vol_down,-0.4310905771891822,0.0027499635734018,USD,+.3f,"VTI: P* under 'vol_down' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.dPstar_vol_up,0.4861266118871699,0.0027336271041783,USD,+.3f,"VTI: P* under 'vol_up' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.gap_return_pct,-17.071280949745944,,percent,.1f,VTI: one-day total return forced in the gap stress at close 10 (2026-12-04),10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.mc_se_L_batch,0.0079345248924875,,USD,.4f,"VTI: Monte Carlo SE of L on the base paths by batch means (50 batches of 4,000 paths)",10_sensitivities,outputs/tables/sensitivities_mc_error.csv
+VTI.sens.mc_se_L_boot,0.0079971352722375,,USD,.4f,VTI: Monte Carlo SE of L on the base paths by bootstrap (500 resamples of the paths),10_sensitivities,outputs/tables/sensitivities_mc_error.csv
+VTI.sens.mc_se_L_delta,0.0078721508649842,,USD,.4f,"VTI: Monte Carlo SE of L = P* - P on the base paths, delta method (as F.hedged.L)",10_sensitivities,outputs/tables/sensitivities_mc_error.csv
+VTI.sens.sigma1_ann,28.05760581721845,,percent,.1f,"VTI: base starting volatility sigma1 at 19 Nov 2026, annualized (GJR-GARCH-t fit)",10_sensitivities,outputs/tables/sensitivities.csv
+VTI.sens.worst_day_pct,-11.380853966497297,,percent,.1f,VTI: lowest daily total return in the fund's history through 19 Nov 2026 (2020-03-16),10_sensitivities,outputs/tables/sensitivities.csv
 VTI.unhedged.E_C,0.0,0.0,USD,.3f,"VTI: E[C], unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 VTI.unhedged.E_W,1.5031352787651642,0.0128788989939314,USD,.3f,"VTI: E[W], unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 VTI.unhedged.L,1.814185507152596,0.0532824702243282,USD,.3f,"VTI: L = P* - P, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
@@ -450,33 +496,108 @@ XLK.select.n_tuned,2.0,,,.0f,XLK: tuned parameters in the chosen hedge,07_hedge_
 XLK.select.sd_cut_pct,67.332671378339,,percent,.1f,"XLK: share of the unhedged SD(W) the chosen hedge removes, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 XLK.select.train_dL_vs_lowest,0.0,0.0,USD,.3f,"XLK: training paths: L of the chosen hedge minus the lowest L (scaled_target k=1.1 w=0.08 vol=garch_avg), paired SE",07_hedge_selection,outputs/tables/hedge_train_grid.csv
 XLK.select.w,0.08,,,.3g,XLK: chosen hedge's band half-width w (units of I),07_hedge_selection,outputs/tables/hedge_choice.csv
+XLK.sens.L_z,5.89800334517574,,,.1f,XLK: L / SE(L) on the base paths: how many Monte Carlo SEs separate P* from P,10_sensitivities,outputs/tables/sensitivities_mc_error.csv
+XLK.sens.Pstar_dist_half,6.481803172216841,0.0139111839478727,USD,.3f,"XLK: P* of the chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), distribution yields x 0.5, same innovations, frozen rule; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.Pstar_dist_up,6.542881087929006,0.013970023908093,USD,.3f,"XLK: P* of the chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), distribution yields x 1.5, same innovations, frozen rule; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.Pstar_european,6.386027326343399,0.0138922414502098,USD,.3f,"XLK: P* of the chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), holder exercises only at N, base paths; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.Pstar_fhs,6.450531507989801,0.0145705507350813,USD,.3f,"XLK: P* of the chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), filtered historical simulation with persistence matched to GJR-t, exercise rule refitted on FHS paths; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.Pstar_fhs_plain,7.803226773403933,0.0178070746151085,USD,.3f,"XLK: P* of the chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), filtered historical simulation with the fitted recursion unchanged, exercise rule refitted on FHS paths; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.Pstar_gap,17.32494601895874,0.0173033709654303,USD,.3f,"XLK: P* of the chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), stress: total return -20.7% (1.5 x the worst day, 2020-03-16) forced at close 10 (2026-12-04) on every path, otherwise the base innovations; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.Pstar_vol_down,5.153411831161167,0.0131195182674228,USD,.3f,"XLK: P* of the chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), starting volatility sigma1 x 0.75, same innovations, frozen rule; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.Pstar_vol_up,7.7868657654558255,0.0142320591881634,USD,.3f,"XLK: P* of the chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), starting volatility sigma1 x 1.25, same innovations, frozen rule; 200,000 paths",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.dPstar_dist_half,-0.0304188013052533,0.0009883470936593,USD,+.3f,"XLK: P* under 'dist_half' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.dPstar_dist_up,0.0306591144069114,0.0009132889486224,USD,+.3f,"XLK: P* under 'dist_up' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.dPstar_european,-0.1261946471786952,0.0035490455637892,USD,+.3f,"XLK: P* under 'european' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.dPstar_fhs,-0.0616904655322927,0.0201653798476508,USD,+.3f,"XLK: P* under 'fhs' minus the base P* (F.hedged.Pstar), independent-sample SE",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.dPstar_fhs_plain,1.2910047998818388,0.0226148955784568,USD,+.3f,"XLK: P* under 'fhs_plain' minus the base P* (F.hedged.Pstar), independent-sample SE",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.dPstar_fhs_plain_rule,0.0349549763259424,0.0032197427184671,USD,+.3f,"XLK: FHS paths (fhs_plain): P* with the refitted exercise rule minus P* with the frozen GJR-t rule, same paths, paired SE",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.dPstar_fhs_rule,0.0112233991633805,0.0022650822556316,USD,+.3f,"XLK: FHS paths (fhs): P* with the refitted exercise rule minus P* with the frozen GJR-t rule, same paths, paired SE",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.dPstar_gap,10.81272404543665,0.0172473152329044,USD,+.3f,"XLK: P* under 'gap' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.dPstar_vol_down,-1.3588101423609271,0.005980284372211,USD,+.3f,"XLK: P* under 'vol_down' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.dPstar_vol_up,1.2746437919337317,0.0060761499929244,USD,+.3f,"XLK: P* under 'vol_up' minus the base P* (F.hedged.Pstar), paired SE (same innovations)",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.gap_return_pct,-20.720994875377265,,percent,.1f,XLK: one-day total return forced in the gap stress at close 10 (2026-12-04),10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.mc_se_L_batch,0.0144938664308528,,USD,.4f,"XLK: Monte Carlo SE of L on the base paths by batch means (50 batches of 4,000 paths)",10_sensitivities,outputs/tables/sensitivities_mc_error.csv
+XLK.sens.mc_se_L_boot,0.0140522025000664,,USD,.4f,XLK: Monte Carlo SE of L on the base paths by bootstrap (500 resamples of the paths),10_sensitivities,outputs/tables/sensitivities_mc_error.csv
+XLK.sens.mc_se_L_delta,0.0139406454540836,,USD,.4f,"XLK: Monte Carlo SE of L = P* - P on the base paths, delta method (as F.hedged.L)",10_sensitivities,outputs/tables/sensitivities_mc_error.csv
+XLK.sens.sigma1_ann,47.15376198666979,,percent,.1f,"XLK: base starting volatility sigma1 at 19 Nov 2026, annualized (GJR-GARCH-t fit)",10_sensitivities,outputs/tables/sensitivities.csv
+XLK.sens.worst_day_pct,-13.813996583584842,,percent,.1f,XLK: lowest daily total return in the fund's history through 19 Nov 2026 (2020-03-16),10_sensitivities,outputs/tables/sensitivities.csv
 XLK.unhedged.E_C,0.0,0.0,USD,.3f,"XLK: E[C], unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 XLK.unhedged.E_W,1.8032746182310049,0.0248568929768425,USD,.3f,"XLK: E[W], unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 XLK.unhedged.L,10.554027951013088,0.117667871243722,USD,.3f,"XLK: L = P* - P, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 XLK.unhedged.Pstar,16.98402795101309,0.117667871243722,USD,.3f,"XLK: P*, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 XLK.unhedged.SD_W,11.116340481131411,0.043008653697195,USD,.3f,"XLK: SD(W), unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+<<<<<<< HEAD
 backtest.block_len,50.0,,contracts,.0f,contracts per bootstrap block,08_backtest,outputs/tables/backtest_summary.csv
 backtest.n_lsmc,20000.0,,paths,.0f,paths behind each refitted exercise rule,08_backtest,outputs/tables/backtest_summary.csv
 backtest.n_predict,1000.0,,paths,.0f,model paths per past contract for its predicted X,08_backtest,outputs/tables/backtest_summary.csv
 backtest.refit_months,3.0,,months,.0f,months between refits,08_backtest,outputs/tables/backtest_summary.csv
 backtest.step,5.0,,trading days,.0f,trading days between past trade dates,08_backtest,outputs/tables/backtest_summary.csv
+=======
+book.E_C,1.2647368824441625,0.0013670495615875,USD,.2f,"E[C] summed over the three funds (undiscounted), base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.E_W,3.402942589943052,0.0125357251084272,USD,.2f,"E[W_book], base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.L,-0.2600545100619928,0.0280458773008014,USD,.2f,"L_book = P*_book - 12.67, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.Pstar,12.409945489938009,0.0280458773008014,USD,.2f,"P*_book, each fund with its chosen T14 hedge, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.SD_W,5.606146697938843,0.0166613196024923,USD,.2f,"SD(W_book), base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+>>>>>>> origin/main
 book.coexceed.GLD_XLK.lower1_ratio,2.5262726552677908,1.977191362409673,,.2f,"Days with both GLD and XLK residuals below their 1% quantile, over the Gaussian copula's expected count (2 against 0.8)",09_book,outputs/tables/book_joint_model.csv
 book.coexceed.GLD_XLK.lower5_ratio,1.8648657884212847,0.3123007221177937,,.2f,"Days with both GLD and XLK residuals below their 5% quantile, over the Gaussian copula's expected count (32 against 17.2)",09_book,outputs/tables/book_joint_model.csv
 book.coexceed.VTI_GLD.lower1_ratio,2.9817156764099404,1.7207471714594404,,.2f,"Days with both VTI and GLD residuals below their 1% quantile, over the Gaussian copula's expected count (3 against 1.0)",09_book,outputs/tables/book_joint_model.csv
 book.coexceed.VTI_GLD.lower5_ratio,1.663486741163466,0.2616304060634107,,.2f,"Days with both VTI and GLD residuals below their 5% quantile, over the Gaussian copula's expected count (33 against 19.8)",09_book,outputs/tables/book_joint_model.csv
 book.coexceed.VTI_XLK.lower1_ratio,1.3295785541780505,0.1335496147978667,,.2f,"Days with both VTI and XLK residuals below their 1% quantile, over the Gaussian copula's expected count (36 against 27.1)",09_book,outputs/tables/book_joint_model.csv
 book.coexceed.VTI_XLK.lower5_ratio,1.0906306481671262,0.0387016155921358,,.2f,"Days with both VTI and XLK residuals below their 5% quantile, over the Gaussian copula's expected count (179 against 164.1)",09_book,outputs/tables/book_joint_model.csv
+book.copula.holdout_ll_diff,33.717489636211134,10.45633119816133,log-likelihood,.1f,"Holdout copula log-likelihood, t copula minus Gaussian copula, both fit to 2021-11-19 and scored on 2021-11-22 to 2026-11-19 (Newey-West SE)",09_book,outputs/tables/book_copula_choice.csv
 book.copula.t_ll_gain,191.1742678901187,,log-likelihood,.0f,"t copula log-likelihood minus the Gaussian copula's, common history",09_book,outputs/tables/book_joint_model.csv
+book.copula.t_ll_gain_mle,191.1945584887394,,log-likelihood,.0f,"In-sample copula log-likelihood, fitted t copula minus Gaussian copula, common history",09_book,outputs/tables/book_copula_choice.csv
 book.copula.t_nu,7.0,,,.0f,Degrees of freedom of the best t copula on the profile grid,09_book,outputs/tables/book_joint_model.csv
+book.copula.t_nu_mle,6.910513358239013,0.5675089152789401,,.1f,"Degrees of freedom of the t copula behind the joint paths, maximum likelihood on 2004-11-19 to 2026-11-19 (block-bootstrap SE)",09_book,outputs/tables/book_copula_choice.csv
+book.copula.taildep.VTI_XLK,0.4957318039764233,,,.2f,"Tail-dependence coefficient of the fitted t copula, VTI-XLK",09_book,outputs/tables/book_copula_choice.csv
 book.corr.GLD_XLK,0.052607881022032,0.0265113230575723,,.3f,"Copula correlation GLD-XLK: normal scores of the GJR-GARCH-t residuals, 2004-11-19 to 2026-11-19 (block-bootstrap SE)",09_book,outputs/tables/book_joint_model.csv
 book.corr.VTI_GLD,0.0904796376776972,0.0293576201897162,,.3f,"Copula correlation VTI-GLD: normal scores of the GJR-GARCH-t residuals, 2004-11-19 to 2026-11-19 (block-bootstrap SE)",09_book,outputs/tables/book_joint_model.csv
 book.corr.VTI_XLK,0.8730238971787228,0.0060579440796897,,.3f,"Copula correlation VTI-XLK: normal scores of the GJR-GARCH-t residuals, 2004-11-19 to 2026-11-19 (block-bootstrap SE)",09_book,outputs/tables/book_joint_model.csv
+book.corrW.GLD_XLK,0.0686340640796719,,,.2f,"Correlation of W_i and W_j, GLD-XLK, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.corrW.VTI_GLD,0.0605693002154174,,,.2f,"Correlation of W_i and W_j, VTI-GLD, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.corrW.VTI_XLK,0.5577296533106978,,,.2f,"Correlation of W_i and W_j, VTI-XLK, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
 book.corr_recent.GLD_XLK,0.1470102340790991,0.0504819659406408,,.3f,"Copula correlation GLD-XLK, normal scores, last 5 years (2021-11-22 to 2026-11-19)",09_book,outputs/tables/book_joint_model.csv
 book.corr_recent.VTI_GLD,0.210277831912679,0.0584751754601428,,.3f,"Copula correlation VTI-GLD, normal scores, last 5 years (2021-11-22 to 2026-11-19)",09_book,outputs/tables/book_joint_model.csv
 book.corr_recent.VTI_XLK,0.8764875390833158,0.0138888263818655,,.3f,"Copula correlation VTI-XLK, normal scores, last 5 years (2021-11-22 to 2026-11-19)",09_book,outputs/tables/book_joint_model.csv
+book.cov.GLD_XLK,0.1002129509323142,0.0035296074440735,USD,.2f,"gamma Cov(W_i, W_j), GLD-XLK, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.cov.VTI_GLD,0.0502045268599191,0.0020901183153115,USD,.2f,"gamma Cov(W_i, W_j), VTI-GLD, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.cov.VTI_XLK,0.8387188500056427,0.0074608144755723,USD,.2f,"gamma Cov(W_i, W_j), VTI-XLK, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.gap,0.9891363277978762,0.0096156717800467,USD,.2f,"P*_book minus the sum of the P*_i, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.hedge.E_C,1.3774919525628515,0.0015097364016031,USD,.2f,"E[C] summed over the funds, book hedge, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.hedge.Pstar,12.364207405359693,0.0266825628193109,USD,.2f,"P*_book under the book hedge across the three funds (book_band_anchored lam=0.5, tuned on training paths), t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.hedge.SD_W,5.463080173448184,0.0161531228977983,USD,.2f,"SD(W_book), book hedge, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.hedge.dL_vs_base,-0.045738084578315,0.0047498364763479,USD,.3f,"L_book of the book hedge minus the base case's, paired SE, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.hedge.gap,0.9108444769210368,0.009037419256586,USD,.2f,"P*_book minus the sum of the P*_i, book hedge, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.hedge.lam,0.5,,,.2f,Weight lam on the correlation in the anchored book hedge's penalty,09_book,outputs/tables/book_results.csv
+book.hedge_anchored.dL_vs_base,-0.045738084578315,0.0047498364763479,USD,.3f,"L_book of book_band_anchored lam=0.5 (best of its family on training paths) minus the base case's, paired SE, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.hedge_cov.dL_vs_base,0.1890758826622605,0.009481556501109,USD,.3f,"L_book of book_band kappa_top=1 kappa_rest=2 (best of its family on training paths) minus the base case's, paired SE, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
 book.joint.first_year,2004.0,,year,.0f,First year of the common history behind the joint model (GLD's first return),09_book,outputs/tables/book_joint_model.csv
 book.joint.n_days,5535.0,,days,.0f,"Dates on which VTI, GLD and XLK all have a return, 2004-11-19 to 2026-11-19",09_book,outputs/tables/book_joint_model.csv
+book.n_paths_test,200000.0,,paths,.0f,"Joint test paths behind each reported book number, per joint model",09_book,outputs/tables/book_results.csv
+book.n_paths_train,50000.0,,paths,.0f,Joint training paths on which the book hedge is tuned,09_book,outputs/tables/book_hedge_train.csv
 book.premium,12.67,,USD,.2f,Premium received for the three contracts,98_contract_terms,config.toml
+book.premium_minus_Pstar,0.2600545100619928,0.0280458773008014,USD,.2f,"12.67 minus P*_book, base case, t copula, 200,000 test paths (negative: the premium falls short)",09_book,outputs/tables/book_results.csv
+book.sens.bootstrap.Pstar,16.0172881087255,0.0419029114490179,USD,.2f,"P*_book, base, common-date bootstrap, 200,000 paths",09_book,outputs/tables/book_results.csv
+book.sens.bootstrap.Pstar_hedge,15.892754136996349,0.0399477801596641,USD,.2f,"P*_book, book_band_anchored lam=0.5, common-date bootstrap, 200,000 paths",09_book,outputs/tables/book_results.csv
+book.sens.bootstrap.Pstar_unhedged,51.49600270217801,0.3741922561573456,USD,.2f,"P*_book, unhedged, common-date bootstrap, 200,000 paths",09_book,outputs/tables/book_results.csv
+book.sens.bootstrap.gap,1.745411672785128,0.0150620150846079,USD,.2f,"P*_book minus the sum of P*_i, base case, common-date bootstrap",09_book,outputs/tables/book_results.csv
+book.sens.bootstrap.sum_Pstar,14.27187643594037,0.0293315398542667,USD,.2f,"Sum of P*_i, base case, common-date bootstrap",09_book,outputs/tables/book_results.csv
+book.sens.gauss.Pstar,12.164255369573686,0.0262305112702508,USD,.2f,"P*_book, base, Gaussian copula, 200,000 paths",09_book,outputs/tables/book_results.csv
+book.sens.gauss.Pstar_hedge,12.117402323936854,0.0248348166919207,USD,.2f,"P*_book, book_band_anchored lam=0.5, Gaussian copula, 200,000 paths",09_book,outputs/tables/book_results.csv
+book.sens.gauss.Pstar_unhedged,33.05831806034441,0.2310498080499285,USD,.2f,"P*_book, unhedged, Gaussian copula, 200,000 paths",09_book,outputs/tables/book_results.csv
+book.sens.gauss.gap,0.7674486301956716,0.0085343863573576,USD,.2f,"P*_book minus the sum of P*_i, base case, Gaussian copula",09_book,outputs/tables/book_results.csv
+book.sens.gauss.sum_Pstar,11.396806739378016,0.0202358662427902,USD,.2f,"Sum of P*_i, base case, Gaussian copula",09_book,outputs/tables/book_results.csv
+book.stress.2008.mean_X,-20.149625996963376,,USD,.2f,"Mean realized X of the book, past contracts traded 2008-01-02 to 2008-12-31 (253), each fund with its chosen hedge (overlapping contracts: no SE)",09_book,outputs/tables/book_stress.csv
+book.stress.2008.worst_X,-24.380401168117466,,USD,.2f,Worst realized X of the book among those contracts (traded 2008-08-28),09_book,outputs/tables/book_stress.csv
+book.stress.2008.worst_pct,2.2455,,percent,.2f,Percentile of that worst X in the model's distribution of X_book (base case),09_book,outputs/tables/book_stress.csv
+book.stress.2020.mean_X,-18.418393613247687,,USD,.2f,"Mean realized X of the book, past contracts traded 2020-02-03 to 2020-03-31 (41), each fund with its chosen hedge (overlapping contracts: no SE)",09_book,outputs/tables/book_stress.csv
+book.stress.2020.worst_X,-21.01223973367047,,USD,.2f,Worst realized X of the book among those contracts (traded 2020-03-16),09_book,outputs/tables/book_stress.csv
+book.stress.2020.worst_pct,4.0325,,percent,.2f,Percentile of that worst X in the model's distribution of X_book (base case),09_book,outputs/tables/book_stress.csv
+book.sum_Pstar,11.42080916214013,0.0207093918857183,USD,.2f,"Sum of the three P*_i on the same joint paths, base case, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.unhedged.Pstar,33.294694841833014,0.2336999206628569,USD,.2f,"P*_book, no hedge in any fund, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.unhedged.SD_W,15.91243178165712,0.0639907609046087,USD,.2f,"SD(W_book), no hedge, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
+book.unhedged.gap,7.817248603570864,0.0958463843838333,USD,.2f,"P*_book minus the sum of the P*_i, no hedge, t copula, 200,000 test paths",09_book,outputs/tables/book_results.csv
 book.window_test.ll_diff_10y,-14.88165917318229,2.949115125297436,log-likelihood,.1f,"Holdout copula log-likelihood, 10y window minus full history (fit to 2021-11-19, scored on the last 5 years)",09_book,outputs/tables/book_joint_model.csv
 book.window_test.ll_diff_5y,-21.69612450585153,4.440501542928511,log-likelihood,.1f,"Holdout copula log-likelihood, 5y window minus full history (fit to 2021-11-19, scored on the last 5 years)",09_book,outputs/tables/book_joint_model.csv
 contract.K,85.0,,USD,.0f,"Strike, all funds",98_contract_terms,config.toml
@@ -519,3 +640,8 @@ lattice.n_sigma,36.0,,volatilities,.0f,Volatilities in the lattice delta table,0
 lattice.sigma_max_ann,190.49409439665047,,percent,.0f,"Highest volatility in the lattice delta table, annualized",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
 lattice.sigma_min_ann,5.556077753235641,,percent,.1f,"Lowest volatility in the lattice delta table, annualized",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
 lattice.sigma_step_pct,10.626806892031835,,percent,.1f,"Ratio step between neighbouring volatilities in the lattice delta table, minus one",02_lattice_grid,outputs/tables/02_lattice_grid_build.csv
+sens.gap_close,10.0,,close,.0f,close at which the gap stress forces its one-day return,10_sensitivities,outputs/tables/sensitivities.csv
+sens.n_paths,200000.0,,paths,.0f,paths per fund behind every sensitivity run,10_sensitivities,outputs/tables/sensitivities.csv
+sens.n_paths_fhs_fit,200000.0,,paths,.0f,FHS paths per fund and variant on which the exercise rule is refitted,10_sensitivities,outputs/tables/sensitivities.csv
+sens.vol_scale_down,0.75,,,.2f,factor on the starting volatility sigma1 in the vol_down run,10_sensitivities,outputs/tables/sensitivities.csv
+sens.vol_scale_up,1.25,,,.2f,factor on the starting volatility sigma1 in the vol_up run,10_sensitivities,outputs/tables/sensitivities.csv

@@ -1,0 +1,5 @@
+Window,Hedge,Mean X book,Worst X book,Best X book,Mean X VTI / GLD / XLK,Model share at or below worst,Knocked out VTI / GLD / XLK
+2008 (253 trade dates),chosen hedges,-20.15,-24.38,-10.49,-7.27 / -5.22 / -7.66,2.25%,23% / 44% / 24%
+2008 (253 trade dates),no hedge,-32.50,-56.43,0.00,-16.20 / -0.00 / -16.31,0.00%,23% / 44% / 24%
+Feb-Mar 2020 (41 trade dates),chosen hedges,-18.42,-21.01,-13.98,-7.19 / -2.64 / -8.59,4.03%,100% / 100% / 100%
+Feb-Mar 2020 (41 trade dates),no hedge,-0.00,-0.00,0.00,-0.00 / 0.00 / -0.00,98.77%,100% / 100% / 100%

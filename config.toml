@@ -52,6 +52,52 @@ t_copula_nu = [3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 30, 50]  # t copula profile lik
 check_paths = 20000              # joint-simulation sanity check in scripts/09_book.py, rng("book")
 check_paths_quick = 2000
 check_z_max = 4.5                # the check fails if any |z| exceeds this (largest of 753 closes)
+# Student-t copula (T16 hedge stage; src/book.py "t_copula_t"; DECISIONS.md, proposed): each
+# fund's own unit-variance t marginal joined by a t copula, whose correlation comes from
+# Kendall's tau (sin(pi tau / 2), valid for every elliptical copula) and whose degrees of freedom
+# are fitted by maximum likelihood with that correlation held (Demarta and McNeil 2005).
+t_copula_corr_estimator = "kendall"
+t_copula_nu_bounds = [2.05, 200.0]
+t_copula_n_boot = 200            # block-bootstrap draws (corr_block_days blocks) for the SE of nu
+t_copula_n_boot_quick = 20
+# Copula choice (scripts/09_book.py, hedge stage): each candidate is fitted on the common dates up
+# to 19 Nov 2021 and scored by its copula log-likelihood on the last recent_years years (the
+# window test's design); the higher holdout score wins and joint_model must name it (checked).
+copula_candidates = ["gauss_copula_t", "t_copula_t"]
+hedge_joint_model = "t_copula_t" # joint model behind the hedge stage's reported book numbers: the
+                                 # holdout winner (checked; proposed, team to confirm). joint_model
+                                 # above stays the default of src.book.book_paths and of the joint-
+                                 # model stage, so their tests and numbers do not move.
+holdout_nw_lags = 5              # Newey-West lags for the SE of the holdout difference
+# Hedge stage (scripts/09_book.py below the marker; src.book.BookBand, AnchoredBookBand). Test
+# paths from rng("book"), training paths from rng("book", extra=1), each drawn in batches of
+# batch_paths from one generator, so the paths depend on batch_paths too. Every contract ends by
+# its frozen exercise rule; the base case is each fund's chosen T14 hedge on the joint paths.
+n_paths = 200000                 # test paths (reported numbers), chosen joint model and each
+n_train = 50000                  # sensitivity model; training paths (book-hedge tuning)
+n_paths_quick = 4000
+n_train_quick = 2000
+batch_paths = 10000              # joint paths held in memory at once: peak about 1.2 GB at 10,000
+                                 # (0.68 GB of tables and rules plus about 54 KB per path in a batch)
+# Book hedge, covariance penalty: P = kappa times the covariance of the funds' one-day dollar
+# moves; kappa over hedge_scales, then (kappa_top, kappa_rest) on the top eigen-direction of R
+# and the rest at the best kappa times each pair of hedge_two_scale_factors.
+hedge_scales = [0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0, 2.8, 4.0]
+hedge_two_scale_factors = [0.5, 1.0, 2.0]
+# Book hedge, anchored penalty: each fund's own T14 band on the diagonal, lam times the
+# correlation off it (lam = 0 is the base case exactly).
+hedge_lams = [0.1, 0.25, 0.5, 0.75, 0.9, 1.0]
+simpler_within_se = 2.0          # as [hedge]: prefer fewer tuned parameters within this many
+                                 # paired SEs of the lowest L_book on the training paths
+sensitivity_models = ["gauss_copula_t", "common_date_bootstrap"]  # reported beside joint_model
+z_max = 3.0                      # Monte Carlo checks pass when |z| <= z_max (full size only)
+# Stress windows (T12 harness, src.backtest): past contracts whose trade date falls in each
+# window, every fund with its chosen hedge, GJR-GARCH-t refitted at the last quarter end on or
+# before each trade date ([backtest] refit_months).
+stress_windows = [
+  { name = "2008", start = 2008-01-01, end = 2008-12-31 },
+  { name = "Feb-Mar 2020", start = 2020-02-01, end = 2020-03-31 },
+]
 
 [data]
 # Information cutoff (AGENTS.md, hard rules). Loaders drop rows dated after this and assert it.
@@ -265,6 +311,28 @@ simpler_within_se = 2.0  # AGENTS.md "Choosing a hedge": a simpler hedge within 
 # Simplest first: number of tuned parameters, then the volatility input (current before garch_avg)
 complexity = ["unhedged", "daily_delta", "leland", "fixed_band", "whalley_wilmott", "scaled_target"]
 z_max = 3.0              # Monte Carlo checks pass when |z| <= z_max (full size only)
+
+[sensitivities]
+# T17: scripts/10_sensitivities.py, DECISIONS.md 2026-12-07 (proposed). Each fund's chosen hedge
+# (src.hedge_choice.load_chosen_policy) is fixed at 19 Nov 2026 and rerun, without retuning, when
+# one input changes. Base, starting-volatility, distribution, European and gap runs use the
+# n_paths("test") paths from rng("test", fund), the paths 07 reports on, so their differences
+# from the base P* are paired. FHS runs draw other kinds of random numbers and use their own
+# streams, so their differences carry independent-sample SEs.
+vol_scale_up = 1.25        # starting volatility sigma1 times 1.25 and times 0.75
+vol_scale_down = 0.75
+fhs_extra = 1701           # FHS: exercise rule refitted on n_paths("lsmc") FHS paths from
+                           # rng("lsmc", fund, extra), valued on n_paths("test") FHS paths from
+                           # rng("test", fund, extra); both FHS variants share these streams
+n_batches = 50             # batch-means SE of L on the base paths (4,000 paths per batch at full size)
+n_boot = 500               # bootstrap SE of L, resampling the base paths, from rng("bootstrap", fund)
+n_boot_quick = 100
+batch_ratio_tol = 0.30     # full size: stop if |SE_batch / SE_delta - 1| exceeds this (with 50
+                           # batches the batch SE itself is uncertain by about 10%)
+boot_ratio_tol = 0.15      # same for the bootstrap SE (500 draws: about 3%)
+gap_close = 10             # red-team stress: at close 10 (4 Dec 2026) every path takes one
+gap_multiple = 1.5         # close-to-close total return of 1.5 x the fund's worst historical day
+z_max = 3.0                # Monte Carlo checks pass when |z| <= z_max (full size only)
 
 [seeds]
 # One seed per path set. src/config.rng(purpose, fund) mixes in the fund index, so each

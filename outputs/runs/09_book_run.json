@@ -3,14 +3,14 @@
   "description": "Book of three (T16): joint innovation model and joint-path check",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-07T20:47:25.759115+00:00",
-  "seconds": 24.24,
+  "started": "2026-12-07T22:36:16.989206-05:00",
+  "seconds": 453.74,
   "command": "09_book.py",
   "git": {
-    "commit": "acca52f",
+    "commit": "6b75c6d",
     "uncommitted_changes": true
   },
-  "config_sha256": "bbe6011769d16c22d588b6be4039ed6dd9089f577e73da4caa44185d0127e243",
+  "config_sha256": "ee6e2bea7530a723b1ba63fbc75a420c76fdce1b8d0b1e1f3373f75b2d751057",
   "versions": {
     "python": "3.13.18",
     "numpy": "2.5.3",
@@ -116,8 +116,71 @@
           "XLK": 7
         },
         "redrawn": 7
+      },
+      "t_copula_t": {
+        "n_bad": {
+          "VTI": 0,
+          "GLD": 0,
+          "XLK": 5
+        },
+        "redrawn": 5
       }
-    }
+    },
+    "book_hedge": {
+      "n_paths": 200000,
+      "n_train": 50000,
+      "batch_paths": 10000,
+      "hedge_scales": [
+        0.25,
+        0.35,
+        0.5,
+        0.7,
+        1.0,
+        1.4,
+        2.0,
+        2.8,
+        4.0
+      ],
+      "hedge_two_scale_factors": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "hedge_lams": [
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        0.9,
+        1.0
+      ],
+      "simpler_within_se": 2.0,
+      "sensitivity_models": [
+        "gauss_copula_t",
+        "common_date_bootstrap"
+      ],
+      "copula_candidates": [
+        "gauss_copula_t",
+        "t_copula_t"
+      ],
+      "hedge_joint_model": "t_copula_t"
+    },
+    "book_n_test": 200000,
+    "book_n_train": 50000,
+    "VTI_chosen_hedge": "scaled_target k=1.15 w=0.1 vol=garch_avg",
+    "GLD_chosen_hedge": "whalley_wilmott k=1 vol=garch_avg",
+    "XLK_chosen_hedge": "scaled_target k=1.1 w=0.08 vol=garch_avg",
+    "train1_redrawn_vectors": 22,
+    "train1_seconds": 99.3,
+    "train2_redrawn_vectors": 22,
+    "train2_seconds": 48.1,
+    "test_t_copula_t_redrawn_vectors": 76,
+    "test_t_copula_t_seconds": 79.2,
+    "test_gauss_copula_t_redrawn_vectors": 73,
+    "test_gauss_copula_t_seconds": 80.5,
+    "test_common_date_bootstrap_redrawn_vectors": 721,
+    "test_common_date_bootstrap_seconds": 76.4,
+    "hedge_stage_seconds": 428.4
   },
   "seeds": [
     {
@@ -131,12 +194,37 @@
       "seed": 45600606,
       "fund": null,
       "n_paths": 20000
+    },
+    {
+      "purpose": "bootstrap",
+      "seed": 45600404,
+      "fund": null,
+      "n_paths": 200
+    },
+    {
+      "purpose": "book",
+      "seed": 45600606,
+      "fund": null,
+      "n_paths": 50000
+    },
+    {
+      "purpose": "book",
+      "seed": 45600606,
+      "fund": null,
+      "n_paths": 200000
     }
   ],
   "outputs": [
     "outputs/tables/book_joint_model.csv",
     "outputs/tables/book_corr_by_year.csv",
     "outputs/tables/book_joint_sim_check.csv",
+    "outputs/tables/book_copula_choice.csv",
+    "outputs/tables/book_hedge_train.csv",
+    "outputs/tables/book_results.csv",
+    "outputs/tables/book_report.csv",
+    "outputs/tables/book_stress.csv",
+    "outputs/tables/book_stress_report.csv",
+    "outputs/tables/book_checks.csv",
     "outputs/numbers/09_book.csv"
   ],
   "numbers": [
@@ -157,7 +245,56 @@
     "book.copula.t_nu",
     "book.copula.t_ll_gain",
     "book.window_test.ll_diff_5y",
-    "book.window_test.ll_diff_10y"
+    "book.window_test.ll_diff_10y",
+    "book.copula.holdout_ll_diff",
+    "book.copula.t_nu_mle",
+    "book.copula.t_ll_gain_mle",
+    "book.copula.taildep.VTI_XLK",
+    "book.Pstar",
+    "book.L",
+    "book.SD_W",
+    "book.E_W",
+    "book.E_C",
+    "book.sum_Pstar",
+    "book.gap",
+    "book.cov.VTI_GLD",
+    "book.corrW.VTI_GLD",
+    "book.cov.VTI_XLK",
+    "book.corrW.VTI_XLK",
+    "book.cov.GLD_XLK",
+    "book.corrW.GLD_XLK",
+    "book.unhedged.Pstar",
+    "book.unhedged.gap",
+    "book.unhedged.SD_W",
+    "book.hedge.Pstar",
+    "book.hedge.SD_W",
+    "book.hedge.E_C",
+    "book.hedge.gap",
+    "book.hedge.dL_vs_base",
+    "book.hedge_cov.dL_vs_base",
+    "book.hedge_anchored.dL_vs_base",
+    "book.hedge.lam",
+    "book.premium_minus_Pstar",
+    "book.sens.gauss.Pstar",
+    "book.sens.gauss.Pstar_hedge",
+    "book.sens.gauss.Pstar_unhedged",
+    "book.sens.gauss.sum_Pstar",
+    "book.sens.gauss.gap",
+    "book.sens.bootstrap.Pstar",
+    "book.sens.bootstrap.Pstar_hedge",
+    "book.sens.bootstrap.Pstar_unhedged",
+    "book.sens.bootstrap.sum_Pstar",
+    "book.sens.bootstrap.gap",
+    "book.n_paths_test",
+    "book.n_paths_train",
+    "book.stress.2008.mean_X",
+    "book.stress.2008.worst_X",
+    "book.stress.2008.worst_pct",
+    "book.stress.2020.mean_X",
+    "book.stress.2020.worst_X",
+    "book.stress.2020.worst_pct"
   ],
-  "notes": []
+  "notes": [
+    "In-sample elements: the exercise rule and the hedge parameters were fitted on the 2026 model (data to 19 Nov 2026) and the delta table uses the 2026 calendar rate and distributions. Out of sample: GJR-GARCH-t refitted at the last quarter end on or before each trade date. X = W - P per contract in USD with W discounted at DTB3; contracts in a window overlap so they are close to one outcome and carry no standard error. Model share at or below worst: share of the model's X_book (hedge_joint_model base case on the test paths) at or below the worst realized X_book. X excludes the premium: the premium covered a contract when X >= -P"
+  ]
 }

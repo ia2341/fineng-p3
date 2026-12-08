@@ -1,0 +1,10 @@
+Change,P*,SE,P* minus base (SE),P* - P,SD(W),E[C],Unhedged P*
+Base case (GJR-GARCH-t),6.512,0.014,0,+0.082,3.631,0.562,16.98
+Starting volatility +25%,7.787,0.014,+1.275 (0.006),+1.357,3.937,0.584,21.72
+Starting volatility -25%,5.153,0.013,-1.359 (0.006),-1.277,3.247,0.526,12.47
+Filtered historical simulation (matched persistence),6.451,0.015,-0.062 (0.020) ind.,+0.021,3.653,0.558,17.34
+Holder exercises only at N,6.386,0.014,-0.126 (0.004),-0.044,3.608,0.584,19.10
+Distributions x 0.5,6.482,0.014,-0.030 (0.001),+0.052,3.634,0.561,16.91
+Distributions x 1.5,6.543,0.014,+0.031 (0.001),+0.113,3.629,0.563,17.05
+Filtered historical simulation (fitted recursion),7.803,0.018,+1.291 (0.023) ind.,+1.373,4.177,0.570,23.42
+One-day gap of -20.7% at close 10 (2026-12-04),17.325,0.017,+10.813 (0.017),+10.895,5.811,0.620,75.21
