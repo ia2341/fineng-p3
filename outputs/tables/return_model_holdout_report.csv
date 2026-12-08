@@ -1,0 +1,8 @@
+Alternative,VTI,GLD,XLK
+Constant volatility normal,195.2 (4.6),166.7 (3.0),102.9 (2.7)
+Constant volatility t,111.4 (6.9),76.7 (4.7),87.7 (5.5)
+Symmetric GARCH-t,24.5 (4.2),3.8 (1.6),8.8 (1.4)
+GJR-GARCH normal errors,18.7 (1.8),20.8 (1.9),15.2 (1.6)
+Filtered historical simulation,-3.8 (-0.8),-0.7 (-0.3),-7.7 (-2.0)
+Last 10 years,15.0 (4.5),4.9 (1.7),18.6 (4.3)
+XLK from 2003,,,7.3 (3.3)

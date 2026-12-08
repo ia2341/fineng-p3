@@ -3,26 +3,79 @@
 \label{sec:evidence}
 
 \subsection{Checks on the machinery}
-\todo{The account engine reproduces a hand-worked example to $10^{-12}$
-(\texttt{tests/test\_engine.py}); discounted hedging gains average zero, which tests the drift and
-distribution handling; the lattice and Monte Carlo agree at constant volatility; the LSMC rule is
-within its error of the lattice's exact rule.} Mean discounted hedging gains on the test paths:
+The account engine (\texttt{src/engine.py}) reproduces a hand-worked five-day example, with an
+ex-date while short, a knock-out on one path and an early exercise on another, to $10^{-12}$
+(\nolinkurl{tests/test_engine.py}). Under the no-risk-premia model the discounted gains from holding
+the fund have mean zero, so their simulated mean tests the drift and the distribution handling
+together; an account that leaves out the distributions or the interest fails that test by many
+standard errors (\nolinkurl{tests/test_identities.py}). At constant volatility, where the lattice is
+exact, Monte Carlo on \pn{gbm.n_paths} paths per fund matches the lattice's American value: VTI
+\pv{VTI.gbm.value_american_mc} against \pn{VTI.gbm.value_american_lattice}, GLD
+\pv{GLD.gbm.value_american_mc} against \pn{GLD.gbm.value_american_lattice}, XLK
+\pv{XLK.gbm.value_american_mc} against \pn{XLK.gbm.value_american_lattice}; the European values
+agree as well (\nolinkurl{outputs/tables/baseline_gbm_checks.csv}). On the same kind of paths the
+frozen LSMC rule gives up \pn{VTI.exercise.cv_gap_pct}\% (SE \pse{VTI.exercise.cv_gap_pct}),
+\pn{GLD.exercise.cv_gap_pct}\% (\pse{GLD.exercise.cv_gap_pct}) and
+\pn{XLK.exercise.cv_gap_pct}\% (\pse{XLK.exercise.cv_gap_pct}) of the option's value against the
+lattice's exact rule, a small shortfall but more than two standard errors from zero in each fund
+(Section~\ref{sec:exercise}). Mean discounted hedging gains on the test paths,
+which should be zero:
 VTI \pv{VTI.hedged.E_gains_disc}, GLD \pv{GLD.hedged.E_gains_disc}, XLK \pv{XLK.hedged.E_gains_disc}.
 
 \subsection{Monte Carlo error}
-\todo{Paths used, and the standard error on \Pstar\ next to $\Pstar - P$: could it flip the verdict?}
-
-\subsection{Contracts written in the funds' past}
-\todo{Design: a contract on every fifth trading day with a full 251-day life ending by
-19 November 2026; models, distributions, exercise rule and hedge parameters refit quarterly with
-data up to each trade date only (out of sample); cash at the DTB3 rate. Effective sample size
-from the overlap, and the block bootstrap.}
+Every forward number comes from \pn{hedge.n_paths_test} test paths per fund, separate from the
+\pn{hedge.n_paths_train} training paths that chose the hedge and from the paths that fitted the
+exercise rule. Since $P$ is fixed, the standard error of \Pstar\ is that of $L = \Pstar - P$.
+Table~\ref{tab:mcerror} gives it three ways: the delta method used throughout the report, batch
+means over contiguous batches of test paths, and a bootstrap over paths. The three agree, and $L$
+is many standard errors from zero in every fund, so Monte Carlo error cannot flip a verdict. That
+includes XLK, whose shortfall a run of a few thousand paths could show with either sign.
 
 \begin{table}[h]
 \centering\small
-\caption{Past contracts, out of sample. $X = W - P$ in dollars per contract; block-bootstrap
-standard errors in brackets. Realized prices carry risk premia, so the hedge's gains are not
-expected to average zero here.}
+\caption{Monte Carlo error of $L = \Pstar - P$ on the test paths, chosen hedge. Dollars per
+contract.}
+\label{tab:mcerror}
+\begin{tabular}{l r r r r r}
+\toprule
+Fund & $L$ & SE, delta method & SE, batch means & SE, bootstrap & $L / \mathrm{SE}$ \\
+\midrule
+VTI & \pn{VTI.hedged.L} & \pn{VTI.sens.mc_se_L_delta} & \pn{VTI.sens.mc_se_L_batch} & \pn{VTI.sens.mc_se_L_boot} & \pn{VTI.sens.L_z} \\
+GLD & \pn{GLD.hedged.L} & \pn{GLD.sens.mc_se_L_delta} & \pn{GLD.sens.mc_se_L_batch} & \pn{GLD.sens.mc_se_L_boot} & \pn{GLD.sens.L_z} \\
+XLK & \pn{XLK.hedged.L} & \pn{XLK.sens.mc_se_L_delta} & \pn{XLK.sens.mc_se_L_batch} & \pn{XLK.sens.mc_se_L_boot} & \pn{XLK.sens.L_z} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Contracts written in the funds' past}
+We wrote a past contract every \pn{backtest.step} trading days, once each fund had three years of
+returns: from 28 June 2004 for VTI, 26 November 2007 for GLD and 2 January 2002 for XLK, to
+19 November 2025, so that each has a full \pn{contract.N}-day life ending by 19 November 2026.
+Each starts at $I = 100$ with the fund's $K$, $B$ and $P$, lives on the fund's actual closes and
+distributions, and holds cash at the DTB3 rate known at the previous close; $W$ is the final
+balance divided by what one dollar of that cash grew to. At each quarter end
+(\pn{backtest.refit_months}-month refits; \pn{VTI.backtest.n_refits} for VTI,
+\pn{GLD.backtest.n_refits} for GLD, \pn{XLK.backtest.n_refits} for XLK), using data up to that
+date only, we refitted GJR-GARCH-t, the distribution schedule, the LSMC exercise rule (on
+\pn{backtest.n_lsmc} simulated paths) and the lattice delta table at that date's rate. A contract
+uses the latest refit on or before its trade date. All of this is out of sample. The hedge design
+is not: its family and its $k$ and $w$ are those of Section~\ref{sec:hedge}, chosen on paths
+simulated from the model fitted to 19 November 2026, which a desk in 2004 would not have had.
+The delta table the hedge follows and the volatility forecast it reads do come from each refit.
+
+Contracts traded a week apart share most of their lives, so the contracts per fund carry about as
+much independent information as the years they span. Standard errors therefore come from a
+circular block bootstrap with blocks of \pn{backtest.block_len} contracts, about one contract life,
+which leaves \pn{VTI.backtest.n_blocks} blocks for VTI, \pn{GLD.backtest.n_blocks} for GLD and
+\pn{XLK.backtest.n_blocks} for XLK. These block counts are the effective sample size
+behind every standard error below.
+
+\begin{table}[h]
+\centering\small
+\caption{Past contracts, out of sample except the hedge design. $X = W - P$ in dollars per contract;
+block-bootstrap standard errors in brackets, over \pn{VTI.backtest.n_blocks} (VTI),
+\pn{GLD.backtest.n_blocks} (GLD) and \pn{XLK.backtest.n_blocks} (XLK) blocks. Realized prices carry
+risk premia, so the hedge's gains are not expected to average zero here.}
 \label{tab:backtest}
 \begin{tabular}{l r r r r r r r}
 \toprule
@@ -34,6 +87,35 @@ XLK & \pn{XLK.backtest.n_contracts} & \pv{XLK.backtest.mean_X} & \pn{XLK.backtes
 \bottomrule
 \end{tabular}
 \end{table}
+
+Mean $X$ lies above $-P$ in every fund, so on average the premium covered what the contract and
+its hedge cost; for VTI the margin is only a couple of block-bootstrap standard errors. The model
+SD$(W)$ in Table~\ref{tab:backtest} is that of a contract written on 19 November 2026, at that
+date's high volatility. The model's own prediction at each past trade date averages
+\pn{VTI.backtest.model_sd_W_avg} (VTI), \pn{GLD.backtest.model_sd_W_avg} (GLD) and
+\pn{XLK.backtest.model_sd_W_avg} (XLK), and the realized SD of $X$ is close to it for VTI and GLD
+and below it for XLK. Unhedged, the realized SD of $X$ would have been
+\pn{VTI.backtest.sd_X_unhedged}, \pn{GLD.backtest.sd_X_unhedged} and
+\pn{XLK.backtest.sd_X_unhedged}. Against the model's predicted distribution at each trade date,
+\pn{VTI.backtest.pct_below_q05}\% (SE \pse{VTI.backtest.pct_below_q05}),
+\pn{GLD.backtest.pct_below_q05}\% (\pse{GLD.backtest.pct_below_q05}) and
+\pn{XLK.backtest.pct_below_q05}\% (\pse{XLK.backtest.pct_below_q05}) of contracts fell below its
+5\% quantile and \pn{VTI.backtest.pct_above_q95}\% (\pse{VTI.backtest.pct_above_q95}),
+\pn{GLD.backtest.pct_above_q95}\% (\pse{GLD.backtest.pct_above_q95}) and
+\pn{XLK.backtest.pct_above_q95}\% (\pse{XLK.backtest.pct_above_q95}) above its 95\% quantile,
+against 5\% each if the model were calibrated. VTI's outcomes sit low in the predicted distribution:
+realized minus predicted mean $X$ is \pv{VTI.backtest.mean_X_minus_model}, against
+\pv{GLD.backtest.mean_X_minus_model} for GLD and \pv{XLK.backtest.mean_X_minus_model} for XLK.
+
+Realized hedging gains are negative in every fund: \pv{VTI.backtest.mean_gains}, \pv{GLD.backtest.mean_gains} and
+\pv{XLK.backtest.mean_gains}, over \pn{VTI.backtest.n_blocks}, \pn{GLD.backtest.n_blocks} and
+\pn{XLK.backtest.n_blocks} blocks. A short position in the fund pays the fund's return over cash,
+and from 2002 to 2025 all three funds beat cash, so the hedge paid the realized equity premium for
+VTI and XLK and gold's return over cash for GLD. Under the no-risk-premia model these gains average
+zero, which is why the model does not charge for them. In history they are also why the hedged
+contracts' mean $X$ sits below the unhedged contracts' (\pv{VTI.backtest.mean_X_unhedged},
+\pv{GLD.backtest.mean_X_unhedged} and \pv{XLK.backtest.mean_X_unhedged}): the hedge bought a
+narrower spread of outcomes at the price of those premia.
 
 \begin{figure}[h]
 \centering

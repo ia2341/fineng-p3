@@ -18,8 +18,25 @@ XLK & \pn{XLK.P} & \pv{XLK.hedged.Pstar} & \pn{XLK.hedged.Pstar_payoff} & \pn{XL
 \end{tabular}
 \end{table}
 
-\todo{Was each premium enough ($L \le 0$), by how many standard errors, and would we write the
-same option again at that price? Listed put prices are no guide here (handout section 5): an
-out-of-the-money put pays in high state-price states and its market price carries a risk premium
-(1130 Lecture, ``Option prices with tail risk''), while \Pstar\ prices this desk's own costs and
-residual risk.}
+The premium covers \Pstar\ for VTI and GLD: $L$ is \pv{VTI.hedged.L} and \pv{GLD.hedged.L}, and
+$L$ divided by its standard error is \pn{VTI.sens.L_z} and \pn{GLD.sens.L_z} on the
+\pn{hedge.n_paths_test} test paths. XLK's premium falls short: $L = \pv{XLK.hedged.L}$, or
+\pn{XLK.sens.L_z} standard errors above zero. XLK's expected payout and hedging costs together
+fit inside \pn{XLK.P}; the shortfall comes from the risk the hedge leaves,
+$\tfrac{\gamma}{2}\mathrm{Var}(W) = \pn{XLK.hedged.Pstar_risk}$, the largest of the three funds,
+because XLK starts the contract at the highest volatility (Section~\ref{sec:model}).
+
+Listed put prices are no guide to whether a premium was enough (handout, section 5). An
+out-of-the-money put pays in states where the state-price density is high, so its market price
+carries a risk premium over its expected payout (1130 Lecture, ``Option prices with tail risk'').
+\Pstar\ instead prices what this desk expects to pay, in payout and costs, plus a charge for the
+risk it keeps, all under the no-risk-premia model. A listed price above or below \Pstar\ therefore
+says nothing about whether this desk was paid for its own costs and risk.
+
+We would write the VTI and GLD puts again at \pn{VTI.P} and \pn{GLD.P}: each premium exceeds
+\Pstar\ by many Monte Carlo standard errors. Only a wrong model input could erase the margin,
+and Section~\ref{sec:limits} shows which changes would. We would not write the XLK put again at \pn{XLK.P} on the
+same terms. It would need a premium of at least \Pstar, or terms that cut the risk left, such as a
+lower strike or knock-out level, which we have not priced. The shortfall is small next to the
+premium, and Section~\ref{sec:limits} shows that the verdict turns on the starting volatility and
+other inputs; under the base model, \pn{XLK.P} does not pay for the risk the desk keeps.

@@ -21,5 +21,21 @@ XLK & hedged   & \pv{XLK.hedged.E_C} & \pv{XLK.hedged.SD_W} & \pv{XLK.hedged.E_W
 \end{tabular}
 \end{table}
 
-\todo{What the hedge buys: how much of the unhedged SD$(W)$ it removes and what that costs in
-$E[C]$, per fund.}
+The hedge removes \pn{VTI.select.sd_cut_pct}\% of the unhedged SD$(W)$ for VTI,
+\pn{GLD.select.sd_cut_pct}\% for GLD and \pn{XLK.select.sd_cut_pct}\% for XLK, for the expected
+trading costs $E[C]$ in Table~\ref{tab:costrisk}. Under the no-risk-premia model the hedge's
+discounted gains average zero, so those costs lower $E[W]$ by about their own size, while the risk
+charge $\tfrac{\gamma}{2}\mathrm{Var}(W)$ falls by far more. On the same paths $L$ drops by
+\pv{VTI.select.dL_unhedged} (VTI), \pv{GLD.select.dL_unhedged} (GLD) and
+\pv{XLK.select.dL_unhedged} (XLK) against no hedge, paired standard errors in brackets. XLK gains
+the most because its unhedged book carries the most risk.
+
+Trading at every close would cost far more than any risk it removes beyond the band. Daily delta,
+with the delta read at the current
+volatility, pays $E[C]$ of \pn{VTI.select.E_C_daily_delta}, \pn{GLD.select.E_C_daily_delta} and
+\pn{XLK.select.E_C_daily_delta}, and its $L$ is higher than the chosen hedge's by
+\pv{VTI.select.dL_daily_delta}, \pv{GLD.select.dL_daily_delta} and
+\pv{XLK.select.dL_daily_delta}. The extra costs alone are about the size of that gap. For VTI
+daily delta even leaves a larger SD$(W)$ than the band, because the spread of its own costs adds
+risk (Section~\ref{sec:hedge}, VTI table); the constant-volatility run of
+\texttt{scripts/05\_baseline\_gbm.py} found the same.

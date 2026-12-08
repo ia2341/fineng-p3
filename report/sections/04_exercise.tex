@@ -2,10 +2,44 @@
 \section{The holder's exercise rule}
 \label{sec:exercise}
 
-\todo{The rule we assume and why: least-squares Monte Carlo on the same model, fitted on separate
-paths and frozen (1116 Lecture, ``Results: out-of-sample pricing''); the basis chosen in T13; the
-same rule for the hedged and the unhedged book. A frozen rule's value is a lower bound on the
-best holder's, so state the gap to the lattice's exact rule.}
+We assume an institutional holder who exercises to get the most value out of the put under the
+same GJR-GARCH-$t$ model and distribution schedule that price it, using least-squares Monte Carlo
+(Longstaff and Schwartz, 2001; 1116 Lecture, ``Early-exercise option pricing''). At each close,
+on the paths still alive and in the money, the discounted payoff from later decisions is regressed
+on $x = I_t/K$ and on $s$, the model's volatility $\sigma_t$ over its median on the fitting
+paths; the holder exercises when $K - I_t$ exceeds
+the fitted continuation value. The rule is fitted on \pn{exercise.n_paths_fit} paths per fund and
+frozen, and every value in Table~\ref{tab:exercise} comes from \pn{exercise.n_paths_test} other
+test paths, the same paths on which the hedges are scored, because a rule valued on its own
+fitting paths is biased up (1116 Lecture, ``Results: out-of-sample pricing''). The basis
+$\{1, x, x^2, x^3, s, s^2, xs\}$ was chosen over the lecture's cubic in $x$ alone on a third set
+of \pn{exercise.n_paths_select} selection paths, where it was worth
+\pv{VTI.exercise.dvalue_select} more for VTI, \pv{GLD.exercise.dvalue_select} for GLD and
+\pv{XLK.exercise.dvalue_select} for XLK (paired standard errors). The lecture's Asian option
+gained in the same way once its current price entered the regression (1116 Lecture, ``Results:
+two specifications''), and a holder who ignores $\sigma_t$ exercises in volatile states
+where holding is worth more. The decision at close $t$ uses only $I_t$, $\sigma_t$ and whether
+the option is alive, and the same frozen rule ends every contract, hedged or unhedged.
+
+On the test paths the frozen rule is worth more than exercise only at $N$ by
+\pv{VTI.exercise.early_premium} for VTI, \pv{GLD.exercise.early_premium} for GLD and
+\pv{XLK.exercise.early_premium} for XLK. Any frozen rule is a feasible way to exercise, so its value
+on fresh paths estimates a lower bound on what the best holder could take (1116 Lecture, ``Results:
+out-of-sample pricing''; 1123 Lecture, ``Soft training and hard-rule evaluation''), and a holder
+who exercises better costs the desk more than our numbers show. The size of that shortfall is
+known where the best rule is known. At constant volatility, at each fund's forecast average
+volatility, the lattice's exact rule is worth more than an LSMC rule fitted the same way by
+\pv{VTI.exercise.cv_gap_pct}, \pv{GLD.exercise.cv_gap_pct} and \pv{XLK.exercise.cv_gap_pct}
+percent of the value for VTI, GLD and XLK (paired standard errors). The gap is small next to the
+value, yet each fund's is more than two standard errors from zero, so the model holder falls
+short of the best one by a real amount and Monte Carlo noise does not explain it. Part of it sits in the closes just before an ex-date,
+where the exact holder waits for the distribution to lower $I_t$ and a regression fitted close by
+close mostly does not. Under GJR-GARCH-$t$ there is no exact rule to compare with, so the gap
+there is not measured; Section~\ref{sec:limits} takes up holders who exercise differently. The
+lattice column of Table~\ref{tab:exercise} is that constant-volatility check, not a second price:
+under GJR-GARCH-$t$ the put is worth less than the lattice value for GLD and XLK and more for VTI,
+because moving variance, GLD's negative asymmetry and the $t$ tails lower it and VTI's large
+positive asymmetry raises it (\path{outputs/tables/exercise_model_gap.csv}).
 
 \begin{table}[h]
 \centering\small

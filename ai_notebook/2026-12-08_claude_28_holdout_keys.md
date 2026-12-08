@@ -1,0 +1,32 @@
+# 2026-12-08, Claude (Opus 5.5), session 28: holdout comparisons as report numbers in the model section
+
+- Run by: Ishaan Agrawal, in the team's Claude project. Claude orchestrated the work and gave this step to a Claude sub-agent working in its own git worktree (`/home/claude/wt/holdout`, branch `step3a-holdout-keys`, stacked on the step 3a branch `step3a-text-data-model-exercise`, pull request #24, at 9e4fbc6).
+- Tool and model: Claude Opus 5.5, a sub-agent orchestrated by Claude for Ishaan Agrawal.
+- Prompt (summary): register the return-model holdout comparisons as number keys in `scripts/03_fit_returns.py` (GJR-GARCH-t against `const_normal`, `const_t`, `garch_t`, `gjr_normal` and `fhs_gjr_t` on full history, and full history against each shorter window), save a printable table `return_model_holdout_report`, and quote them in `report/sections/03_model.tex` in place of the number-free comparison sentences that step 3a left (session 26, "Left for the team"). Keep every existing number and the three existing tables unchanged; rerun scripts 03 and 99; build the draft; commit, push and open a pull request without merging. No edits to TASKS.md, AGENTS.md, decision entries, other sections, slides or macros.
+- Sources read: AGENTS.md (Hard rules, Return model, Code conventions, Writing style); `scripts/03_fit_returns.py` in full; `src/models.py` (`newey_west_se`, 5 lags); `src/runlog.py`; `report/README.md`, `report/macros.tex`, `report/sections/03_model.tex`; DECISIONS.md entries "Holdout design for the return models", "Estimation window" and "Return model for the forward simulation"; `outputs/tables/return_model_holdout.csv`; `tropes.md`.
+
+## Output
+
+- `scripts/03_fit_returns.py`: `holdout_comparisons(hold, fund, window)` returns (name, gain, t) from the holdout table, signed so that a positive value means GJR-GARCH-t on full history scored higher. For a model m, gain = total_ll(gjr_t) - total_ll(m) and t = -`t_vs_gjr_t`. For a window w, gain = total_ll(full) - total_ll(w) and t = -`t_vs_full_window`, because that column is w minus full (negative when full history wins). `register_holdout_comparisons` registers `F.holdout.ll_gain_vs_<m>` (fmt .1f) and `F.holdout.t_vs_<m>` (fmt .1f) for m in `const_normal`, `const_t`, `garch_t`, `gjr_normal`, `fhs_gjr_t`, `10y`, and `from2003` for XLK: 35 new keys. `ll_gain_vs_const_normal` stays as it was (registered in `main()`, fmt .0f). `holdout_report` writes `outputs/tables/return_model_holdout_report.csv`, one row per alternative, cells "gain (t)", no commas.
+- `tests/test_fit_returns_holdout.py`: on a synthetic holdout table, the signs of every comparison, the window gains against `t_vs_full_window`, and the table's rows, columns and blank cells.
+- `report/sections/03_model.tex`: the holdout paragraph now quotes GJR-GARCH-t's gains and t-statistics over the symmetric GARCH-t and over normal errors, the full-history gains over the shorter windows, and the gain over filtered historical simulation, through `\pn{}`. Each claim is put as which comparisons clear two Newey-West standard errors (only VTI against the symmetric model among the six model gains; VTI and both XLK windows among the window gains; FHS inside two for VTI and GLD, borderline for XLK). The pointer to `return_model_holdout.csv` is replaced by Table `tab:holdout`, which prints the new table with a caption giving the holdout dates, the number of forecasts by key, the sign convention and the 5-lag Newey-West t. The step 3a author's argument and the paragraph that already used `F.holdout.*` keys are unchanged.
+- `report/README.md`: the new keys and the new table under script 03.
+
+## A difference found while rerunning
+
+- A full rerun of script 03 here (Python 3.13.18, numpy 2.5.3, scipy 1.18.1) did not reproduce the committed outputs byte for byte. The committed run is Python 3.12.4, numpy 2.4.6, scipy 1.17.1 (7 Dec). Running the committed script unchanged gave the same new outputs as the edited script, so the difference comes from the environment, not from this change. Every printed digit of every existing key is the same; unprinted digits moved (relative differences up to 1.5e-5 in the holdout scores and up to 5% in refit parameters near zero, such as VTI's alpha on its bound).
+- To keep every existing number and table byte-identical, as the task asked, the committed `garch_fits.csv`, `return_model_holdout.csv`, `return_model_refits.csv`, figures and registry rows were kept. The 35 new rows and the new table were computed from the committed `return_model_holdout.csv` with the script's own `register_holdout_comparisons` and `holdout_report`, and inserted where a full run puts them (after each fund's `holdout.n`). The run record lists the new output and keys and carries a note saying this. The values agree with the full rerun to every printed digit. T18's clean rebuild in the pinned 3.12 environment will regenerate all of it in one run.
+
+## How it was checked
+
+- Every row of `outputs/numbers/03_fit_returns.csv` (39) and `outputs/numbers.csv` (839) that existed before is unchanged in every column, compared as text; 35 rows were added to each. `git diff` shows no change to `garch_fits.csv`, `return_model_holdout.csv`, `return_model_refits.csv` or the three figures.
+- Signs read back against `return_model_holdout.csv`: for example VTI against GARCH-t, `diff_vs_gjr_t` -24.54 and `t_vs_gjr_t` -4.16 give 24.5 (4.2); VTI's 10y `t_vs_full_window` -4.53 gives 4.5.
+- `python3 -m pytest -q`: 460 passed, 1 skipped (457 before plus the 3 new tests), with the shared lattice and exercise-rule cache linked into the worktree's untracked `outputs/cache/`.
+- `python3 report/build.py` builds; `report/generated/missing_keys.txt` is empty. Pages 3 and 4 read back: the table fits the text width, no `??key??`, no new overfull box in the section.
+- Reread against `tropes.md` and AGENTS.md "Writing style": removed an announced count ("these six gains"); no em dashes; claims rest on which comparisons clear two standard errors rather than on a digit.
+
+## Left for the team
+
+- Script 99's aggregate files (`outputs/numbers.csv`, `report/numbers.tex`, the number map in DECISIONS.md) may need rerunning if another pull request that regenerates them merges first.
+- XLK's t against filtered historical simulation is 1.98, so "borderline" is the honest word; it would stay true if a rebuild moved it a little either side of 2.
+- No errors found in earlier work; no decision overruled.
