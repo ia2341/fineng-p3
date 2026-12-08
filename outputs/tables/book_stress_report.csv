@@ -1,5 +1,13 @@
-Window,Hedge,Mean X book,Worst X book,Best X book,Mean X VTI / GLD / XLK,Model share at or below worst,Knocked out VTI / GLD / XLK
-2008 (253 trade dates),chosen hedges,-20.15,-24.38,-10.49,-7.27 / -5.22 / -7.66,2.25%,23% / 44% / 24%
-2008 (253 trade dates),no hedge,-32.50,-56.43,0.00,-16.20 / -0.00 / -16.31,0.00%,23% / 44% / 24%
-Feb-Mar 2020 (41 trade dates),chosen hedges,-18.42,-21.01,-13.98,-7.19 / -2.64 / -8.59,4.03%,100% / 100% / 100%
-Feb-Mar 2020 (41 trade dates),no hedge,-0.00,-0.00,0.00,-0.00 / 0.00 / -0.00,98.77%,100% / 100% / 100%
+Window,Holder,Hedge,Mean X book,Worst X book,Best X book,Mean X VTI / GLD / XLK,Model share at or below worst,Exercised VTI / GLD / XLK,Knocked out VTI / GLD / XLK
+2008 (253 trade dates),frozen LSMC,chosen hedges,-20.15,-24.38,-10.49,-7.27 / -5.22 / -7.66,2.25%,76% / 0% / 68%,23% / 44% / 24%
+2008 (253 trade dates),frozen LSMC,no hedge,-32.50,-56.43,0.00,-16.20 / -0.00 / -16.31,0.00%,76% / 0% / 68%,23% / 44% / 24%
+2008 (253 trade dates),first in the money,chosen hedges,2.84,-21.62,15.97,1.94 / -0.28 / 1.18,3.63%,96% / 64% / 87%,4% / 36% / 13%
+2008 (253 trade dates),first in the money,no hedge,-3.47,-11.22,0.00,-1.50 / -0.63 / -1.34,26.16%,96% / 64% / 87%,4% / 36% / 13%
+2008 (253 trade dates),European,chosen hedges,-21.12,-24.79,-14.46,-8.06 / -5.22 / -7.85,2.09%,69% / 0% / 58%,23% / 44% / 24%
+2008 (253 trade dates),European,no hedge,-20.47,-55.25,0.00,-12.09 / -0.00 / -8.38,0.01%,69% / 0% / 58%,23% / 44% / 24%
+Feb-Mar 2020 (41 trade dates),frozen LSMC,chosen hedges,-18.42,-21.01,-13.98,-7.19 / -2.64 / -8.59,4.03%,0% / 0% / 0%,100% / 100% / 100%
+Feb-Mar 2020 (41 trade dates),frozen LSMC,no hedge,-0.00,-0.00,0.00,-0.00 / 0.00 / -0.00,98.77%,0% / 0% / 0%,100% / 100% / 100%
+Feb-Mar 2020 (41 trade dates),first in the money,chosen hedges,-5.63,-21.01,9.15,-1.21 / -2.64 / -1.77,4.03%,68% / 0% / 66%,32% / 100% / 34%
+Feb-Mar 2020 (41 trade dates),first in the money,no hedge,-4.44,-11.17,0.00,-2.32 / 0.00 / -2.12,26.46%,68% / 0% / 66%,32% / 100% / 34%
+Feb-Mar 2020 (41 trade dates),European,chosen hedges,-18.42,-21.01,-13.98,-7.19 / -2.64 / -8.59,4.03%,0% / 0% / 0%,100% / 100% / 100%
+Feb-Mar 2020 (41 trade dates),European,no hedge,-0.00,-0.00,0.00,-0.00 / 0.00 / -0.00,98.77%,0% / 0% / 0%,100% / 100% / 100%

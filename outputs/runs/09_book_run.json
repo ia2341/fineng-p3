@@ -3,14 +3,14 @@
   "description": "Book of three (T16): joint innovation model and joint-path check",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-07T22:36:16.989206-05:00",
-  "seconds": 453.74,
+  "started": "2026-12-08T13:49:11.981498+00:00",
+  "seconds": 544.55,
   "command": "09_book.py",
   "git": {
-    "commit": "6b75c6d",
+    "commit": "aab2f32",
     "uncommitted_changes": true
   },
-  "config_sha256": "ee6e2bea7530a723b1ba63fbc75a420c76fdce1b8d0b1e1f3373f75b2d751057",
+  "config_sha256": "251ac3dec9918859b784bd63a9ec6658a27e67de6269bdeb56f4166a1bf5e14c",
   "versions": {
     "python": "3.13.18",
     "numpy": "2.5.3",
@@ -171,16 +171,16 @@
     "GLD_chosen_hedge": "whalley_wilmott k=1 vol=garch_avg",
     "XLK_chosen_hedge": "scaled_target k=1.1 w=0.08 vol=garch_avg",
     "train1_redrawn_vectors": 22,
-    "train1_seconds": 99.3,
+    "train1_seconds": 117.9,
     "train2_redrawn_vectors": 22,
-    "train2_seconds": 48.1,
+    "train2_seconds": 57.0,
     "test_t_copula_t_redrawn_vectors": 76,
-    "test_t_copula_t_seconds": 79.2,
+    "test_t_copula_t_seconds": 100.6,
     "test_gauss_copula_t_redrawn_vectors": 73,
-    "test_gauss_copula_t_seconds": 80.5,
+    "test_gauss_copula_t_seconds": 105.7,
     "test_common_date_bootstrap_redrawn_vectors": 721,
-    "test_common_date_bootstrap_seconds": 76.4,
-    "hedge_stage_seconds": 428.4
+    "test_common_date_bootstrap_seconds": 84.1,
+    "hedge_stage_seconds": 517.1
   },
   "seeds": [
     {
@@ -290,11 +290,37 @@
     "book.stress.2008.mean_X",
     "book.stress.2008.worst_X",
     "book.stress.2008.worst_pct",
+    "book.stress.2008.mean_X_unhedged_base",
+    "book.stress.2008.worst_X_unhedged_base",
+    "book.stress.2008.exercised_share_base",
+    "book.stress.2008.mean_X_first_itm",
+    "book.stress.2008.worst_X_first_itm",
+    "book.stress.2008.mean_X_unhedged_first_itm",
+    "book.stress.2008.worst_X_unhedged_first_itm",
+    "book.stress.2008.exercised_share_first_itm",
+    "book.stress.2008.mean_X_european",
+    "book.stress.2008.worst_X_european",
+    "book.stress.2008.mean_X_unhedged_european",
+    "book.stress.2008.worst_X_unhedged_european",
+    "book.stress.2008.exercised_share_european",
     "book.stress.2020.mean_X",
     "book.stress.2020.worst_X",
-    "book.stress.2020.worst_pct"
+    "book.stress.2020.worst_pct",
+    "book.stress.2020.mean_X_unhedged_base",
+    "book.stress.2020.worst_X_unhedged_base",
+    "book.stress.2020.exercised_share_base",
+    "book.stress.2020.mean_X_first_itm",
+    "book.stress.2020.worst_X_first_itm",
+    "book.stress.2020.mean_X_unhedged_first_itm",
+    "book.stress.2020.worst_X_unhedged_first_itm",
+    "book.stress.2020.exercised_share_first_itm",
+    "book.stress.2020.mean_X_european",
+    "book.stress.2020.worst_X_european",
+    "book.stress.2020.mean_X_unhedged_european",
+    "book.stress.2020.worst_X_unhedged_european",
+    "book.stress.2020.exercised_share_european"
   ],
   "notes": [
-    "In-sample elements: the exercise rule and the hedge parameters were fitted on the 2026 model (data to 19 Nov 2026) and the delta table uses the 2026 calendar rate and distributions. Out of sample: GJR-GARCH-t refitted at the last quarter end on or before each trade date. X = W - P per contract in USD with W discounted at DTB3; contracts in a window overlap so they are close to one outcome and carry no standard error. Model share at or below worst: share of the model's X_book (hedge_joint_model base case on the test paths) at or below the worst realized X_book. X excludes the premium: the premium covered a contract when X >= -P"
+    "Holder: each window is run under three exercise rules and the same ending is used for the chosen hedges and for no hedge. frozen LSMC (base) is the rule 06_exercise_rule.py fitted on the 2026 model (data to 19 Nov 2026) and behind every other number; first in the money exercises at the first close with I_t < K while alive; European exercises only at N if in the money. Every holder is knocked out at the first close with I_t >= B. In-sample elements: the base exercise rule and the hedge parameters were fitted on the 2026 model and the delta table uses the 2026 calendar rate and distributions. Out of sample: GJR-GARCH-t refitted at the last quarter end on or before each trade date. X = W - P per contract in USD with W discounted at DTB3; contracts in a window overlap so they are close to one outcome and carry no standard error. Model share at or below worst: share of the model's X_book (hedge_joint_model base case on the test paths with the frozen LSMC rule for every holder row) at or below the worst realized X_book. X excludes the premium: the premium covered a contract when X >= -P"
   ]
 }
