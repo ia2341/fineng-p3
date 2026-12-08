@@ -30,7 +30,9 @@ who exercises better costs the desk more than our numbers show. The size of that
 known where the best rule is known. At constant volatility, at each fund's forecast average
 volatility, the lattice's exact rule is worth more than an LSMC rule fitted the same way by
 \pv{VTI.exercise.cv_gap_pct}, \pv{GLD.exercise.cv_gap_pct} and \pv{XLK.exercise.cv_gap_pct}
-percent of the value for VTI, GLD and XLK. Part of it sits in the closes just before an ex-date,
+percent of the value for VTI, GLD and XLK (paired standard errors). The gap is small next to the
+value, yet each fund's is more than two standard errors from zero, so the model holder falls
+short of the best one by a real amount and Monte Carlo noise does not explain it. Part of it sits in the closes just before an ex-date,
 where the exact holder waits for the distribution to lower $I_t$ and a regression fitted close by
 close mostly does not. Under GJR-GARCH-$t$ there is no exact rule to compare with, so the gap
 there is not measured; Section~\ref{sec:limits} takes up holders who exercise differently. The
