@@ -3,20 +3,20 @@
   "description": "Checks of the lattice delta table on GJR-GARCH-t paths",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-07T20:47:51.164921+00:00",
-  "seconds": 130.86,
+  "started": "2026-12-08T15:38:33.248896-05:00",
+  "seconds": 79.57,
   "command": "11_lattice_checks.py",
   "git": {
-    "commit": "acca52f",
+    "commit": "7cebf2c",
     "uncommitted_changes": true
   },
-  "config_sha256": "bbe6011769d16c22d588b6be4039ed6dd9089f577e73da4caa44185d0127e243",
+  "config_sha256": "13f3d49e40397ff4b049fa619aba4b925aa6c548d630dd3f3116ed6d2677c791",
   "versions": {
-    "python": "3.13.18",
-    "numpy": "2.5.3",
-    "scipy": "1.18.1",
-    "pandas": "3.0.5",
-    "matplotlib": "3.11.2"
+    "python": "3.12.4",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.0.3",
+    "matplotlib": "3.10.9"
   },
   "inputs": [
     {
@@ -124,10 +124,10 @@
       "quick": false,
       "sigmas": [
         0.0035,
-        0.003871938241221114,
+        0.0038719382412211144,
         0.00428340164109441,
-        0.004738590461903634,
-        0.005242151319694371,
+        0.004738590461903635,
+        0.005242151319694372,
         0.005799224617426384,
         0.0064154970187554556,
         0.007097259498102655,
@@ -163,14 +163,14 @@
     },
     "VTI_sim_n_bad": 0,
     "VTI_sim_n_nonpositive_level": 0,
-    "VTI_seconds": 48.2,
+    "VTI_seconds": 28.6,
     "GLD_sim_n_bad": 0,
     "GLD_sim_n_nonpositive_level": 0,
-    "GLD_seconds": 38.2,
+    "GLD_seconds": 23.4,
     "XLK_sim_n_bad": 1,
     "XLK_sim_n_nonpositive_level": 1,
-    "XLK_seconds": 44.5,
-    "seconds_total": 130.9
+    "XLK_seconds": 27.6,
+    "seconds_total": 79.6
   },
   "seeds": [
     {

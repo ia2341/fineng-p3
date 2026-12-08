@@ -3,20 +3,20 @@
   "description": "Past-contract test, out of sample (T15)",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-07T22:17:36.958723-05:00",
-  "seconds": 2286.24,
+  "started": "2026-12-08T15:01:37.570706-05:00",
+  "seconds": 1657.22,
   "command": "08_backtest.py",
   "git": {
-    "commit": "6b75c6d",
+    "commit": "7cebf2c",
     "uncommitted_changes": true
   },
-  "config_sha256": "5f1623f3a42b6434848ba78648fdc82aedc1e440daf9157a492c064141bbf01a",
+  "config_sha256": "13f3d49e40397ff4b049fa619aba4b925aa6c548d630dd3f3116ed6d2677c791",
   "versions": {
-    "python": "3.13.18",
-    "numpy": "2.5.3",
-    "scipy": "1.18.1",
-    "pandas": "3.0.5",
-    "matplotlib": "3.11.2"
+    "python": "3.12.4",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.0.3",
+    "matplotlib": "3.10.9"
   },
   "inputs": [
     {
@@ -111,16 +111,16 @@
     "n_boot": 2000,
     "max_clamp_share": 0.005,
     "in_sample_part": "in sample: the hedge's family and k and w were chosen by T14 with data to 19 Nov 2026; everything else is refitted at each quarter end before the trade date",
-    "VTI_seconds": 788.2,
+    "VTI_seconds": 557.4,
     "VTI_hedge": "scaled_target k=1.15 w=0.1 vol=garch_avg",
     "VTI_n_contracts": 1078,
-    "GLD_seconds": 646.9,
+    "GLD_seconds": 475.4,
     "GLD_hedge": "whalley_wilmott k=1 vol=garch_avg",
     "GLD_n_contracts": 906,
-    "XLK_seconds": 850.5,
+    "XLK_seconds": 624.0,
     "XLK_hedge": "scaled_target k=1.1 w=0.08 vol=garch_avg",
     "XLK_n_contracts": 1203,
-    "seconds_total": 2286.2
+    "seconds_total": 1657.2
   },
   "seeds": [
     {

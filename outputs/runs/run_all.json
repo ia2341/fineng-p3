@@ -1,11 +1,9 @@
 {
   "quick": false,
   "seconds": {
-    "pytest": 19.4,
-    "02_lattice_grid.py": 21.2,
-    "06_exercise_rule.py": 40.6,
-    "07_hedge_selection.py": 277.2,
+    "pytest": 44.5,
+    "03_fit_returns.py": 13.5,
     "99_collect_numbers.py": 0.3
   },
-  "total_seconds": 358.7
+  "total_seconds": 58.3
 }

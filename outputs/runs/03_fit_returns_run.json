@@ -3,14 +3,14 @@
   "description": "Return models: holdout comparison and final fits (T4)",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-07T10:51:43.004022-05:00",
-  "seconds": 8.6,
+  "started": "2026-12-08T16:05:40.276813-05:00",
+  "seconds": 11.98,
   "command": "03_fit_returns.py",
   "git": {
-    "commit": "89b9d6c",
+    "commit": "0d606f2",
     "uncommitted_changes": true
   },
-  "config_sha256": "9b166a395407f6d52c87c84a94c7ac1b54e705d20642ffe53961663baff5f644",
+  "config_sha256": "13f3d49e40397ff4b049fa619aba4b925aa6c548d630dd3f3116ed6d2677c791",
   "versions": {
     "python": "3.12.4",
     "numpy": "2.4.6",
@@ -85,10 +85,10 @@
     "outputs/tables/garch_fits.csv",
     "outputs/tables/return_model_holdout.csv",
     "outputs/tables/return_model_refits.csv",
-    "outputs/tables/return_model_holdout_report.csv",
     "outputs/figures/returns_qq_holdout.png",
     "outputs/figures/returns_qq_insample.png",
     "outputs/figures/returns_condvol.png",
+    "outputs/tables/return_model_holdout_report.csv",
     "outputs/numbers/03_fit_returns.csv"
   ],
   "numbers": [
@@ -167,7 +167,5 @@
     "XLK.holdout.ll_gain_vs_from2003",
     "XLK.holdout.t_vs_from2003"
   ],
-  "notes": [
-    "2026-12-08: the F.holdout.ll_gain_vs_* and F.holdout.t_vs_* keys (other than ll_gain_vs_const_normal) and outputs/tables/return_model_holdout_report.csv were added from this run's return_model_holdout.csv by register_holdout_comparisons and holdout_report, without refitting. A full rerun under Python 3.13.18, numpy 2.5.3 and scipy 1.18.1 printed every reported digit the same but moved unprinted digits of the fits, so this run's outputs were kept (ai_notebook session 28)."
-  ]
+  "notes": []
 }

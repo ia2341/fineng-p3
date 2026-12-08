@@ -3,14 +3,14 @@
   "description": "Contract terms from the handout, for the report and deck",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-07T10:51:51.908464-05:00",
+  "started": "2026-12-08T15:46:29.982324-05:00",
   "seconds": 0.0,
   "command": "98_contract_terms.py",
   "git": {
-    "commit": "89b9d6c",
+    "commit": "7cebf2c",
     "uncommitted_changes": true
   },
-  "config_sha256": "9b166a395407f6d52c87c84a94c7ac1b54e705d20642ffe53961663baff5f644",
+  "config_sha256": "13f3d49e40397ff4b049fa619aba4b925aa6c548d630dd3f3116ed6d2677c791",
   "versions": {
     "python": "3.12.4",
     "numpy": "2.4.6",

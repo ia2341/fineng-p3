@@ -1,101 +1,101 @@
 model,fund,check,value,reference,se,z,tolerance,result,note
 gauss_copula_t,VTI,drift: largest |z| over closes,-3.2336932507857648,0.0,1.0,-3.2336932507857648,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 188, in SEs"
-gauss_copula_t,VTI,mean of I_N,102.69014029347291,102.62195573746256,0.12698003151070264,0.5369706968816126,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
-gauss_copula_t,VTI,innovation mean,0.0002588239032762461,0.0,0.0004462342239149126,0.5800180474853007,4.5,pass,
+gauss_copula_t,VTI,mean of I_N,102.69014029347298,102.62195573746263,0.12698003151070275,0.536970696881612,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
+gauss_copula_t,VTI,innovation mean,0.00025882390327624865,0.0,0.0004462342239149126,0.5800180474853065,4.5,pass,
 gauss_copula_t,VTI,innovation variance,0.9996074126165809,1.0,0.0008977007671337627,-0.43732544049455646,4.5,pass,SE from the sample kurtosis
 gauss_copula_t,VTI,share of paths with sigma above 0.05 a day,0.056,,,,,reported,"largest conditional volatility on the path, per trading day"
 gauss_copula_t,VTI,share of paths with sigma above 0.10 a day,0.00745,,,,,reported,"largest conditional volatility on the path, per trading day"
 gauss_copula_t,VTI,bad draws (1 + sigma z <= 0),2.0,,,,,reported,of 5020000 draws; every bad vector redrawn whole
-gauss_copula_t,GLD,drift: largest |z| over closes,-2.809228635042182,0.0,1.0,-2.809228635042182,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 174, in SEs"
-gauss_copula_t,GLD,mean of I_N,103.52786512726776,103.77967953288956,0.1951305145320415,-1.2904921930109055,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
-gauss_copula_t,GLD,innovation mean,-0.0005203085814610668,0.0,0.0004460277114063997,-1.1665386884156752,4.5,pass,
-gauss_copula_t,GLD,innovation variance,0.9986824110990016,1.0,0.0010643527528074893,-1.2379250183014625,4.5,pass,SE from the sample kurtosis
+gauss_copula_t,GLD,drift: largest |z| over closes,-2.809228635042184,0.0,1.0,-2.809228635042184,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 174, in SEs"
+gauss_copula_t,GLD,mean of I_N,103.52786512726783,103.77967953288962,0.1951305145320415,-1.2904921930108326,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
+gauss_copula_t,GLD,innovation mean,-0.0005203085814610634,0.0,0.0004460277114063996,-1.1665386884156677,4.5,pass,
+gauss_copula_t,GLD,innovation variance,0.9986824110990011,1.0,0.0010643527528074895,-1.2379250183018795,4.5,pass,SE from the sample kurtosis
 gauss_copula_t,GLD,share of paths with sigma above 0.05 a day,0.02065,,,,,reported,"largest conditional volatility on the path, per trading day"
 gauss_copula_t,GLD,share of paths with sigma above 0.10 a day,0.0011,,,,,reported,"largest conditional volatility on the path, per trading day"
 gauss_copula_t,GLD,bad draws (1 + sigma z <= 0),0.0,,,,,reported,of 5020000 draws; every bad vector redrawn whole
-gauss_copula_t,XLK,drift: largest |z| over closes,2.9013071868340465,0.0,1.0,2.9013071868340465,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 224, in SEs"
-gauss_copula_t,XLK,mean of I_N,103.36577913234062,103.24098920555464,0.22979314673780807,0.5430533005771644,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
-gauss_copula_t,XLK,innovation mean,4.767650075134858e-05,0.0,0.00044635363465326237,0.10681329118868892,4.5,pass,
-gauss_copula_t,XLK,innovation variance,1.0001424671842538,1.0,0.000836073965596398,0.17040021590935145,4.5,pass,SE from the sample kurtosis
+gauss_copula_t,XLK,drift: largest |z| over closes,2.9013071868340474,0.0,1.0,2.9013071868340474,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 224, in SEs"
+gauss_copula_t,XLK,mean of I_N,103.36577913234069,103.24098920555471,0.2297931467378082,0.543053300577164,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
+gauss_copula_t,XLK,innovation mean,4.767650075135184e-05,0.0,0.0004463536346532623,0.10681329118869623,4.5,pass,
+gauss_copula_t,XLK,innovation variance,1.0001424671842536,1.0,0.000836073965596398,0.17040021590908586,4.5,pass,SE from the sample kurtosis
 gauss_copula_t,XLK,share of paths with sigma above 0.05 a day,0.2207,,,,,reported,"largest conditional volatility on the path, per trading day"
 gauss_copula_t,XLK,share of paths with sigma above 0.10 a day,0.0381,,,,,reported,"largest conditional volatility on the path, per trading day"
 gauss_copula_t,XLK,bad draws (1 + sigma z <= 0),9.0,,,,,reported,of 5020000 draws; every bad vector redrawn whole
-gauss_copula_t,VTI_GLD,innovation correlation (normal scores),0.09029971972063326,0.09047963767769729,0.0009820416359205854,-0.183208074365776,4.5,pass,"pooled over every fifth close, 1020000 vectors"
-gauss_copula_t,VTI_XLK,innovation correlation (normal scores),0.8724358586787969,0.8730238971787228,0.00023548607224449332,-2.4971264513482785,4.5,pass,"pooled over every fifth close, 1020000 vectors"
-gauss_copula_t,GLD_XLK,innovation correlation (normal scores),0.052537620212910904,0.05260788102203201,0.0009874072213841617,-0.07115687185537632,4.5,pass,"pooled over every fifth close, 1020000 vectors"
+gauss_copula_t,VTI_GLD,innovation correlation (normal scores),0.09029971972063398,0.09047963767769729,0.0009820416359205854,-0.18320807436504113,4.5,pass,"pooled over every fifth close, 1020000 vectors"
+gauss_copula_t,VTI_XLK,innovation correlation (normal scores),0.8724358586787838,0.8730238971787226,0.00023548607224449354,-2.497126451403437,4.5,pass,"pooled over every fifth close, 1020000 vectors"
+gauss_copula_t,GLD_XLK,innovation correlation (normal scores),0.05253762021291098,0.05260788102203201,0.0009874072213841617,-0.07115687185529902,4.5,pass,"pooled over every fifth close, 1020000 vectors"
 gauss_copula_t,all,redrawn vectors,10.0,,,,,reported,of 5020000; most redraw rounds 2
 common_date_bootstrap,VTI,drift: largest |z| over closes,-3.403070040833896,0.0,1.0,-3.403070040833896,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 100, in SEs"
-common_date_bootstrap,VTI,mean of I_N,102.53110363906796,102.62195573746256,0.1513538288596411,-0.6002629671089735,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
-common_date_bootstrap,VTI,innovation mean,-0.00014558453598271555,0.0,0.0004460079136967755,-0.32641693456967036,4.5,pass,
-common_date_bootstrap,VTI,innovation variance,0.9985937565823549,1.0,0.0009400433620545463,-1.4959346285596784,4.5,pass,SE from the sample kurtosis
+common_date_bootstrap,VTI,mean of I_N,102.53110363906804,102.62195573746263,0.15135382885964122,-0.6002629671089731,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
+common_date_bootstrap,VTI,innovation mean,-0.00014558453598271303,0.0,0.0004460079136967755,-0.3264169345696647,4.5,pass,
+common_date_bootstrap,VTI,innovation variance,0.9985937565823549,1.0,0.0009400433620545462,-1.4959346285596784,4.5,pass,SE from the sample kurtosis
 common_date_bootstrap,VTI,share of paths with sigma above 0.05 a day,0.1497,,,,,reported,"largest conditional volatility on the path, per trading day"
 common_date_bootstrap,VTI,share of paths with sigma above 0.10 a day,0.0351,,,,,reported,"largest conditional volatility on the path, per trading day"
 common_date_bootstrap,VTI,bad draws (1 + sigma z <= 0),13.0,,,,,reported,of 5020000 draws; every bad vector redrawn whole
 common_date_bootstrap,GLD,drift: largest |z| over closes,2.7683225207136593,0.0,1.0,2.7683225207136593,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 231, in SEs"
-common_date_bootstrap,GLD,mean of I_N,103.68241968952005,103.77967953288956,0.18060627275689708,-0.5385186344021917,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
-common_date_bootstrap,GLD,innovation mean,-8.997060842446159e-05,0.0,0.000446167991425877,-0.2016518669054022,4.5,pass,
+common_date_bootstrap,GLD,mean of I_N,103.68241968952012,103.77967953288962,0.1806062727568972,-0.5385186344021128,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
+common_date_bootstrap,GLD,innovation mean,-8.997060842446331e-05,0.0,0.000446167991425877,-0.20165186690540607,4.5,pass,
 common_date_bootstrap,GLD,innovation variance,0.9993107003964675,1.0,0.0009554973141648491,-0.7214040199945089,4.5,pass,SE from the sample kurtosis
 common_date_bootstrap,GLD,share of paths with sigma above 0.05 a day,0.01005,,,,,reported,"largest conditional volatility on the path, per trading day"
 common_date_bootstrap,GLD,share of paths with sigma above 0.10 a day,0.00015,,,,,reported,"largest conditional volatility on the path, per trading day"
 common_date_bootstrap,GLD,bad draws (1 + sigma z <= 0),0.0,,,,,reported,of 5020000 draws; every bad vector redrawn whole
 common_date_bootstrap,XLK,drift: largest |z| over closes,3.1208137076049005,0.0,1.0,3.1208137076049005,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 52, in SEs"
-common_date_bootstrap,XLK,mean of I_N,103.04642109990169,103.24098920555464,0.2570352257732852,-0.7569705866874623,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
-common_date_bootstrap,XLK,innovation mean,-0.00032738527848427456,0.0,0.00044623872082926727,-0.7336550218588797,4.5,pass,
+common_date_bootstrap,XLK,mean of I_N,103.04642109990176,103.24098920555471,0.25703522577328536,-0.7569705866874618,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
+common_date_bootstrap,XLK,innovation mean,-0.00032738527848427397,0.0,0.00044623872082926727,-0.7336550218588783,4.5,pass,
 common_date_bootstrap,XLK,innovation variance,0.9996275597560506,1.0,0.0008790094983499738,-0.42370445899454906,4.5,pass,SE from the sample kurtosis
 common_date_bootstrap,XLK,share of paths with sigma above 0.05 a day,0.34655,,,,,reported,"largest conditional volatility on the path, per trading day"
 common_date_bootstrap,XLK,share of paths with sigma above 0.10 a day,0.09085,,,,,reported,"largest conditional volatility on the path, per trading day"
 common_date_bootstrap,XLK,bad draws (1 + sigma z <= 0),77.0,,,,,reported,of 5020000 draws; every bad vector redrawn whole
-common_date_bootstrap,VTI_GLD,innovation correlation (normal scores),0.09134953232143449,0.09047963767769729,0.0009820416359205854,0.8858022021864093,4.5,pass,"pooled over every fifth close, 1020000 vectors"
-common_date_bootstrap,VTI_XLK,innovation correlation (normal scores),0.8727916043987953,0.8730238971787228,0.00023548607224449332,-0.9864395703464168,4.5,pass,"pooled over every fifth close, 1020000 vectors"
-common_date_bootstrap,GLD_XLK,innovation correlation (normal scores),0.05304532577148026,0.05260788102203201,0.0009874072213841617,0.44302364817125023,4.5,pass,"pooled over every fifth close, 1020000 vectors"
+common_date_bootstrap,VTI_GLD,innovation correlation (normal scores),0.09134945761200318,0.09047963767769729,0.0009820416359205854,0.8857261265613284,4.5,pass,"pooled over every fifth close, 1020000 vectors"
+common_date_bootstrap,VTI_XLK,innovation correlation (normal scores),0.8727915746073497,0.8730238971787226,0.00023548607224449354,-0.9865660807818262,4.5,pass,"pooled over every fifth close, 1020000 vectors"
+common_date_bootstrap,GLD_XLK,innovation correlation (normal scores),0.053045261053713204,0.05260788102203201,0.0009874072213841617,0.44295810503397764,4.5,pass,"pooled over every fifth close, 1020000 vectors"
 common_date_bootstrap,all,redrawn vectors,84.0,,,,,reported,of 5020000; most redraw rounds 2
 empirical_copula_t,VTI,drift: largest |z| over closes,-3.6513982099494027,0.0,1.0,-3.6513982099494027,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 100, in SEs"
-empirical_copula_t,VTI,mean of I_N,102.54018787432148,102.62195573746256,0.12728346464674667,-0.6424075850544613,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
-empirical_copula_t,VTI,innovation mean,-0.0002430413100867196,0.0,0.0004462078500932301,-0.5446818338940896,4.5,pass,
+empirical_copula_t,VTI,mean of I_N,102.54018787432155,102.62195573746263,0.12728346464674675,-0.6424075850544608,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
+empirical_copula_t,VTI,innovation mean,-0.00024304131008671975,0.0,0.0004462078500932301,-0.54468183389409,4.5,pass,
 empirical_copula_t,VTI,innovation variance,0.9994892563338091,1.0,0.0008186120528814297,-0.6239141781422538,4.5,pass,SE from the sample kurtosis
 empirical_copula_t,VTI,share of paths with sigma above 0.05 a day,0.05655,,,,,reported,"largest conditional volatility on the path, per trading day"
 empirical_copula_t,VTI,share of paths with sigma above 0.10 a day,0.00695,,,,,reported,"largest conditional volatility on the path, per trading day"
 empirical_copula_t,VTI,bad draws (1 + sigma z <= 0),0.0,,,,,reported,of 5020000 draws; every bad vector redrawn whole
-empirical_copula_t,GLD,drift: largest |z| over closes,2.7188218707307814,0.0,1.0,2.7188218707307814,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 161, in SEs"
-empirical_copula_t,GLD,mean of I_N,103.65490019105826,103.77967953288956,0.19446881237177113,-0.6416419183594103,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
-empirical_copula_t,GLD,innovation mean,-0.00011319993955612497,0.0,0.00044617042411497775,-0.25371457505429235,4.5,pass,
-empirical_copula_t,GLD,innovation variance,0.9993215977217946,1.0,0.0009262648434944832,-0.7324063770422163,4.5,pass,SE from the sample kurtosis
+empirical_copula_t,GLD,drift: largest |z| over closes,2.7188218707307854,0.0,1.0,2.7188218707307854,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 161, in SEs"
+empirical_copula_t,GLD,mean of I_N,103.65490019105833,103.77967953288962,0.19446881237177094,-0.6416419183593379,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
+empirical_copula_t,GLD,innovation mean,-0.00011319993955613935,0.0,0.0004461704241149777,-0.2537145750543246,4.5,pass,
+empirical_copula_t,GLD,innovation variance,0.9993215977217943,1.0,0.0009262648434944831,-0.732406377042576,4.5,pass,SE from the sample kurtosis
 empirical_copula_t,GLD,share of paths with sigma above 0.05 a day,0.0178,,,,,reported,"largest conditional volatility on the path, per trading day"
 empirical_copula_t,GLD,share of paths with sigma above 0.10 a day,0.0005,,,,,reported,"largest conditional volatility on the path, per trading day"
 empirical_copula_t,GLD,bad draws (1 + sigma z <= 0),0.0,,,,,reported,of 5020000 draws; every bad vector redrawn whole
-empirical_copula_t,XLK,drift: largest |z| over closes,3.152648037532557,0.0,1.0,3.152648037532557,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 251, in SEs"
-empirical_copula_t,XLK,mean of I_N,103.10808886551989,103.24098920555464,0.229825207449782,-0.5782670295806918,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
-empirical_copula_t,XLK,innovation mean,-0.00039726361581925,0.0,0.0004463552024532087,-0.8900167705805894,4.5,pass,
-empirical_copula_t,XLK,innovation variance,1.0001494931203658,1.0,0.0007915661278241352,0.1888573994149511,4.5,pass,SE from the sample kurtosis
+empirical_copula_t,XLK,drift: largest |z| over closes,3.1526480375325545,0.0,1.0,3.1526480375325545,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 251, in SEs"
+empirical_copula_t,XLK,mean of I_N,103.10808886551996,103.24098920555471,0.22982520744978224,-0.5782670295806911,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
+empirical_copula_t,XLK,innovation mean,-0.00039726361581924637,0.0,0.0004463552024532087,-0.8900167705805813,4.5,pass,
+empirical_copula_t,XLK,innovation variance,1.0001494931203658,1.0,0.0007915661278241353,0.18885739941495108,4.5,pass,SE from the sample kurtosis
 empirical_copula_t,XLK,share of paths with sigma above 0.05 a day,0.2244,,,,,reported,"largest conditional volatility on the path, per trading day"
 empirical_copula_t,XLK,share of paths with sigma above 0.10 a day,0.03735,,,,,reported,"largest conditional volatility on the path, per trading day"
 empirical_copula_t,XLK,bad draws (1 + sigma z <= 0),7.0,,,,,reported,of 5020000 draws; every bad vector redrawn whole
-empirical_copula_t,VTI_GLD,innovation correlation (normal scores),0.09133982497179578,0.09047963767769729,0.0009820416359205854,0.8759173365313958,4.5,pass,"pooled over every fifth close, 1020000 vectors"
-empirical_copula_t,VTI_XLK,innovation correlation (normal scores),0.8728010368934482,0.8730238971787228,0.00023548607224449332,-0.9463841455690553,4.5,pass,"pooled over every fifth close, 1020000 vectors"
-empirical_copula_t,GLD_XLK,innovation correlation (normal scores),0.053034908548854676,0.05260788102203201,0.0009874072213841617,0.43247357075640175,4.5,pass,"pooled over every fifth close, 1020000 vectors"
+empirical_copula_t,VTI_GLD,innovation correlation (normal scores),0.0913398831881452,0.09047963767769729,0.0009820416359205854,0.8759766174694867,4.5,pass,"pooled over every fifth close, 1020000 vectors"
+empirical_copula_t,VTI_XLK,innovation correlation (normal scores),0.8728011400872436,0.8730238971787226,0.00023548607224449354,-0.9459459294379468,4.5,pass,"pooled over every fifth close, 1020000 vectors"
+empirical_copula_t,GLD_XLK,innovation correlation (normal scores),0.05303506904636608,0.05260788102203201,0.0009874072213841617,0.4326361151534147,4.5,pass,"pooled over every fifth close, 1020000 vectors"
 empirical_copula_t,all,redrawn vectors,7.0,,,,,reported,of 5020000; most redraw rounds 1
-t_copula_t,VTI,drift: largest |z| over closes,2.7997122437055157,0.0,1.0,2.7997122437055157,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 45, in SEs"
-t_copula_t,VTI,mean of I_N,102.56562882123305,102.62195573746256,0.1269317628272045,-0.4437574565649724,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
-t_copula_t,VTI,innovation mean,7.262047927797802e-05,0.0,0.00044654297464652833,0.1626281979589142,4.5,pass,
-t_copula_t,VTI,innovation variance,1.000991153594974,1.0,0.0008854789127639941,1.119341839412282,4.5,pass,SE from the sample kurtosis
+t_copula_t,VTI,drift: largest |z| over closes,2.7997122443667988,0.0,1.0,2.7997122443667988,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 45, in SEs"
+t_copula_t,VTI,mean of I_N,102.56562882123183,102.62195573746263,0.126931762816474,-0.44375745661267463,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
+t_copula_t,VTI,innovation mean,7.262047928157533e-05,0.0,0.00044654297463623627,0.16262819797071842,4.5,pass,
+t_copula_t,VTI,innovation variance,1.0009911535488316,1.0,0.0008854789125829012,1.1193417875310712,4.5,pass,SE from the sample kurtosis
 t_copula_t,VTI,share of paths with sigma above 0.05 a day,0.0567,,,,,reported,"largest conditional volatility on the path, per trading day"
 t_copula_t,VTI,share of paths with sigma above 0.10 a day,0.00685,,,,,reported,"largest conditional volatility on the path, per trading day"
 t_copula_t,VTI,bad draws (1 + sigma z <= 0),0.0,,,,,reported,of 5020000 draws; every bad vector redrawn whole
-t_copula_t,GLD,drift: largest |z| over closes,3.334991599057239,0.0,1.0,3.334991599057239,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 8, in SEs"
-t_copula_t,GLD,mean of I_N,103.81997691182096,103.77967953288956,0.20228590948908015,0.19921001434642335,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
-t_copula_t,GLD,innovation mean,-0.00028871535812710137,0.0,0.00044641669564470253,-0.6467396066138313,4.5,pass,
-t_copula_t,GLD,innovation variance,1.0004250880746817,1.0,0.001135093463577467,0.37449609950348955,4.5,pass,SE from the sample kurtosis
+t_copula_t,GLD,drift: largest |z| over closes,3.3349915989774863,0.0,1.0,3.3349915989774863,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 8, in SEs"
+t_copula_t,GLD,mean of I_N,103.81997691185337,103.77967953288962,0.20228590944604852,0.19921001454876294,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
+t_copula_t,GLD,innovation mean,-0.0002887153580842856,0.0,0.000446416695630193,-0.6467396065389419,4.5,pass,
+t_copula_t,GLD,innovation variance,1.0004250880096495,1.0,0.001135093462625069,0.3744960425253335,4.5,pass,SE from the sample kurtosis
 t_copula_t,GLD,share of paths with sigma above 0.05 a day,0.02245,,,,,reported,"largest conditional volatility on the path, per trading day"
 t_copula_t,GLD,share of paths with sigma above 0.10 a day,0.00195,,,,,reported,"largest conditional volatility on the path, per trading day"
 t_copula_t,GLD,bad draws (1 + sigma z <= 0),0.0,,,,,reported,of 5020000 draws; every bad vector redrawn whole
-t_copula_t,XLK,drift: largest |z| over closes,-3.0430655145613703,0.0,1.0,-3.0430655145613703,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 18, in SEs"
-t_copula_t,XLK,mean of I_N,102.8992805089093,103.24098920555464,0.22656932930082263,-1.5081860272077894,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
-t_copula_t,XLK,innovation mean,-0.0004376603768367786,0.0,0.00044619361296903333,-0.9808754856989695,4.5,pass,
-t_copula_t,XLK,innovation variance,0.9994254760768849,1.0,0.0008432637289470593,-0.68130989557971,4.5,pass,SE from the sample kurtosis
+t_copula_t,XLK,drift: largest |z| over closes,-3.043065514229859,0.0,1.0,-3.043065514229859,4.5,pass,"mean of (I_t + dist_t) / (growth_t I_(t-1)) minus 1 at close 18, in SEs"
+t_copula_t,XLK,mean of I_N,102.89928050893131,103.24098920555471,0.22656932927687393,-1.5081860272703642,4.5,pass,exact: I_0 times the product of (growth_t - q_t)
+t_copula_t,XLK,innovation mean,-0.00043766037686386946,0.0,0.0004461936129593844,-0.9808754857808963,4.5,pass,
+t_copula_t,XLK,innovation variance,0.9994254760336598,1.0,0.000843263728798522,-0.6813099469589982,4.5,pass,SE from the sample kurtosis
 t_copula_t,XLK,share of paths with sigma above 0.05 a day,0.22625,,,,,reported,"largest conditional volatility on the path, per trading day"
 t_copula_t,XLK,share of paths with sigma above 0.10 a day,0.03435,,,,,reported,"largest conditional volatility on the path, per trading day"
 t_copula_t,XLK,bad draws (1 + sigma z <= 0),5.0,,,,,reported,of 5020000 draws; every bad vector redrawn whole
-t_copula_t,VTI_GLD,innovation Kendall tau,0.05859947311538981,0.058853848868569404,0.0006378465190615538,-0.3988040156648536,4.5,pass,"pooled over every fifth close, 1020000 vectors in 20 batches; reference (2/pi) arcsin R"
-t_copula_t,VTI_XLK,innovation Kendall tau,0.6832123589505216,0.6834467653193578,0.00034851468888857386,-0.6725867698252107,4.5,pass,"pooled over every fifth close, 1020000 vectors in 20 batches; reference (2/pi) arcsin R"
-t_copula_t,GLD_XLK,innovation Kendall tau,0.0316532354921223,0.031838460054278886,0.000639403054085309,-0.2896835743481924,4.5,pass,"pooled over every fifth close, 1020000 vectors in 20 batches; reference (2/pi) arcsin R"
+t_copula_t,VTI_GLD,innovation Kendall tau,0.0585994730384948,0.058853848868569404,0.0006378465259717863,-0.39880413189842967,4.5,pass,"pooled over every fifth close, 1020000 vectors in 20 batches; reference (2/pi) arcsin R"
+t_copula_t,VTI_XLK,innovation Kendall tau,0.6832123591812065,0.6834467653193578,0.0003485146138642855,-0.6725862527032174,4.5,pass,"pooled over every fifth close, 1020000 vectors in 20 batches; reference (2/pi) arcsin R"
+t_copula_t,GLD_XLK,innovation Kendall tau,0.0316532354921223,0.03183846005427889,0.0006394030542526877,-0.2896835742723718,4.5,pass,"pooled over every fifth close, 1020000 vectors in 20 batches; reference (2/pi) arcsin R"
 t_copula_t,all,redrawn vectors,5.0,,,,,reported,of 5020000; most redraw rounds 1

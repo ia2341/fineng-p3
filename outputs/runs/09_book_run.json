@@ -3,20 +3,20 @@
   "description": "Book of three (T16): joint innovation model and joint-path check",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-08T13:49:11.981498+00:00",
-  "seconds": 544.55,
+  "started": "2026-12-08T15:29:15.998343-05:00",
+  "seconds": 396.87,
   "command": "09_book.py",
   "git": {
-    "commit": "aab2f32",
+    "commit": "7cebf2c",
     "uncommitted_changes": true
   },
-  "config_sha256": "251ac3dec9918859b784bd63a9ec6658a27e67de6269bdeb56f4166a1bf5e14c",
+  "config_sha256": "13f3d49e40397ff4b049fa619aba4b925aa6c548d630dd3f3116ed6d2677c791",
   "versions": {
-    "python": "3.13.18",
-    "numpy": "2.5.3",
-    "scipy": "1.18.1",
-    "pandas": "3.0.5",
-    "matplotlib": "3.11.2"
+    "python": "3.12.4",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.0.3",
+    "matplotlib": "3.10.9"
   },
   "inputs": [
     {
@@ -171,16 +171,16 @@
     "GLD_chosen_hedge": "whalley_wilmott k=1 vol=garch_avg",
     "XLK_chosen_hedge": "scaled_target k=1.1 w=0.08 vol=garch_avg",
     "train1_redrawn_vectors": 22,
-    "train1_seconds": 117.9,
+    "train1_seconds": 86.3,
     "train2_redrawn_vectors": 22,
-    "train2_seconds": 57.0,
+    "train2_seconds": 41.3,
     "test_t_copula_t_redrawn_vectors": 76,
-    "test_t_copula_t_seconds": 100.6,
+    "test_t_copula_t_seconds": 69.1,
     "test_gauss_copula_t_redrawn_vectors": 73,
-    "test_gauss_copula_t_seconds": 105.7,
+    "test_gauss_copula_t_seconds": 73.0,
     "test_common_date_bootstrap_redrawn_vectors": 721,
-    "test_common_date_bootstrap_seconds": 84.1,
-    "hedge_stage_seconds": 517.1
+    "test_common_date_bootstrap_seconds": 68.0,
+    "hedge_stage_seconds": 368.8
   },
   "seeds": [
     {

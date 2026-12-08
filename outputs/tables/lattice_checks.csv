@@ -4,34 +4,34 @@ VTI,clamp_share_garch_avg,2.557465692019302e-05,0.005,pass,share of live states 
 VTI,clamp_share_leland,0.0003330326203343816,0.005,pass,share of live states outside the volatility grid <= bound,"SE 5.02e-05; above 3.33e-04, below 0.00e+00"
 VTI,clamp_share_leland_garch_avg,3.484898305608719e-05,0.005,pass,share of live states outside the volatility grid <= bound,"SE 8.86e-06; above 3.48e-05, below 0.00e+00"
 VTI,garch_floor_above_sigma_min,0.004045451311149691,0.0035,pass,"sqrt(omega / (1 - beta)) > sigma_min, with sigma1 above it and alpha + asym/2 >= 0: no simulated volatility, GARCH average or Leland volatility can fall below the grid",
-VTI,interp_sigma_away_max,0.0031415219853848653,0.005,pass,"largest delta error at volatility midpoints, away from the exercise boundary",
+VTI,interp_sigma_away_max,0.003141521985467355,0.005,pass,"largest delta error at volatility midpoints, away from the exercise boundary",
 VTI,interp_sigma_max,0.0604906910296783,,reported,reported: the delta jumps at the daily exercise boundary,
-VTI,interp_logI_away_max,0.003937874704567745,0.005,pass,"largest delta error at log-I midpoints, away from the exercise boundary, closes t < N - 20",
-VTI,interp_logI_away_late_max,0.013460433536061973,,reported,"reported: the last 20 closes, where the delta nears a step at K",
-VTI,tail_below_I_lo,0.0006850076099703672,0.005,pass,largest delta error of the deep in-the-money limit below I_lo,value error 1.12e-04 USD
-VTI,state_err_p99,0.000662966409576279,0.005,pass,99th percentile of |table delta - direct solve| on sampled live states,"mean 1.38e-04, max 0.003"
-VTI,grid_error_ends,2.8132388827373234e-05,0.01,pass,"largest value change at t = 0 when the lattice or table is refined, at sigma_min and sigma_max (T2 done criterion)",
+VTI,interp_logI_away_max,0.003937874704571076,0.005,pass,"largest delta error at log-I midpoints, away from the exercise boundary, closes t < N - 20",
+VTI,interp_logI_away_late_max,0.013460433536062917,,reported,"reported: the last 20 closes, where the delta nears a step at K",
+VTI,tail_below_I_lo,0.0006850076103510627,0.005,pass,largest delta error of the deep in-the-money limit below I_lo,value error 1.12e-04 USD
+VTI,state_err_p99,0.0006629664095809952,0.005,pass,99th percentile of |table delta - direct solve| on sampled live states,"mean 1.38e-04, max 0.003"
+VTI,grid_error_ends,2.81323825070956e-05,0.01,pass,"largest value change at t = 0 when the lattice or table is refined, at sigma_min and sigma_max (T2 done criterion)",
 GLD,clamp_share_sigma,0.0,0.005,pass,share of live states outside the volatility grid <= bound,"SE 0.00e+00; above 0.00e+00, below 0.00e+00"
 GLD,clamp_share_garch_avg,0.0,0.005,pass,share of live states outside the volatility grid <= bound,"SE 0.00e+00; above 0.00e+00, below 0.00e+00"
 GLD,clamp_share_leland,0.0,0.005,pass,share of live states outside the volatility grid <= bound,"SE 0.00e+00; above 0.00e+00, below 0.00e+00"
 GLD,clamp_share_leland_garch_avg,0.0,0.005,pass,share of live states outside the volatility grid <= bound,"SE 0.00e+00; above 0.00e+00, below 0.00e+00"
 GLD,garch_floor_above_sigma_min,0.003988377620581853,0.0035,pass,"sqrt(omega / (1 - beta)) > sigma_min, with sigma1 above it and alpha + asym/2 >= 0: no simulated volatility, GARCH average or Leland volatility can fall below the grid",
-GLD,interp_sigma_away_max,0.002566016256931536,0.005,pass,"largest delta error at volatility midpoints, away from the exercise boundary",
+GLD,interp_sigma_away_max,0.00256601625578623,0.005,pass,"largest delta error at volatility midpoints, away from the exercise boundary",
 GLD,interp_sigma_max,0.05981987737377481,,reported,reported: the delta jumps at the daily exercise boundary,
-GLD,interp_logI_away_max,0.003883561829993498,0.005,pass,"largest delta error at log-I midpoints, away from the exercise boundary, closes t < N - 20",
-GLD,interp_logI_away_late_max,0.014195881151035775,,reported,"reported: the last 20 closes, where the delta nears a step at K",
-GLD,tail_below_I_lo,0.0010157295486652451,0.005,pass,largest delta error of the deep in-the-money limit below I_lo,value error 1.09e-04 USD
-GLD,state_err_p99,0.002392006977615344,0.005,pass,99th percentile of |table delta - direct solve| on sampled live states,"mean 2.62e-04, max 0.020"
-GLD,grid_error_ends,1.582405146471899e-05,0.01,pass,"largest value change at t = 0 when the lattice or table is refined, at sigma_min and sigma_max (T2 done criterion)",
+GLD,interp_logI_away_max,0.003883561829996801,0.005,pass,"largest delta error at log-I midpoints, away from the exercise boundary, closes t < N - 20",
+GLD,interp_logI_away_late_max,0.014195881151036822,,reported,"reported: the last 20 closes, where the delta nears a step at K",
+GLD,tail_below_I_lo,0.0010157295480310857,0.005,pass,largest delta error of the deep in-the-money limit below I_lo,value error 1.09e-04 USD
+GLD,state_err_p99,0.002392006977609363,0.005,pass,99th percentile of |table delta - direct solve| on sampled live states,"mean 2.62e-04, max 0.020"
+GLD,grid_error_ends,1.5824036529110685e-05,0.01,pass,"largest value change at t = 0 when the lattice or table is refined, at sigma_min and sigma_max (T2 done criterion)",
 XLK,clamp_share_sigma,0.00314081273618025,0.005,pass,share of live states outside the volatility grid <= bound,"SE 2.65e-04; above 3.14e-03, below 0.00e+00"
 XLK,clamp_share_garch_avg,0.00197669556710872,0.005,pass,share of live states outside the volatility grid <= bound,"SE 2.07e-04; above 1.98e-03, below 0.00e+00"
 XLK,clamp_share_leland,0.0034544837760439265,0.005,pass,share of live states outside the volatility grid <= bound,"SE 2.80e-04; above 3.45e-03, below 0.00e+00"
 XLK,clamp_share_leland_garch_avg,0.0021897015549437113,0.005,pass,share of live states outside the volatility grid <= bound,"SE 2.19e-04; above 2.19e-03, below 0.00e+00"
 XLK,garch_floor_above_sigma_min,0.0042906743275475745,0.0035,pass,"sqrt(omega / (1 - beta)) > sigma_min, with sigma1 above it and alpha + asym/2 >= 0: no simulated volatility, GARCH average or Leland volatility can fall below the grid",
-XLK,interp_sigma_away_max,0.0030411416820989023,0.005,pass,"largest delta error at volatility midpoints, away from the exercise boundary",
-XLK,interp_sigma_max,0.06149391447860664,,reported,reported: the delta jumps at the daily exercise boundary,
-XLK,interp_logI_away_max,0.003973686313087366,0.005,pass,"largest delta error at log-I midpoints, away from the exercise boundary, closes t < N - 20",
-XLK,interp_logI_away_late_max,0.012442005572527698,,reported,"reported: the last 20 closes, where the delta nears a step at K",
-XLK,tail_below_I_lo,0.0001224684043896751,0.005,pass,largest delta error of the deep in-the-money limit below I_lo,value error 1.06e-04 USD
-XLK,state_err_p99,0.0009186343549632966,0.005,pass,99th percentile of |table delta - direct solve| on sampled live states,"mean 2.29e-04, max 0.010"
-XLK,grid_error_ends,0.0004655177991814696,0.01,pass,"largest value change at t = 0 when the lattice or table is refined, at sigma_min and sigma_max (T2 done criterion)",
+XLK,interp_sigma_away_max,0.0030411416821352066,0.005,pass,"largest delta error at volatility midpoints, away from the exercise boundary",
+XLK,interp_sigma_max,0.061493914478761624,,reported,reported: the delta jumps at the daily exercise boundary,
+XLK,interp_logI_away_max,0.003973686313096247,0.005,pass,"largest delta error at log-I midpoints, away from the exercise boundary, closes t < N - 20",
+XLK,interp_logI_away_late_max,0.012442005572528891,,reported,"reported: the last 20 closes, where the delta nears a step at K",
+XLK,tail_below_I_lo,0.00012246840438945306,0.005,pass,largest delta error of the deep in-the-money limit below I_lo,value error 1.06e-04 USD
+XLK,state_err_p99,0.0009186343549414041,0.005,pass,99th percentile of |table delta - direct solve| on sampled live states,"mean 2.29e-04, max 0.010"
+XLK,grid_error_ends,0.00046551778941861244,0.01,pass,"largest value change at t = 0 when the lattice or table is refined, at sigma_min and sigma_max (T2 done criterion)",
