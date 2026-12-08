@@ -1560,6 +1560,56 @@ Format: decision, alternatives considered, test and result (script, output file,
 - Status: kept (confirmed by Wonjun Jo, 7 Dec 2026).
 - Decided by: proposed by Claude, team to confirm. AI involvement: `ai_notebook/2026-12-07_claude_20_t17_sensitivities.md`. Confirmed by Wonjun Jo on 7 Dec 2026, accepting Claude's recommendation (entry "Team decisions on the open items", second round).
 
+### 2026-12-08 - P* under other trading costs and risk aversions, for the advice section: fixed and retuned hedges (step 2)
+- Decision (proposed): `scripts/12_cost_risk_sensitivities.py` reports each fund's P* when one of the two inputs the handout fixes differs from its value: c in {0.001, 0.0025, 0.01} with gamma at 0.2, and gamma in {0.1, 0.4} with c at 0.005 (`config.toml`, `[cost_risk]`). The advice section may quote these as sensitivities only. The committee's verdicts stay at the handout's c = 0.005 and gamma = 0.2. Each fund gets two views:
+  - Fixed: 07's chosen hedge, the same policy object (so GLD's Whalley-Wilmott band keeps its own c and gamma at base), on 07's 200,000 test paths with the frozen exercise rule. Only the account's c, or the gamma in the loss, changes, so every difference from `F.hedged.Pstar` is paired. Under another gamma the positions and W are unchanged, so P*(gamma) = P - E[W] + (gamma/2) Var(W) comes from the base W, with the SE of `influence_L` at that gamma (`src/cost_risk.py`).
+  - Retuned: the chosen family and volatility input searched again under the new input on 07's 50,000 training paths, over `[hedge]`'s grids in 07's order (`src.cost_risk.search_family`: scaled delta by 07's coordinate search from k = 1 and the fixed band's best w; Whalley-Wilmott over its k grid). The new c and gamma reach the account, the loss and the Whalley-Wilmott half-width. The retuned hedge is then scored on the test paths, paired with the fixed hedge. Other families were not searched again, so a change of family under another c or gamma is not tested.
+  - Break-even inputs for the fixed hedge: gamma* = 2 E[W] / Var(W), and the c* at which L = 0. c* is exact for fixed positions, because W(c) = W(c0) - (c / c0 - 1) C_disc(c0). Each has a delta-method SE (`F.sens.gamma_breakeven`, `F.sens.c_breakeven`).
+  - Book, gamma only: P*_book at gamma 0.1 and 0.4, and its gamma*, from 09's saved mean and SD of W_book (t copula, each fund's own hedge, `outputs/tables/book_results.csv`). The SE is exact, recovered from 09's saved SEs of E[W], SD(W) and L (`pstar_at_gamma_from_moments`). A change in c for the book would need 09's joint paths rerun, so it is not reported.
+- Alternatives considered:
+  - Fixed view only. Under a new input the desk would retune, so the fixed view overstates the move. The retuned view measures by how much.
+  - Retuning across every family and both volatility inputs, 07's full search. Script 12 already computes 72 to 130 sets of positions per fund on the training paths (150 to 185 s per fund). 07's full search adds about 160 more, plus the Whalley-Wilmott and Leland candidates again under each changed input, which would take the script past the 15-minute budget set for this optional step. The retuning gains below are 0.004 to 0.060, so a family change is unlikely to flip a verdict, but this is not tested.
+  - Reusing 07's `Scorer` and `tune` by import. Their c and gamma come from `[contract]` inside each call, so they cannot take a scenario. `src.cost_risk` carries a copy of the search instead. `tests/test_cost_risk_sensitivities.py` checks that, on the same paths, it returns the lowest-L candidate 07's `tune` visits for each family and volatility input, and at full size the base search returns 07's chosen hedge for every fund. 07 is not touched.
+  - A finer grid in c or gamma. The break-even values give the crossing point directly.
+- Test and result: `outputs/tables/cost_risk_checks.csv`, 100 enforced checks pass and 60 are reported.
+  - The fixed base reproduces `F.hedged.Pstar` within 4e-13, and the retuned search at base c and gamma returns 07's choice for every fund.
+  - The P* split holds to 1e-9 in every run. The closed-form P*(gamma) and its SE equal `src.engine.summarize` at that gamma. W(c) of the fixed hedge matches the linear identity within 4e-13 on every path. L is zero to 1e-14 at gamma* and with the account rerun at c*.
+  - Mean discounted hedging gains are within 1.8 SE of zero in every run.
+  - The book's closed form at gamma 0.2 reproduces 09's P*_book and SE.
+  - No retuned parameter sits at a grid end. On the training paths the retuned hedge's L is below the fixed hedge's in every scenario.
+  - Higher c and higher gamma raise P* in every fund, in both views.
+  - Full size, P* (SE) from `outputs/tables/cost_risk_sensitivities.csv`. Retuned parameters are in brackets; "retuned minus fixed" is paired.
+
+    | Fund, P | Input | Fixed P* | Retuned P* [k, w] | Retuned minus fixed |
+    |---|---|---|---|---|
+    | VTI, 3.20 | base | 2.472 (0.008) | 07's hedge [1.15, 0.10] | |
+    | | c 0.001 | 2.148 (0.007) | 2.110 (0.007) [1.2, 0.065] | -0.039 (0.002) |
+    | | c 0.0025 | 2.268 (0.008) | 2.256 (0.007) [1.15, 0.08] | -0.012 (0.001) |
+    | | c 0.01 | 2.895 (0.008) | 2.877 (0.010) [1.05, 0.10] | -0.018 (0.003) |
+    | | gamma 0.1 | 2.254 (0.006) | 2.246 (0.007) [1.05, 0.10] | -0.009 (0.002) |
+    | | gamma 0.4 | 2.907 (0.011) | 2.883 (0.011) [1.15, 0.08] | -0.024 (0.002) |
+    | GLD, 3.04 | base | 2.447 (0.007) | 07's hedge [k 1] | |
+    | | c 0.001 | 2.161 (0.006) | 2.140 (0.006) [k 1] | -0.020 (0.002) |
+    | | c 0.0025 | 2.267 (0.007) | 2.263 (0.006) [k 1] | -0.004 (0.001) |
+    | | c 0.01 | 2.816 (0.007) | 2.794 (0.008) [k 1] | -0.022 (0.001) |
+    | | gamma 0.1 | 2.241 (0.006) | 2.227 (0.006) [k 1] | -0.014 (0.001) |
+    | | gamma 0.4 | 2.861 (0.010) | 2.848 (0.009) [k 1] | -0.012 (0.001) |
+    | XLK, 6.43 | base | 6.512 (0.014) | 07's hedge [1.1, 0.08] | |
+    | | c 0.001 | 6.077 (0.014) | 6.016 (0.013) [1.1, 0.03] | -0.060 (0.004) |
+    | | c 0.0025 | 6.239 (0.014) | 6.220 (0.013) [1.1, 0.05] | -0.018 (0.003) |
+    | | c 0.01 | 7.073 (0.014) | 7.044 (0.015) [1.1, 0.10] | -0.029 (0.002) |
+    | | gamma 0.1 | 5.853 (0.011) | 5.837 (0.011) [1.1, 0.10] | -0.016 (0.001) |
+    | | gamma 0.4 | 7.831 (0.021) | 7.790 (0.020) [1.1, 0.05] | -0.041 (0.004) |
+
+  - Verdicts:
+    - XLK's verdict flips with either input. Its premium is enough at c 0.001 or 0.0025 (L -0.35 and -0.19 fixed, -0.41 and -0.21 retuned) and at gamma 0.1 (L -0.58 fixed, -0.59 retuned). It stays short at c 0.01 (+0.64 fixed, +0.61 retuned) and at gamma 0.4 (+1.40, +1.36). For XLK's fixed hedge the break-even cost is c* 0.00425 (SE 0.00013), about 43 bp against the handout's 50, and gamma* is 0.188 (0.002).
+    - VTI and GLD stay enough at every value tried. Their thinnest margin is at gamma 0.4: L -0.29 (VTI) and -0.18 (GLD) fixed. Their break-even inputs are c* 0.0135 (VTI) and 0.0130 (GLD), each with SE 0.0001, and gamma* 0.535 (0.006) and 0.487 (0.005), about 2.4 to 2.7 times the handout's values.
+    - Book: P*_book is 10.84 (0.02) at gamma 0.1 and 15.55 (0.05) at gamma 0.4, against $12.67. Doubling gamma flips the book's verdict, and its break-even gamma is 0.217 (0.002), 8% above the handout's 0.2. The book's margin of 0.26 rests on gamma more than any single fund's margin, because the book's Var(W) is large (SD 5.61 per book).
+  - Retuning lowers P* by 0.004 to 0.060 and never flips a verdict the fixed hedge gives. The largest gain is at c 0.001, where the band narrows: w 0.03 for XLK, 0.065 for VTI. GLD's Whalley-Wilmott multiplier stays at 1 in every scenario, because the band's own (c / gamma)^(1/3) term already widens it by 26% at c 0.01 or gamma 0.1 and narrows it by 21% at c 0.0025 or gamma 0.4, as the scaled-delta bands do when retuned.
+  - Runtime 658 s at full size, peak memory 2.3 GB (Python 3.13, Claude's workspace, the committed fits and the shared 02 and 06 caches).
+- Status: proposed, pending team confirmation.
+- Decided by: proposed by Claude, AI notebook session 25, in a run for Ishaan Agrawal. AI involvement: `ai_notebook/2026-12-08_claude_25_cost_risk_sens.md`.
+
 ### 2026-12-07 - Joint paths for the book's reported numbers: a Student-t copula with each fund's t marginal, chosen over the Gaussian copula on a holdout (T16)
 - Decision: the book's reported numbers use `"t_copula_t"` (`config.toml` `[book] hedge_joint_model`). Each fund keeps its own GJR-GARCH-t, its unit-variance t(nu_f) innovations and its distribution schedule; the innovation vector is x = y sqrt(nu_c / W), y ~ N(0, R), W ~ chi-square(nu_c), z_f = G_f^{-1}(T_{nu_c}(x_f)). The drift condition and each fund's law are exactly those of T5's single-fund paths, as under the Gaussian copula. R is sin(pi tau / 2) from Kendall's tau (valid for every elliptical copula); nu_c is the maximum-likelihood value with R held (Demarta and McNeil, 2005, International Statistical Review 73(1), 111-129). On the 5,535 common dates, 19 Nov 2004 to 19 Nov 2026: nu_c 6.9 (block-bootstrap SE 0.57), R = 0.092 (VTI-GLD), 0.879 (VTI-XLK), 0.050 (GLD-XLK). The common-date bootstrap stays the sensitivity; the Gaussian copula is reported beside both.
 - Alternatives considered: the Gaussian copula (part 1's proposed base); the bootstrap as base (rejected in part 1: its marginals change the per-fund P* far more than the dependence does); a full maximum-likelihood fit of R and nu together (the two-step fit is standard and R differs from the normal-scores R by at most 0.006).

@@ -46,6 +46,23 @@ Register each with `run.number(key, value, se=..., fmt=..., unit=...)` in the sc
 | `contract.*`, `F.{S0, B, P}`, `book.premium` | `98_contract_terms` (T8) | Contract terms from `config.toml` (registered) |
 | `F.garch.*`, `F.holdout.*`, `data.*` | `01_check_data`, `03_fit_returns` (T3, T4) | Data and return model (registered) |
 
+### Trading cost and risk aversion, for the advice section (step 2)
+
+Written by `scripts/12_cost_risk_sensitivities.py` (DECISIONS.md, 2026-12-08). The handout fixes c and gamma, so quote these only as sensitivities in the advice text. `S` is each of `c_vlow`, `c_low`, `c_high`, `gamma_low`, `gamma_high`; the other input stays at the handout's value.
+
+| Keys | Meaning |
+|---|---|
+| `sens.{c_vlow, c_low, c_high, gamma_low, gamma_high}` | The changed input's value (c 0.001, 0.0025, 0.01; gamma 0.1, 0.4) |
+| `F.sens.{Pstar_S, L_S}`, `F.sens.dPstar_S` | 07's hedge held fixed: P* and L under S, and P* minus `F.hedged.Pstar` (paired SE) |
+| `F.sens.{Pstar_S_retuned, L_S_retuned}`, `F.sens.dPstar_S_retuned` | The hedge retuned in its family under S: P* and L, and P* retuned minus P* fixed (paired SE) |
+| `F.sens.{k_S_retuned, w_S_retuned}` | Retuned parameters (`w` only for scaled delta; a Whalley-Wilmott `k` multiplies the band at S's c and gamma) |
+| `F.sens.{E_C_c_*, E_C_S_retuned, SD_W_S_retuned}` | E[C] of the fixed hedge under each c; E[C] and SD(W) of the retuned hedge |
+| `F.sens.{gamma_breakeven, c_breakeven}` | 07's hedge held fixed: the gamma, and the c, at which P* equals P (the other input at base); with SE |
+| `book.sens.{Pstar_gamma_low, Pstar_gamma_high}`, `book.sens.dPstar_gamma_*` | P*_book with each fund's own hedge at gamma 0.1 and 0.4, from 09's base W_book (no c rows) |
+| `book.sens.gamma_breakeven` | The gamma at which P*_book equals 12.67; with SE |
+
+Tables: `outputs/tables/cost_risk_sensitivities.csv` (full precision), `cost_risk_F_report.csv` (rounded, for `\outtable`), `cost_risk_breakeven.csv`, `cost_risk_book.csv`, `cost_risk_checks.csv`. Figure: `outputs/figures/cost_risk_sensitivities.png` (P* against c and against gamma per fund, fixed and retuned, 2-SE bars, line at P).
+
 ## Figures and tables the templates expect
 
 | File | Script (task) | Shows |
