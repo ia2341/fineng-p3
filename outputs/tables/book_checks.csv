@@ -1,0 +1,115 @@
+where,check,value,bound,result,criterion,note
+copula,hedge_joint_model_is_holdout_winner,1.0,1.0,pass,config.toml [book] hedge_joint_model names the copula with the higher holdout log-likelihood,winner t_copula_t; config t_copula_t
+,t_copula_nu_inside_bounds,6.9105133690952405,200.0,pass,the t copula's nu is not at a bound of its search,
+train,train_paths_reproduced,0.0,0.0,pass,the second training pass sees the same paths (base-case W identical),
+train,best_inside_grid: book_band kappa_top=1 kappa_rest=2,0.0,0.0,reported,reported: the family's best parameter is not at the end of its grid,
+train,best_inside_grid: book_band_anchored lam=0.5,0.0,0.0,reported,reported: the family's best parameter is not at the end of its grid,
+train,two_scale_best_kappa,1.0,4.0,reported,reported: the single-scale kappa the two-scale grid is centred on,
+t_copula_t: unhedged,book_identity,1.9539925233402755e-14,1e-09,pass,"|P*_book - sum P*_i - gamma sum Cov(W_i, W_j)|",
+t_copula_t: unhedged,H_zero_from_tau,0.0,0.0,pass,largest |H_i[t]| at t >= tau_i,
+t_copula_t: unhedged,gains_zero_VTI,0.0,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0000 (0.0000)
+t_copula_t: unhedged,gains_zero_GLD,0.0,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0000 (0.0000)
+t_copula_t: unhedged,gains_zero_XLK,0.0,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0000 (0.0000)
+t_copula_t: unhedged,unhedged_costs_zero,0.0,0.0,pass,the unhedged book pays no costs,
+t_copula_t: base,book_identity,4.440892098500626e-16,1e-09,pass,"|P*_book - sum P*_i - gamma sum Cov(W_i, W_j)|",
+t_copula_t: base,H_zero_from_tau,0.0,0.0,pass,largest |H_i[t]| at t >= tau_i,
+t_copula_t: base,gains_zero_VTI,-0.9690671073558467,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0109 (0.0112)
+t_copula_t: base,gains_zero_GLD,-0.26330814428947696,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0025 (0.0095)
+t_copula_t: base,gains_zero_XLK,-1.4963108027136585,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0341 (0.0228)
+t_copula_t,redrawn_share,1.5139442231075696e-06,0.0001,pass,share of innovation vectors redrawn because a level would be <= 0,
+t_copula_t: book_band_anchored lam=0.5,book_identity,0.0,1e-09,pass,"|P*_book - sum P*_i - gamma sum Cov(W_i, W_j)|",
+t_copula_t: book_band_anchored lam=0.5,H_zero_from_tau,0.0,0.0,pass,largest |H_i[t]| at t >= tau_i,
+t_copula_t: book_band_anchored lam=0.5,gains_zero_VTI,-0.9948153206424019,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0114 (0.0115)
+t_copula_t: book_band_anchored lam=0.5,gains_zero_GLD,-0.26272689012909545,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0025 (0.0094)
+t_copula_t: book_band_anchored lam=0.5,gains_zero_XLK,-1.4788758875779173,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0344 (0.0232)
+t_copula_t: book_band kappa_top=1 kappa_rest=2,book_identity,0.0,1e-09,pass,"|P*_book - sum P*_i - gamma sum Cov(W_i, W_j)|",
+t_copula_t: book_band kappa_top=1 kappa_rest=2,H_zero_from_tau,0.0,0.0,pass,largest |H_i[t]| at t >= tau_i,
+t_copula_t: book_band kappa_top=1 kappa_rest=2,gains_zero_VTI,-0.9826998917190322,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0109 (0.0111)
+t_copula_t: book_band kappa_top=1 kappa_rest=2,gains_zero_GLD,-0.5269932963905347,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0053 (0.0101)
+t_copula_t: book_band kappa_top=1 kappa_rest=2,gains_zero_XLK,-1.3257879740300036,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0332 (0.0250)
+gauss_copula_t: unhedged,book_identity,7.105427357601002e-15,1e-09,pass,"|P*_book - sum P*_i - gamma sum Cov(W_i, W_j)|",
+gauss_copula_t: unhedged,H_zero_from_tau,0.0,0.0,pass,largest |H_i[t]| at t >= tau_i,
+gauss_copula_t: unhedged,gains_zero_VTI,0.0,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0000 (0.0000)
+gauss_copula_t: unhedged,gains_zero_GLD,0.0,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0000 (0.0000)
+gauss_copula_t: unhedged,gains_zero_XLK,0.0,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0000 (0.0000)
+gauss_copula_t: unhedged,unhedged_costs_zero,0.0,0.0,pass,the unhedged book pays no costs,
+gauss_copula_t: base,book_identity,2.6645352591003757e-15,1e-09,pass,"|P*_book - sum P*_i - gamma sum Cov(W_i, W_j)|",
+gauss_copula_t: base,H_zero_from_tau,0.0,0.0,pass,largest |H_i[t]| at t >= tau_i,
+gauss_copula_t: base,gains_zero_VTI,-0.8332508859653286,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0094 (0.0113)
+gauss_copula_t: base,gains_zero_GLD,0.3114846965070461,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0029 (0.0095)
+gauss_copula_t: base,gains_zero_XLK,-0.5178049821895613,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0118 (0.0228)
+gauss_copula_t,redrawn_share,1.454183266932271e-06,0.0001,pass,share of innovation vectors redrawn because a level would be <= 0,
+gauss_copula_t: book_band_anchored lam=0.5,book_identity,1.3322676295501878e-15,1e-09,pass,"|P*_book - sum P*_i - gamma sum Cov(W_i, W_j)|",
+gauss_copula_t: book_band_anchored lam=0.5,H_zero_from_tau,0.0,0.0,pass,largest |H_i[t]| at t >= tau_i,
+gauss_copula_t: book_band_anchored lam=0.5,gains_zero_VTI,-0.7508841913274079,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0087 (0.0116)
+gauss_copula_t: book_band_anchored lam=0.5,gains_zero_GLD,0.3218417631880113,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0030 (0.0094)
+gauss_copula_t: book_band_anchored lam=0.5,gains_zero_XLK,-0.525221941710234,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0122 (0.0233)
+gauss_copula_t: book_band kappa_top=1 kappa_rest=2,book_identity,2.7755575615628914e-16,1e-09,pass,"|P*_book - sum P*_i - gamma sum Cov(W_i, W_j)|",
+gauss_copula_t: book_band kappa_top=1 kappa_rest=2,H_zero_from_tau,0.0,0.0,pass,largest |H_i[t]| at t >= tau_i,
+gauss_copula_t: book_band kappa_top=1 kappa_rest=2,gains_zero_VTI,-1.30369472403492,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0146 (0.0112)
+gauss_copula_t: book_band kappa_top=1 kappa_rest=2,gains_zero_GLD,0.24942785257642827,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0025 (0.0101)
+gauss_copula_t: book_band kappa_top=1 kappa_rest=2,gains_zero_XLK,-0.5179618011875478,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0129 (0.0250)
+common_date_bootstrap: unhedged,book_identity,2.6645352591003757e-14,1e-09,pass,"|P*_book - sum P*_i - gamma sum Cov(W_i, W_j)|",
+common_date_bootstrap: unhedged,H_zero_from_tau,0.0,0.0,pass,largest |H_i[t]| at t >= tau_i,
+common_date_bootstrap: unhedged,gains_zero_VTI,0.0,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0000 (0.0000)
+common_date_bootstrap: unhedged,gains_zero_GLD,0.0,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0000 (0.0000)
+common_date_bootstrap: unhedged,gains_zero_XLK,0.0,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0000 (0.0000)
+common_date_bootstrap: unhedged,unhedged_costs_zero,0.0,0.0,pass,the unhedged book pays no costs,
+common_date_bootstrap: base,book_identity,3.552713678800501e-15,1e-09,pass,"|P*_book - sum P*_i - gamma sum Cov(W_i, W_j)|",
+common_date_bootstrap: base,H_zero_from_tau,0.0,0.0,pass,largest |H_i[t]| at t >= tau_i,
+common_date_bootstrap: base,gains_zero_VTI,-2.548006724316964,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0393 (0.0154)
+common_date_bootstrap: base,gains_zero_GLD,2.2517853105340686,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0214 (0.0095)
+common_date_bootstrap: base,gains_zero_XLK,-2.6515600032785986,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0713 (0.0269)
+common_date_bootstrap,redrawn_share,1.4362549800796813e-05,0.0001,pass,share of innovation vectors redrawn because a level would be <= 0,
+common_date_bootstrap: book_band_anchored lam=0.5,book_identity,5.773159728050814e-15,1e-09,pass,"|P*_book - sum P*_i - gamma sum Cov(W_i, W_j)|",
+common_date_bootstrap: book_band_anchored lam=0.5,H_zero_from_tau,0.0,0.0,pass,largest |H_i[t]| at t >= tau_i,
+common_date_bootstrap: book_band_anchored lam=0.5,gains_zero_VTI,-2.5990183557727486,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0408 (0.0157)
+common_date_bootstrap: book_band_anchored lam=0.5,gains_zero_GLD,2.245887259601119,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0214 (0.0095)
+common_date_bootstrap: book_band_anchored lam=0.5,gains_zero_XLK,-2.691940620693482,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0739 (0.0275)
+common_date_bootstrap: book_band kappa_top=1 kappa_rest=2,book_identity,1.3322676295501878e-15,1e-09,pass,"|P*_book - sum P*_i - gamma sum Cov(W_i, W_j)|",
+common_date_bootstrap: book_band kappa_top=1 kappa_rest=2,H_zero_from_tau,0.0,0.0,pass,largest |H_i[t]| at t >= tau_i,
+common_date_bootstrap: book_band kappa_top=1 kappa_rest=2,gains_zero_VTI,-2.297740772630833,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0367 (0.0160)
+common_date_bootstrap: book_band kappa_top=1 kappa_rest=2,gains_zero_GLD,2.2299650988643496,3.0,pass,mean discounted hedging gains / SE (drift condition),+0.0227 (0.0102)
+common_date_bootstrap: book_band kappa_top=1 kappa_rest=2,gains_zero_XLK,-2.9651718355784604,3.0,pass,mean discounted hedging gains / SE (drift condition),-0.0856 (0.0289)
+t_copula_t,matches_VTI.hedged.Pstar,-1.176889890462981,3.0,pass,"base: Pstar_VTI on joint paths against 07_hedge_selection's VTI.hedged.Pstar, in SEs of the difference (independent paths)",2.4590 vs 2.4719
+t_copula_t,matches_VTI.unhedged.Pstar,-1.97120015857528,3.0,pass,"unhedged: Pstar_VTI on joint paths against 07_hedge_selection's VTI.unhedged.Pstar, in SEs of the difference (independent paths)",4.8686 vs 5.0142
+t_copula_t,matches_VTI.exercise.value_lsmc,-1.9428121614544662,3.0,pass,"unhedged: payoff_VTI on joint paths against 06_exercise_rule's VTI.exercise.value_lsmc, in SEs of the difference (independent paths)",1.6618 vs 1.6969
+t_copula_t,matches_GLD.hedged.Pstar,-1.172187079405156,3.0,pass,"base: Pstar_GLD on joint paths against 07_hedge_selection's GLD.hedged.Pstar, in SEs of the difference (independent paths)",2.4363 vs 2.4473
+t_copula_t,matches_GLD.unhedged.Pstar,-0.4433056503066394,3.0,pass,"unhedged: Pstar_GLD on joint paths against 07_hedge_selection's GLD.unhedged.Pstar, in SEs of the difference (independent paths)",3.7266 vs 3.7433
+t_copula_t,matches_GLD.exercise.value_lsmc,-0.6067195635133245,3.0,pass,"unhedged: payoff_GLD on joint paths against 06_exercise_rule's GLD.exercise.value_lsmc, in SEs of the difference (independent paths)",1.7014 vs 1.7100
+t_copula_t,matches_XLK.hedged.Pstar,0.6691604831123653,3.0,pass,"base: Pstar_XLK on joint paths against 07_hedge_selection's XLK.hedged.Pstar, in SEs of the difference (independent paths)",6.5255 vs 6.5122
+t_copula_t,matches_XLK.unhedged.Pstar,-0.6142799087150171,3.0,pass,"unhedged: Pstar_XLK on joint paths against 07_hedge_selection's XLK.unhedged.Pstar, in SEs of the difference (independent paths)",16.8823 vs 16.9840
+t_copula_t,matches_XLK.exercise.value_lsmc,-0.4488166744793424,3.0,pass,"unhedged: payoff_XLK on joint paths against 06_exercise_rule's XLK.exercise.value_lsmc, in SEs of the difference (independent paths)",4.6110 vs 4.6267
+gauss_copula_t,matches_VTI.hedged.Pstar,-0.988018072970213,3.0,pass,"base: Pstar_VTI on joint paths against 07_hedge_selection's VTI.hedged.Pstar, in SEs of the difference (independent paths)",2.4609 vs 2.4719
+gauss_copula_t,matches_VTI.unhedged.Pstar,-1.2608687151175777,3.0,pass,"unhedged: Pstar_VTI on joint paths against 07_hedge_selection's VTI.unhedged.Pstar, in SEs of the difference (independent paths)",4.9199 vs 5.0142
+gauss_copula_t,matches_VTI.exercise.value_lsmc,-1.89309111471836,3.0,pass,"unhedged: payoff_VTI on joint paths against 06_exercise_rule's VTI.exercise.value_lsmc, in SEs of the difference (independent paths)",1.6625 vs 1.6969
+gauss_copula_t,matches_GLD.hedged.Pstar,-0.8023340530861623,3.0,pass,"base: Pstar_GLD on joint paths against 07_hedge_selection's GLD.hedged.Pstar, in SEs of the difference (independent paths)",2.4395 vs 2.4473
+gauss_copula_t,matches_GLD.unhedged.Pstar,-0.45663498798333607,3.0,pass,"unhedged: Pstar_GLD on joint paths against 07_hedge_selection's GLD.unhedged.Pstar, in SEs of the difference (independent paths)",3.7260 vs 3.7433
+gauss_copula_t,matches_GLD.exercise.value_lsmc,-0.5004149801085683,3.0,pass,"unhedged: payoff_GLD on joint paths against 06_exercise_rule's GLD.exercise.value_lsmc, in SEs of the difference (independent paths)",1.7029 vs 1.7100
+gauss_copula_t,matches_XLK.hedged.Pstar,-0.8037372133879761,3.0,pass,"base: Pstar_XLK on joint paths against 07_hedge_selection's XLK.hedged.Pstar, in SEs of the difference (independent paths)",6.4963 vs 6.5122
+gauss_copula_t,matches_XLK.unhedged.Pstar,-0.4878514466763367,3.0,pass,"unhedged: Pstar_XLK on joint paths against 07_hedge_selection's XLK.unhedged.Pstar, in SEs of the difference (independent paths)",16.9030 vs 16.9840
+gauss_copula_t,matches_XLK.exercise.value_lsmc,-0.2831888254477069,3.0,pass,"unhedged: payoff_XLK on joint paths against 06_exercise_rule's XLK.exercise.value_lsmc, in SEs of the difference (independent paths)",4.6168 vs 4.6267
+2008,stress_out_of_sample_params_VTI,0.0,0.0,pass,GJR-GARCH-t parameters fitted on data up to each trade date,
+2008,stress_out_of_sample_params_GLD,0.0,0.0,pass,GJR-GARCH-t parameters fitted on data up to each trade date,
+2008,stress_out_of_sample_params_XLK,0.0,0.0,pass,GJR-GARCH-t parameters fitted on data up to each trade date,
+2008,stress_holder_base_ending_VTI,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+2008,stress_holder_base_ending_GLD,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+2008,stress_holder_base_ending_XLK,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+2008,stress_holder_first_itm_ending_VTI,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+2008,stress_holder_first_itm_ending_GLD,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+2008,stress_holder_first_itm_ending_XLK,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+2008,stress_holder_european_ending_VTI,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+2008,stress_holder_european_ending_GLD,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+2008,stress_holder_european_ending_XLK,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+Feb-Mar 2020,stress_out_of_sample_params_VTI,0.0,0.0,pass,GJR-GARCH-t parameters fitted on data up to each trade date,
+Feb-Mar 2020,stress_out_of_sample_params_GLD,0.0,0.0,pass,GJR-GARCH-t parameters fitted on data up to each trade date,
+Feb-Mar 2020,stress_out_of_sample_params_XLK,0.0,0.0,pass,GJR-GARCH-t parameters fitted on data up to each trade date,
+Feb-Mar 2020,stress_holder_base_ending_VTI,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+Feb-Mar 2020,stress_holder_base_ending_GLD,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+Feb-Mar 2020,stress_holder_base_ending_XLK,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+Feb-Mar 2020,stress_holder_first_itm_ending_VTI,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+Feb-Mar 2020,stress_holder_first_itm_ending_GLD,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+Feb-Mar 2020,stress_holder_first_itm_ending_XLK,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+Feb-Mar 2020,stress_holder_european_ending_VTI,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+Feb-Mar 2020,stress_holder_european_ending_GLD,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),
+Feb-Mar 2020,stress_holder_european_ending_XLK,0.0,0.0,pass,contracts whose ending breaks the holder rule's definition (knock-out at the first close at or above B; first_itm: exercised at the first alive close below K; european: exercised only at N),

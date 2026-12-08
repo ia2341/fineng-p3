@@ -1,0 +1,205 @@
+fund,panel,date_rule,yield_rule,metric,unit,n,mean_err,se_mean_err,mean_abs_err,max_abs_err,min_err,max_err,mae_minus_default,se_mae_minus_default
+VTI,annual,52w_slot,,count,events per window,24,0,0,0,0,0,0,0,0
+VTI,annual,52w_slot,,date,trading days,96,0.90625,0.443045,1.90625,9,-9,9,0,0
+VTI,annual,52w_slot,cash_spot,window_yield,percent per window,24,0.0422723,0.0488654,0.145121,0.87481,-0.87481,0.493538,0,0
+VTI,annual,52w_slot,cash_spot,window_ratio,realized / projected yield over the window (not an error),24,1.03986,0.0241179,,,0.733136,1.36074,,
+VTI,annual,52w_last4,,count,events per window,24,0,0,0,0,0,0,0,0
+VTI,annual,52w_last4,,date,trading days,96,0.90625,0.443045,1.90625,9,-9,9,0,0
+VTI,annual,52w_last4,cash_spot,window_yield,percent per window,24,0.0422723,0.0488654,0.145121,0.87481,-0.87481,0.493538,0,0
+VTI,annual,1y_slot,,count,events per window,24,0,0,0,0,0,0,0,0
+VTI,annual,1y_slot,,date,trading days,96,-0.260417,0.427083,1.71875,10,-10,7,-0.1875,0.16155
+VTI,annual,1y_slot,cash_spot,window_yield,percent per window,24,0.0422723,0.0488654,0.145121,0.87481,-0.87481,0.493538,0,0
+VTI,annual,52w_slot,mean,event_yield,percent per event,96,-0.00191229,0.0117894,0.0628195,0.299029,-0.20578,0.299029,0.00537439,0.00604961
+VTI,annual,52w_slot,mean,window_yield,percent per window,24,-0.00764916,0.0471575,0.179961,0.538265,-0.538265,0.441097,0.0348404,0.0350683
+VTI,annual,52w_slot,mean,window_ratio,realized / projected yield over the window (not an error),24,1.00193,0.0265145,,,0.715988,1.28363,,
+VTI,annual,52w_slot,last,event_yield,percent per event,96,0.0132598,0.00885438,0.0559399,0.302245,-0.104529,0.302245,-0.00150525,0.00444963
+VTI,annual,52w_slot,last,window_yield,percent per window,24,0.0530391,0.0354175,0.133938,0.436198,-0.277086,0.436198,-0.0111829,0.0242199
+VTI,annual,52w_slot,last,window_ratio,realized / projected yield over the window (not an error),24,1.0347,0.0211822,,,0.830429,1.29512,,
+VTI,annual,52w_slot,cash_spot,event_yield,percent per event,96,0.0105681,0.0122164,0.0574451,0.360694,-0.360694,0.319574,0,0
+VTI,annual,52w_slot,same_slot,event_yield,percent per event,96,-0.00191229,0.0117894,0.0627985,0.294952,-0.294952,0.240055,0.00535341,0.00675947
+VTI,annual,52w_slot,same_slot,window_yield,percent per window,24,-0.00764916,0.0471575,0.179961,0.538265,-0.538265,0.441097,0.0348404,0.0350683
+VTI,annual,52w_slot,same_slot,window_ratio,realized / projected yield over the window (not an error),24,1.00193,0.0265145,,,0.715988,1.28363,,
+VTI,annual,52w_slot,fixed_cash,event_yield,percent per event,96,0.0304446,0.00922281,0.0513022,0.333123,-0.229745,0.333123,-0.00614288,0.00507801
+VTI,monthly,52w_slot,,count,events per window,284,0.00352113,,0.0387324,1,-1,1,0,
+VTI,monthly,52w_slot,,date,trading days,1118,0.942755,,1.89803,9,-9,9,0,
+VTI,monthly,52w_slot,cash_spot,window_yield,percent per window,284,0.0623213,,0.18195,0.947509,-0.947509,0.828222,0,
+VTI,monthly,52w_slot,cash_spot,window_ratio,realized / projected yield over the window (not an error),284,1.04796,,,,0.706125,1.51924,,
+VTI,monthly,52w_last4,,count,events per window,284,0.00352113,,0.0387324,1,-1,1,0,
+VTI,monthly,52w_last4,,date,trading days,1118,0.942755,,1.89803,9,-9,9,0,
+VTI,monthly,52w_last4,cash_spot,window_yield,percent per window,284,0.0623213,,0.18195,0.947509,-0.947509,0.828222,0,
+VTI,monthly,1y_slot,,count,events per window,284,0.00352113,,0.0387324,1,-1,1,0,
+VTI,monthly,1y_slot,,date,trading days,1126,-0.21492,,1.69272,10,-10,7,-0.210094,
+VTI,monthly,1y_slot,cash_spot,window_yield,percent per window,284,0.0623213,,0.18195,0.947509,-0.947509,0.828222,0,
+VTI,monthly,52w_slot,mean,event_yield,percent per event,1118,-0.00157378,,0.0637677,0.318446,-0.214016,0.318446,0.00537202,
+VTI,monthly,52w_slot,mean,window_yield,percent per window,284,-0.00462832,,0.195376,0.679474,-0.538265,0.679474,0.0134257,
+VTI,monthly,52w_slot,mean,window_ratio,realized / projected yield over the window (not an error),284,1.005,,,,0.715988,1.38965,,
+VTI,monthly,52w_slot,last,event_yield,percent per event,1118,-0.000664612,,0.0759119,0.336814,-0.317312,0.336814,0.0175162,
+VTI,monthly,52w_slot,last,window_yield,percent per window,284,4.65379e-07,,0.2494,1.00988,-1.00988,0.771347,0.0674499,
+VTI,monthly,52w_slot,last,window_ratio,realized / projected yield over the window (not an error),284,1.02245,,,,0.655172,1.47674,,
+VTI,monthly,52w_slot,cash_spot,event_yield,percent per event,1118,0.015078,,0.0583957,0.360694,-0.360694,0.35004,0,
+VTI,monthly,52w_slot,same_slot,event_yield,percent per event,1118,-0.00150879,,0.063168,0.294952,-0.294952,0.240055,0.00477233,
+VTI,monthly,52w_slot,same_slot,window_yield,percent per window,284,-0.00462832,,0.195376,0.679474,-0.538265,0.679474,0.0134257,
+VTI,monthly,52w_slot,same_slot,window_ratio,realized / projected yield over the window (not an error),284,1.005,,,,0.715988,1.38965,,
+VTI,monthly,52w_slot,fixed_cash,event_yield,percent per event,1118,0.0296407,,0.0525212,0.370417,-0.243618,0.370417,-0.00587457,
+VTI,month_01,52w_slot,mean,event_yield,percent per event,92,-0.00217248,0.0106863,0.0624828,0.318446,-0.174125,0.318446,0.00501931,0.00625358
+VTI,month_01,52w_slot,last,event_yield,percent per event,92,-0.0839352,0.0156155,0.108884,0.317312,-0.317312,0.240055,0.0514208,0.0119833
+VTI,month_01,52w_slot,cash_spot,event_yield,percent per event,92,0.0115704,0.0117134,0.0574635,0.34729,-0.282661,0.34729,0,0
+VTI,month_01,52w_slot,same_slot,event_yield,percent per event,92,-0.00217248,0.0106863,0.0636629,0.294952,-0.294952,0.240055,0.00619944,0.00778559
+VTI,month_01,52w_slot,fixed_cash,event_yield,percent per event,92,0.0294418,0.00824277,0.0535887,0.370417,-0.20172,0.370417,-0.00387483,0.0044615
+VTI,month_02,52w_slot,mean,event_yield,percent per event,92,-0.00217248,0.0106863,0.0624828,0.318446,-0.174125,0.318446,0.00266033,0.00866915
+VTI,month_02,52w_slot,last,event_yield,percent per event,92,-0.0839352,0.0156155,0.108884,0.317312,-0.317312,0.240055,0.0490619,0.0130837
+VTI,month_02,52w_slot,cash_spot,event_yield,percent per event,92,0.0156779,0.0140683,0.0598225,0.35004,-0.347213,0.35004,0,0
+VTI,month_02,52w_slot,same_slot,event_yield,percent per event,92,-0.00217248,0.0106863,0.0636629,0.294952,-0.294952,0.240055,0.00384046,0.00981867
+VTI,month_02,52w_slot,fixed_cash,event_yield,percent per event,92,0.0294418,0.00824277,0.0535887,0.370417,-0.20172,0.370417,-0.00623381,0.00623866
+VTI,month_03,52w_slot,mean,event_yield,percent per event,89,-0.00122036,0.0109725,0.0635658,0.318446,-0.174125,0.318446,-0.00346862,0.0100749
+VTI,month_03,52w_slot,last,event_yield,percent per event,89,-0.0793992,0.0165408,0.107884,0.317312,-0.317312,0.240055,0.0408497,0.0140542
+VTI,month_03,52w_slot,cash_spot,event_yield,percent per event,89,0.00970269,0.0162163,0.0670344,0.340513,-0.34044,0.340513,0,0
+VTI,month_03,52w_slot,same_slot,event_yield,percent per event,89,-0.00229905,0.0110125,0.0653732,0.294952,-0.294952,0.240055,-0.00166124,0.0101514
+VTI,month_03,52w_slot,fixed_cash,event_yield,percent per event,89,0.030878,0.00857824,0.0546712,0.370417,-0.20172,0.370417,-0.0123633,0.00817948
+VTI,month_04,52w_slot,mean,event_yield,percent per event,96,-0.000884505,0.0127344,0.0653604,0.308654,-0.208111,0.308654,-0.00194753,0.00528206
+VTI,month_04,52w_slot,last,event_yield,percent per event,96,0.0242928,0.0159999,0.0723757,0.336814,-0.294952,0.336814,0.00506771,0.0023944
+VTI,month_04,52w_slot,cash_spot,event_yield,percent per event,96,0.0141191,0.0147663,0.067308,0.335711,-0.305643,0.335711,0,0
+VTI,month_04,52w_slot,same_slot,event_yield,percent per event,96,-0.000884505,0.0127344,0.0629998,0.294952,-0.294952,0.240055,-0.0043081,0.00599126
+VTI,month_04,52w_slot,fixed_cash,event_yield,percent per event,96,0.0285153,0.0088141,0.0539542,0.359882,-0.18313,0.359882,-0.0133538,0.00648156
+VTI,month_05,52w_slot,mean,event_yield,percent per event,96,-0.000884505,0.0127344,0.0653604,0.308654,-0.208111,0.308654,0.00607476,0.00472623
+VTI,month_05,52w_slot,last,event_yield,percent per event,96,0.0242928,0.0159999,0.0723757,0.336814,-0.294952,0.336814,0.01309,0.00388853
+VTI,month_05,52w_slot,cash_spot,event_yield,percent per event,96,0.0171987,0.0125944,0.0592857,0.320495,-0.273738,0.320495,0,0
+VTI,month_05,52w_slot,same_slot,event_yield,percent per event,96,-0.000884505,0.0127344,0.0629998,0.294952,-0.294952,0.240055,0.00371419,0.0059526
+VTI,month_05,52w_slot,fixed_cash,event_yield,percent per event,96,0.0285153,0.0088141,0.0539542,0.359882,-0.18313,0.359882,-0.00533149,0.0059524
+VTI,month_06,52w_slot,mean,event_yield,percent per event,92,0.00197909,0.0130777,0.0655658,0.308654,-0.208111,0.308654,0.00754733,0.00572249
+VTI,month_06,52w_slot,last,event_yield,percent per event,92,0.034086,0.0162058,0.0760878,0.336814,-0.294952,0.336814,0.0180693,0.00526654
+VTI,month_06,52w_slot,cash_spot,event_yield,percent per event,92,0.0238489,0.0120249,0.0580184,0.33452,-0.263502,0.33452,0,0
+VTI,month_06,52w_slot,same_slot,event_yield,percent per event,92,-0.00159978,0.013498,0.0639404,0.294952,-0.294952,0.240055,0.00592197,0.00669441
+VTI,month_06,52w_slot,fixed_cash,event_yield,percent per event,92,0.0314796,0.00903683,0.0546234,0.359882,-0.18313,0.359882,-0.00339503,0.00489802
+VTI,month_07,52w_slot,mean,event_yield,percent per event,96,-0.00134645,0.0126991,0.0643262,0.300199,-0.214016,0.300199,0.00799034,0.00379566
+VTI,month_07,52w_slot,last,event_yield,percent per event,96,0.0397198,0.0116399,0.0681529,0.317001,-0.147565,0.317001,0.0118171,0.0054506
+VTI,month_07,52w_slot,cash_spot,event_yield,percent per event,96,0.0164278,0.0104796,0.0563358,0.30618,-0.203011,0.30618,0,0
+VTI,month_07,52w_slot,same_slot,event_yield,percent per event,96,-0.00134645,0.0126991,0.0628334,0.294952,-0.294952,0.240055,0.00649757,0.00510511
+VTI,month_07,52w_slot,fixed_cash,event_yield,percent per event,96,0.0296754,0.00885552,0.0510806,0.343026,-0.243618,0.343026,-0.00525517,0.00470212
+VTI,month_08,52w_slot,mean,event_yield,percent per event,96,-0.00134645,0.0126991,0.0643262,0.300199,-0.214016,0.300199,0.010752,0.00341732
+VTI,month_08,52w_slot,last,event_yield,percent per event,96,0.0397198,0.0116399,0.0681529,0.317001,-0.147565,0.317001,0.0145787,0.00579345
+VTI,month_08,52w_slot,cash_spot,event_yield,percent per event,96,0.0175288,0.0094222,0.0535742,0.30161,-0.165351,0.30161,0,0
+VTI,month_08,52w_slot,same_slot,event_yield,percent per event,96,-0.00134645,0.0126991,0.0628334,0.294952,-0.294952,0.240055,0.00925919,0.00439313
+VTI,month_08,52w_slot,fixed_cash,event_yield,percent per event,96,0.0296754,0.00885552,0.0510806,0.343026,-0.243618,0.343026,-0.00249355,0.00354718
+VTI,month_09,52w_slot,mean,event_yield,percent per event,91,0.00180642,0.0127751,0.0649606,0.300199,-0.214016,0.300199,0.00875272,0.00434071
+VTI,month_09,52w_slot,last,event_yield,percent per event,91,0.0374843,0.0109268,0.0662759,0.317001,-0.147565,0.317001,0.010068,0.00423866
+VTI,month_09,52w_slot,cash_spot,event_yield,percent per event,91,0.0257847,0.00884325,0.0562079,0.315234,-0.124793,0.315234,0,0
+VTI,month_09,52w_slot,same_slot,event_yield,percent per event,91,0.000790922,0.0129554,0.0640744,0.294952,-0.294952,0.240055,0.00786654,0.00541381
+VTI,month_09,52w_slot,fixed_cash,event_yield,percent per event,91,0.031683,0.00904897,0.0524465,0.343026,-0.243618,0.343026,-0.00376142,0.00330148
+VTI,month_10,52w_slot,mean,event_yield,percent per event,96,-0.00191229,0.0117894,0.0628195,0.299029,-0.20578,0.299029,0.00813619,0.00357043
+VTI,month_10,52w_slot,last,event_yield,percent per event,96,0.0132598,0.00885438,0.0559399,0.302245,-0.104529,0.302245,0.00125655,0.0012015
+VTI,month_10,52w_slot,cash_spot,event_yield,percent per event,96,0.0067048,0.00886932,0.0546833,0.297187,-0.241809,0.297187,0,0
+VTI,month_10,52w_slot,same_slot,event_yield,percent per event,96,-0.00191229,0.0117894,0.0627985,0.294952,-0.294952,0.240055,0.0081152,0.00451957
+VTI,month_10,52w_slot,fixed_cash,event_yield,percent per event,96,0.0304446,0.00922281,0.0513022,0.333123,-0.229745,0.333123,-0.00338108,0.00420644
+VTI,month_11,52w_slot,mean,event_yield,percent per event,96,-0.00191229,0.0117894,0.0628195,0.299029,-0.20578,0.299029,0.00537439,0.00604961
+VTI,month_11,52w_slot,last,event_yield,percent per event,96,0.0132598,0.00885438,0.0559399,0.302245,-0.104529,0.302245,-0.00150525,0.00444963
+VTI,month_11,52w_slot,cash_spot,event_yield,percent per event,96,0.0105681,0.0122164,0.0574451,0.360694,-0.360694,0.319574,0,0
+VTI,month_11,52w_slot,same_slot,event_yield,percent per event,96,-0.00191229,0.0117894,0.0627985,0.294952,-0.294952,0.240055,0.00535341,0.00675947
+VTI,month_11,52w_slot,fixed_cash,event_yield,percent per event,96,0.0304446,0.00922281,0.0513022,0.333123,-0.229745,0.333123,-0.00614288,0.00507801
+VTI,month_12,52w_slot,mean,event_yield,percent per event,86,-0.00932668,0.012055,0.0608548,0.299029,-0.20578,0.299029,0.00726465,0.00718921
+VTI,month_12,52w_slot,last,event_yield,percent per event,86,0.00446859,0.00890941,0.0520933,0.302245,-0.104529,0.302245,-0.00149682,0.00489609
+VTI,month_12,52w_slot,cash_spot,event_yield,percent per event,86,0.0118813,0.0108858,0.0535902,0.329059,-0.281361,0.329059,0,0
+VTI,month_12,52w_slot,same_slot,event_yield,percent per event,86,-0.00246246,0.0115573,0.0599895,0.294952,-0.294952,0.240055,0.00639936,0.00684602
+VTI,month_12,52w_slot,fixed_cash,event_yield,percent per event,86,0.0252974,0.00927089,0.0485803,0.333123,-0.229745,0.333123,-0.00500985,0.00356776
+XLK,annual,52w_slot,,count,events per window,21,0.142857,0.0782461,0.142857,1,0,1,0,0
+XLK,annual,52w_slot,,date,trading days,78,1,0.24507,1,6,0,6,0,0
+XLK,annual,52w_slot,cash_spot,window_yield,percent per window,21,0.0033155,0.062825,0.171209,1.05636,-1.05636,0.401096,0,0
+XLK,annual,52w_slot,cash_spot,window_ratio,realized / projected yield over the window (not an error),21,1.0243,0.0427358,,,0.455395,1.39322,,
+XLK,annual,52w_last4,,count,events per window,21,-0.142857,0.104328,0.142857,2,-2,0,0,0.0690066
+XLK,annual,52w_last4,,date,trading days,78,1,0.24507,1,6,0,6,0,0
+XLK,annual,52w_last4,cash_spot,window_yield,percent per window,21,-0.157845,0.146663,0.313524,2.33731,-2.33731,0.401096,0.142316,0.116096
+XLK,annual,1y_slot,,count,events per window,21,0.142857,0.0782461,0.142857,1,0,1,0,0
+XLK,annual,1y_slot,,date,trading days,78,-0.025641,0.234001,1.48718,5,-2,5,0.484127,0.112484
+XLK,annual,1y_slot,cash_spot,window_yield,percent per window,21,0.0033155,0.062825,0.171209,1.05636,-1.05636,0.401096,0,0
+XLK,annual,52w_slot,mean,event_yield,percent per event,78,-0.0222414,0.0234102,0.0830161,1.26554,-1.26554,0.25409,0.0189764,0.00961458
+XLK,annual,52w_slot,mean,window_yield,percent per window,21,-0.0683194,0.0786698,0.244737,1.06268,-1.06268,0.741387,0.0735288,0.0429339
+XLK,annual,52w_slot,mean,window_ratio,realized / projected yield over the window (not an error),21,0.970725,0.0556898,,,0.453916,1.66646,,
+XLK,annual,52w_slot,last,event_yield,percent per event,78,0.00441145,0.0203893,0.065519,1.26554,-1.26554,0.367002,0.00147926,0.00520528
+XLK,annual,52w_slot,last,window_yield,percent per window,21,0.0306769,0.0695032,0.195341,1.06268,-1.06268,0.513999,0.0241323,0.0325487
+XLK,annual,52w_slot,last,window_ratio,realized / projected yield over the window (not an error),21,1.08917,0.0741633,,,0.453916,2.0692,,
+XLK,annual,52w_slot,cash_spot,event_yield,percent per event,78,-0.00295508,0.0191768,0.0640398,1.25922,-1.25922,0.226032,0,0
+XLK,annual,52w_slot,same_slot,event_yield,percent per event,78,-0.0222414,0.0234102,0.0853607,1.26554,-1.26554,0.474541,0.0213209,0.0104105
+XLK,annual,52w_slot,same_slot,window_yield,percent per window,21,-0.0683194,0.0786698,0.244737,1.06268,-1.06268,0.741387,0.0735288,0.0429339
+XLK,annual,52w_slot,same_slot,window_ratio,realized / projected yield over the window (not an error),21,0.970725,0.0556898,,,0.453916,1.66646,,
+XLK,annual,52w_slot,fixed_cash,event_yield,percent per event,78,0.0198051,0.0186536,0.0600374,1.24138,-1.24138,0.202736,-0.00400239,0.00461639
+XLK,monthly,52w_slot,,count,events per window,252,0.115079,,0.202381,2,-1,2,0,
+XLK,monthly,52w_slot,,date,trading days,882,0.989796,,0.989796,6,0,6,0,
+XLK,monthly,52w_slot,cash_spot,window_yield,percent per window,252,-0.00474202,,0.222195,1.55245,-1.55245,1.08608,0,
+XLK,monthly,52w_slot,cash_spot,window_ratio,realized / projected yield over the window (not an error),251,1.02618,,,,0.304742,2.11675,,
+XLK,monthly,52w_last4,,count,events per window,252,-0.238095,,0.293651,3,-3,1,0.0912698,
+XLK,monthly,52w_last4,,date,trading days,882,0.989796,,0.989796,6,0,6,0,
+XLK,monthly,52w_last4,cash_spot,window_yield,percent per window,252,-0.252667,,0.445782,2.99694,-2.99694,1.08608,0.223588,
+XLK,monthly,1y_slot,,count,events per window,252,0.174603,,0.261905,2,-1,2,0.0595238,
+XLK,monthly,1y_slot,,date,trading days,872,-0.0194954,,1.4805,5,-2,5,0.476428,
+XLK,monthly,1y_slot,cash_spot,window_yield,percent per window,252,0.0195194,,0.238413,1.55245,-1.55245,1.08608,0.0162183,
+XLK,monthly,52w_slot,mean,event_yield,percent per event,882,-0.0221247,,0.0800103,1.26554,-1.26554,0.343272,0.0115395,
+XLK,monthly,52w_slot,mean,window_yield,percent per window,252,-0.0744977,,0.253136,1.26554,-1.26554,0.904507,0.0309415,
+XLK,monthly,52w_slot,mean,window_ratio,realized / projected yield over the window (not an error),251,0.976096,,,,0.348961,2.19693,,
+XLK,monthly,52w_slot,last,event_yield,percent per event,882,-0.0188416,,0.0824219,1.26554,-1.26554,0.505106,0.013951,
+XLK,monthly,52w_slot,last,window_yield,percent per window,252,-0.0601443,,0.273984,1.55185,-1.26554,1.55185,0.0517897,
+XLK,monthly,52w_slot,last,window_ratio,realized / projected yield over the window (not an error),251,1.19603,,,,0.236592,15.3222,,
+XLK,monthly,52w_slot,cash_spot,event_yield,percent per event,882,-0.00289233,,0.0684709,1.55245,-1.55245,0.336116,0,
+XLK,monthly,52w_slot,same_slot,event_yield,percent per event,882,-0.0229255,,0.085387,1.26554,-1.26554,0.474541,0.0169162,
+XLK,monthly,52w_slot,same_slot,window_yield,percent per window,252,-0.074612,,0.253469,1.26554,-1.26554,0.904507,0.0312748,
+XLK,monthly,52w_slot,same_slot,window_ratio,realized / projected yield over the window (not an error),251,0.976027,,,,0.348961,2.19693,,
+XLK,monthly,52w_slot,fixed_cash,event_yield,percent per event,882,0.0209262,,0.0606125,1.24138,-1.24138,0.244297,-0.0078584,
+XLK,month_01,52w_slot,mean,event_yield,percent per event,75,-0.0216745,0.0225281,0.0811796,1.26554,-1.26554,0.289327,0.0117361,0.0072619
+XLK,month_01,52w_slot,last,event_yield,percent per event,75,-0.0626195,0.0205757,0.0859575,1.26554,-1.26554,0.194286,0.0165139,0.00659743
+XLK,month_01,52w_slot,cash_spot,event_yield,percent per event,75,-0.00749392,0.0222517,0.0694436,1.4085,-1.4085,0.252252,0,0
+XLK,month_01,52w_slot,same_slot,event_yield,percent per event,75,-0.0216745,0.0225281,0.0873185,1.26554,-1.26554,0.474541,0.0178749,0.0104981
+XLK,month_01,52w_slot,fixed_cash,event_yield,percent per event,75,0.0206076,0.0194868,0.0639935,1.24138,-1.24138,0.244297,-0.00545003,0.00657806
+XLK,month_02,52w_slot,mean,event_yield,percent per event,75,-0.0216745,0.0225281,0.0811796,1.26554,-1.26554,0.289327,0.014689,0.00812953
+XLK,month_02,52w_slot,last,event_yield,percent per event,75,-0.0626195,0.0205757,0.0859575,1.26554,-1.26554,0.194286,0.0194669,0.00749047
+XLK,month_02,52w_slot,cash_spot,event_yield,percent per event,75,-0.000127651,0.0221527,0.0664906,1.42216,-1.42216,0.261898,0,0
+XLK,month_02,52w_slot,same_slot,event_yield,percent per event,75,-0.0216745,0.0225281,0.0873185,1.26554,-1.26554,0.474541,0.0208279,0.0112414
+XLK,month_02,52w_slot,fixed_cash,event_yield,percent per event,75,0.0206076,0.0194868,0.0639935,1.24138,-1.24138,0.244297,-0.00249709,0.00603459
+XLK,month_03,52w_slot,mean,event_yield,percent per event,67,-0.0252337,0.0241855,0.0768016,1.26554,-1.26554,0.289327,0.00493155,0.00811509
+XLK,month_03,52w_slot,last,event_yield,percent per event,67,-0.0364399,0.0258983,0.0863616,1.26554,-1.26554,0.251906,0.0144916,0.00783858
+XLK,month_03,52w_slot,cash_spot,event_yield,percent per event,67,-0.0114292,0.0260703,0.07187,1.46864,-1.46864,0.242278,0,0
+XLK,month_03,52w_slot,same_slot,event_yield,percent per event,67,-0.0328986,0.0237081,0.0819548,1.26554,-1.26554,0.214361,0.0100848,0.00913292
+XLK,month_03,52w_slot,fixed_cash,event_yield,percent per event,67,0.017941,0.0215101,0.064514,1.24138,-1.24138,0.234082,-0.00735602,0.00800582
+XLK,month_04,52w_slot,mean,event_yield,percent per event,76,-0.0220615,0.024325,0.0803211,1.26554,-1.26554,0.343272,0.00182535,0.00648395
+XLK,month_04,52w_slot,last,event_yield,percent per event,76,-0.00618387,0.034676,0.106405,1.26554,-1.26554,0.505106,0.0279088,0.0140174
+XLK,month_04,52w_slot,cash_spot,event_yield,percent per event,76,-0.00867595,0.0265885,0.0784957,1.55245,-1.55245,0.322287,0,0
+XLK,month_04,52w_slot,same_slot,event_yield,percent per event,76,-0.0220615,0.024325,0.0868418,1.26554,-1.26554,0.474541,0.0083461,0.00761813
+XLK,month_04,52w_slot,fixed_cash,event_yield,percent per event,76,0.0207308,0.0198325,0.0625182,1.24138,-1.24138,0.234082,-0.0159775,0.00825863
+XLK,month_05,52w_slot,mean,event_yield,percent per event,76,-0.0220615,0.024325,0.0803211,1.26554,-1.26554,0.343272,0.00654935,0.00597278
+XLK,month_05,52w_slot,last,event_yield,percent per event,76,-0.00618387,0.034676,0.106405,1.26554,-1.26554,0.505106,0.0326328,0.0134891
+XLK,month_05,52w_slot,cash_spot,event_yield,percent per event,76,-0.00205636,0.0247577,0.0737717,1.40954,-1.40954,0.336116,0,0
+XLK,month_05,52w_slot,same_slot,event_yield,percent per event,76,-0.0220615,0.024325,0.0868418,1.26554,-1.26554,0.474541,0.0130701,0.0067833
+XLK,month_05,52w_slot,fixed_cash,event_yield,percent per event,76,0.0207308,0.0198325,0.0625182,1.24138,-1.24138,0.234082,-0.0112535,0.00693711
+XLK,month_06,52w_slot,mean,event_yield,percent per event,68,-0.0249633,0.0264922,0.0882248,1.26554,-1.26554,0.343272,0.0120148,0.00572892
+XLK,month_06,52w_slot,last,event_yield,percent per event,68,-0.00877687,0.0334892,0.100399,1.26554,-1.26554,0.505106,0.024189,0.0132721
+XLK,month_06,52w_slot,cash_spot,event_yield,percent per event,68,-0.00474184,0.0262536,0.07621,1.37865,-1.37865,0.326009,0,0
+XLK,month_06,52w_slot,same_slot,event_yield,percent per event,68,-0.0308228,0.0257176,0.0872744,1.26554,-1.26554,0.474541,0.0110643,0.00697691
+XLK,month_06,52w_slot,fixed_cash,event_yield,percent per event,68,0.0195052,0.0216183,0.0642722,1.24138,-1.24138,0.224719,-0.0119378,0.00778182
+XLK,month_07,52w_slot,mean,event_yield,percent per event,77,-0.0223771,0.024239,0.0808609,1.26554,-1.26554,0.289681,0.011697,0.00588641
+XLK,month_07,52w_slot,last,event_yield,percent per event,77,-0.0131721,0.0239172,0.0766189,1.26554,-1.26554,0.38878,0.00745501,0.00702491
+XLK,month_07,52w_slot,cash_spot,event_yield,percent per event,77,0.00190425,0.0223897,0.0691639,1.28938,-1.28938,0.256975,0,0
+XLK,month_07,52w_slot,same_slot,event_yield,percent per event,77,-0.0223771,0.024239,0.0863161,1.26554,-1.26554,0.474541,0.0171522,0.00653648
+XLK,month_07,52w_slot,fixed_cash,event_yield,percent per event,77,0.0195463,0.0191795,0.0597712,1.24138,-1.24138,0.224719,-0.00939274,0.00702684
+XLK,month_08,52w_slot,mean,event_yield,percent per event,77,-0.0223771,0.024239,0.0808609,1.26554,-1.26554,0.289681,0.01403,0.0070386
+XLK,month_08,52w_slot,last,event_yield,percent per event,77,-0.0131721,0.0239172,0.0766189,1.26554,-1.26554,0.38878,0.00978796,0.0078233
+XLK,month_08,52w_slot,cash_spot,event_yield,percent per event,77,0.00188893,0.022664,0.066831,1.33303,-1.33303,0.259605,0,0
+XLK,month_08,52w_slot,same_slot,event_yield,percent per event,77,-0.0223771,0.024239,0.0863161,1.26554,-1.26554,0.474541,0.0194852,0.00744426
+XLK,month_08,52w_slot,fixed_cash,event_yield,percent per event,77,0.0195463,0.0191795,0.0597712,1.24138,-1.24138,0.224719,-0.00705979,0.00654431
+XLK,month_09,52w_slot,mean,event_yield,percent per event,70,-0.0197342,0.0255367,0.0830399,1.26554,-1.26554,0.25409,0.0113443,0.00799049
+XLK,month_09,52w_slot,last,event_yield,percent per event,70,0.00146624,0.0238035,0.0746836,1.26554,-1.26554,0.38878,0.00298805,0.00793949
+XLK,month_09,52w_slot,cash_spot,event_yield,percent per event,70,0.00473989,0.0244335,0.0716956,1.32819,-1.32819,0.249839,0,0
+XLK,month_09,52w_slot,same_slot,event_yield,percent per event,70,-0.0253069,0.0257495,0.0910218,1.26554,-1.26554,0.474541,0.0193263,0.00839539
+XLK,month_09,52w_slot,fixed_cash,event_yield,percent per event,70,0.0232632,0.0212497,0.06282,1.24138,-1.24138,0.224719,-0.00887558,0.0057984
+XLK,month_10,52w_slot,mean,event_yield,percent per event,78,-0.0222414,0.0234102,0.0830161,1.26554,-1.26554,0.25409,0.0163739,0.00863848
+XLK,month_10,52w_slot,last,event_yield,percent per event,78,0.00441145,0.0203893,0.065519,1.26554,-1.26554,0.367002,-0.00112325,0.0044856
+XLK,month_10,52w_slot,cash_spot,event_yield,percent per event,78,-0.00761357,0.0208994,0.0666423,1.38885,-1.38885,0.206039,0,0
+XLK,month_10,52w_slot,same_slot,event_yield,percent per event,78,-0.0222414,0.0234102,0.0853607,1.26554,-1.26554,0.474541,0.0187184,0.00928658
+XLK,month_10,52w_slot,fixed_cash,event_yield,percent per event,78,0.0198051,0.0186536,0.0600374,1.24138,-1.24138,0.202736,-0.0066049,0.0049501
+XLK,month_11,52w_slot,mean,event_yield,percent per event,78,-0.0222414,0.0234102,0.0830161,1.26554,-1.26554,0.25409,0.0189764,0.00961458
+XLK,month_11,52w_slot,last,event_yield,percent per event,78,0.00441145,0.0203893,0.065519,1.26554,-1.26554,0.367002,0.00147926,0.00520528
+XLK,month_11,52w_slot,cash_spot,event_yield,percent per event,78,-0.00295508,0.0191768,0.0640398,1.25922,-1.25922,0.226032,0,0
+XLK,month_11,52w_slot,same_slot,event_yield,percent per event,78,-0.0222414,0.0234102,0.0853607,1.26554,-1.26554,0.474541,0.0213209,0.0104105
+XLK,month_11,52w_slot,fixed_cash,event_yield,percent per event,78,0.0198051,0.0186536,0.0600374,1.24138,-1.24138,0.202736,-0.00400239,0.00461639
+XLK,month_12,52w_slot,mean,event_yield,percent per event,65,-0.0188339,0.0139419,0.0588075,0.205214,-0.186886,0.205214,0.0135329,0.00777674
+XLK,month_12,52w_slot,last,event_yield,percent per event,65,-0.030915,0.0123829,0.0579614,0.370388,-0.370388,0.20888,0.0126868,0.00637104
+XLK,month_12,52w_slot,cash_spot,event_yield,percent per event,65,0.00192187,0.0101042,0.0452746,0.235898,-0.184318,0.235898,0,0
+XLK,month_12,52w_slot,same_slot,event_yield,percent per event,65,-0.00966828,0.0152056,0.0708849,0.474541,-0.308814,0.474541,0.0256103,0.0117109
+XLK,month_12,52w_slot,fixed_cash,event_yield,percent per event,65,0.0301255,0.00855836,0.0414994,0.159269,-0.137373,0.159269,-0.0037752,0.00637785

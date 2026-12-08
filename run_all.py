@@ -5,7 +5,8 @@
     python run_all.py --only 00 99    just these scripts (by number prefix)
     python run_all.py --from 05       scripts 05 onward
     python run_all.py --no-tests      skip pytest
-    python run_all.py --clean         delete generated outputs first (data/raw is never touched)
+    python run_all.py --clean         delete generated outputs first (data/raw is never touched);
+                                      tests then run after the scripts, since some read their outputs
     python run_all.py --list          show the scripts that would run
 
 Each script runs in its own Python process from the repository root, so no state leaks from
@@ -85,11 +86,18 @@ def main() -> None:
     for var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         env.setdefault(var, "1")  # one-thread BLAS, as in the course kit, for repeatable sums
 
+    # Some tests read files the scripts write (outputs/tables/garch_fits.csv from 03, the frozen
+    # exercise rule from 06, hedge_choice.csv from 07). After --clean those files are gone, so the
+    # tests run last; otherwise they run first, to stop a long run early on a code error.
+    tests_last = args.clean
     timings = {}
-    if not args.no_tests:
-        timings["pytest"] = run([sys.executable, "-m", "pytest", "-q", "tests"], env)
+    pytest_cmd = [sys.executable, "-m", "pytest", "-q", "tests"]
+    if not args.no_tests and not tests_last:
+        timings["pytest"] = run(pytest_cmd, env)
     for s in scripts:
         timings[s.name] = run([sys.executable, str(s)], env)
+    if not args.no_tests and tests_last:
+        timings["pytest"] = run(pytest_cmd, env)
 
     summary = {"quick": args.quick, "seconds": {k: round(v, 1) for k, v in timings.items()},
                "total_seconds": round(sum(timings.values()), 1)}

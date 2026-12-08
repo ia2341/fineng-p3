@@ -1,0 +1,12 @@
+Input,Hedge view,Hedge,P* (SE),P* minus base (SE),Retuned minus fixed (SE),P* - P,Premium enough,E[C],SD(W)
+Base (c = 0.005; gamma = 0.2),07 hedge,Whalley-Wilmott band (k = 1),2.447 (0.007),0,,-0.593,yes,0.336,2.033
+c = 0.001 (10 bp),Fixed,Whalley-Wilmott band (k = 1),2.161 (0.006),-0.287 (0.001),,-0.879,yes,0.067,1.978
+c = 0.001 (10 bp),Retuned,Whalley-Wilmott band (k = 1),2.140 (0.006),-0.307 (0.002),-0.020 (0.002),-0.900,yes,0.084,1.887
+c = 0.0025 (25 bp),Fixed,Whalley-Wilmott band (k = 1),2.267 (0.007),-0.180 (0.000),,-0.773,yes,0.168,1.996
+c = 0.0025 (25 bp),Retuned,Whalley-Wilmott band (k = 1),2.263 (0.006),-0.184 (0.001),-0.004 (0.001),-0.777,yes,0.185,1.946
+c = 0.01 (100 bp),Fixed,Whalley-Wilmott band (k = 1),2.816 (0.007),+0.369 (0.001),,-0.224,yes,0.673,2.124
+c = 0.01 (100 bp),Retuned,Whalley-Wilmott band (k = 1),2.794 (0.008),+0.347 (0.002),-0.022 (0.001),-0.246,yes,0.607,2.220
+gamma = 0.1,Fixed,Whalley-Wilmott band (k = 1),2.241 (0.006),-0.207 (0.002),,-0.799,yes,0.336,2.033
+gamma = 0.1,Retuned,Whalley-Wilmott band (k = 1),2.227 (0.006),-0.220 (0.002),-0.014 (0.001),-0.813,yes,0.303,2.117
+gamma = 0.4,Fixed,Whalley-Wilmott band (k = 1),2.861 (0.010),+0.413 (0.003),,-0.179,yes,0.336,2.033
+gamma = 0.4,Retuned,Whalley-Wilmott band (k = 1),2.848 (0.009),+0.401 (0.003),-0.012 (0.001),-0.192,yes,0.371,1.977

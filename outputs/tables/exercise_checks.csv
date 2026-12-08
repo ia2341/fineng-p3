@@ -1,0 +1,25 @@
+fund,check,value,bound,result,criterion,note
+VTI,cv_lattice_rule_vs_lattice,0.011868606682841731,0.026023872202025726,pass,constant volatility: Monte Carlo value of the lattice's rule within z_max SE plus grid error of the lattice's American value,"MC 1.5673 (SE 0.0087), reference 1.5554, grid error 2.2e-05, z 1.37"
+VTI,cv_lsmc_vs_lattice,0.006733938203321355,0.02554079651889823,pass,constant volatility: LSMC value on fresh paths within z_max SE plus grid error of the lattice's American value (T7 done criterion),"MC 1.5622 (SE 0.0085), reference 1.5554, grid error 2.2e-05, z 0.79"
+VTI,cv_european_vs_lattice,0.015360186908476292,0.028746162555700002,pass,constant volatility: European Monte Carlo value within z_max SE plus grid error of the lattice's European value,"MC 1.5240 (SE 0.0096), reference 1.5086, grid error 2.1e-05, z 1.60"
+VTI,cv_lsmc_not_above_exact,-2.67349449920283,3.0,pass,"constant volatility: LSMC minus the exact rule, paired z <= z_max (no feasible rule beats the optimal one beyond noise)",-0.0051 (SE 0.0019)
+VTI,test_lsmc_not_below_european,11.029642571354557,-3.0,pass,"GJR-GARCH-t test paths: frozen rule minus European exercise, paired z >= -z_max",+0.0723 (SE 0.0066)
+VTI,frozen_file_same_decisions,1.0,1.0,pass,the rule loaded from outputs/cache gives the same tau and exercise flags on the test paths as the rule in memory,
+VTI,in_sample_minus_out_of_sample,0.023372733659190903,,reported,reported: the fitting paths' value minus the selection paths' value (the lecture expects it positive; the two sets differ by sampling error too),
+VTI,selection_z,8.048541655697111,,reported,reported: paired z of x3_sigma over x3 on the selection paths,
+GLD,cv_lattice_rule_vs_lattice,-0.005575093377927942,0.03553315616855236,pass,constant volatility: Monte Carlo value of the lattice's rule within z_max SE plus grid error of the lattice's American value,"MC 2.4258 (SE 0.0118), reference 2.4314, grid error 3.2e-05, z -0.47"
+GLD,cv_lsmc_vs_lattice,-0.014195824457996498,0.03459523616601069,pass,constant volatility: LSMC value on fresh paths within z_max SE plus grid error of the lattice's American value (T7 done criterion),"MC 2.4172 (SE 0.0115), reference 2.4314, grid error 3.2e-05, z -1.23"
+GLD,cv_european_vs_lattice,-0.011061870125695705,0.039522479905415575,pass,constant volatility: European Monte Carlo value within z_max SE plus grid error of the lattice's European value,"MC 2.3435 (SE 0.0132), reference 2.3546, grid error 2.9e-05, z -0.84"
+GLD,cv_lsmc_not_above_exact,-2.9448567344224377,3.0,pass,"constant volatility: LSMC minus the exact rule, paired z <= z_max (no feasible rule beats the optimal one beyond noise)",-0.0086 (SE 0.0029)
+GLD,test_lsmc_not_below_european,9.125924185919505,-3.0,pass,"GJR-GARCH-t test paths: frozen rule minus European exercise, paired z >= -z_max",+0.0477 (SE 0.0052)
+GLD,frozen_file_same_decisions,1.0,1.0,pass,the rule loaded from outputs/cache gives the same tau and exercise flags on the test paths as the rule in memory,
+GLD,in_sample_minus_out_of_sample,-0.0012013219450499601,,reported,reported: the fitting paths' value minus the selection paths' value (the lecture expects it positive; the two sets differ by sampling error too),
+GLD,selection_z,8.024701178800443,,reported,reported: paired z of x3_sigma over x3 on the selection paths,
+XLK,cv_lattice_rule_vs_lattice,-0.010107096844245156,0.06876040632473165,pass,constant volatility: Monte Carlo value of the lattice's rule within z_max SE plus grid error of the lattice's American value,"MC 5.7042 (SE 0.0229), reference 5.7143, grid error 2.4e-05, z -0.44"
+XLK,cv_lsmc_vs_lattice,-0.025590194038906944,0.06726252467999758,pass,constant volatility: LSMC value on fresh paths within z_max SE plus grid error of the lattice's American value (T7 done criterion),"MC 5.6887 (SE 0.0224), reference 5.7143, grid error 2.4e-05, z -1.14"
+XLK,cv_european_vs_lattice,-0.008178285318738432,0.07490466401176968,pass,constant volatility: European Monte Carlo value within z_max SE plus grid error of the lattice's European value,"MC 5.5902 (SE 0.0250), reference 5.5984, grid error 2.5e-05, z -0.33"
+XLK,cv_lsmc_not_above_exact,-3.1543983752897957,3.0,pass,"constant volatility: LSMC minus the exact rule, paired z <= z_max (no feasible rule beats the optimal one beyond noise)",-0.0155 (SE 0.0049)
+XLK,test_lsmc_not_below_european,10.980452623985313,-3.0,pass,"GJR-GARCH-t test paths: frozen rule minus European exercise, paired z >= -z_max",+0.1321 (SE 0.0120)
+XLK,frozen_file_same_decisions,1.0,1.0,pass,the rule loaded from outputs/cache gives the same tau and exercise flags on the test paths as the rule in memory,
+XLK,in_sample_minus_out_of_sample,-0.060356049198188266,,reported,reported: the fitting paths' value minus the selection paths' value (the lecture expects it positive; the two sets differ by sampling error too),
+XLK,selection_z,11.9376731071882,,reported,reported: paired z of x3_sigma over x3 on the selection paths,

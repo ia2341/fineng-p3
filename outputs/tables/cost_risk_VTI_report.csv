@@ -1,0 +1,12 @@
+Input,Hedge view,Hedge,P* (SE),P* minus base (SE),Retuned minus fixed (SE),P* - P,Premium enough,E[C],SD(W)
+Base (c = 0.005; gamma = 0.2),07 hedge,Scaled delta in a band (k = 1.15; w = 0.1),2.472 (0.008),0,,-0.728,yes,0.366,2.086
+c = 0.001 (10 bp),Fixed,Scaled delta in a band (k = 1.15; w = 0.1),2.148 (0.007),-0.323 (0.001),,-1.052,yes,0.073,1.999
+c = 0.001 (10 bp),Retuned,Scaled delta in a band (k = 1.2; w = 0.065),2.110 (0.007),-0.362 (0.003),-0.039 (0.002),-1.090,yes,0.099,1.834
+c = 0.0025 (25 bp),Fixed,Scaled delta in a band (k = 1.15; w = 0.1),2.268 (0.008),-0.204 (0.000),,-0.932,yes,0.183,2.028
+c = 0.0025 (25 bp),Retuned,Scaled delta in a band (k = 1.15; w = 0.08),2.256 (0.007),-0.216 (0.001),-0.012 (0.001),-0.944,yes,0.208,1.937
+c = 0.01 (100 bp),Fixed,Scaled delta in a band (k = 1.15; w = 0.1),2.895 (0.008),+0.423 (0.001),,-0.305,yes,0.733,2.232
+c = 0.01 (100 bp),Retuned,Scaled delta in a band (k = 1.05; w = 0.1),2.877 (0.010),+0.405 (0.003),-0.018 (0.003),-0.323,yes,0.634,2.398
+gamma = 0.1,Fixed,Scaled delta in a band (k = 1.15; w = 0.1),2.254 (0.006),-0.218 (0.002),,-0.946,yes,0.366,2.086
+gamma = 0.1,Retuned,Scaled delta in a band (k = 1.05; w = 0.1),2.246 (0.007),-0.226 (0.002),-0.009 (0.002),-0.954,yes,0.317,2.262
+gamma = 0.4,Fixed,Scaled delta in a band (k = 1.15; w = 0.1),2.907 (0.011),+0.435 (0.004),,-0.293,yes,0.366,2.086
+gamma = 0.4,Retuned,Scaled delta in a band (k = 1.15; w = 0.08),2.883 (0.011),+0.411 (0.004),-0.024 (0.002),-0.317,yes,0.415,1.997

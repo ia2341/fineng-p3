@@ -1,0 +1,8 @@
+name,file,source,retrieved,sha256_ok,rows_in_file,first_date,last_date_in_file,rows_used,last_date_used,rows_after_cutoff_dropped
+VTI_prices,VTI.csv,"Yahoo Finance, VTI historical data, daily, CSV download",2026-12-05,True,6406,2001-06-15,2026-12-04,6396,2026-11-19,10
+GLD_prices,GLD.csv,"Yahoo Finance, GLD historical data, daily, CSV download",2026-12-05,True,5546,2004-11-18,2026-12-04,5536,2026-11-19,10
+XLK_prices,XLK.csv,"Yahoo Finance, XLK historical data, daily, CSV download",2026-12-05,True,7031,1998-12-22,2026-12-04,7021,2026-11-19,10
+DTB3,DTB3.csv,"FRED, Federal Reserve Bank of St. Louis, series DTB3: 3-Month Treasury Bill Secondary Market Rate, Discount Basis, percent, daily",2026-11-28,True,19018,1954-01-04,2026-11-25,19014,2026-11-19,4
+VTI_dividends,VTI dividends.csv,"Yahoo Finance, VTI historical data, Dividends only, CSV download",2026-12-05,True,102,2001-06-25,2026-09-28,102,2026-09-28,0
+XLK_dividends,XLK dividends.csv,"Yahoo Finance, XLK historical data, Dividends only, CSV download",2026-12-05,True,85,1999-12-17,2026-09-21,85,2026-09-21,0
+second_source_closes,second_source_closes.csv,"FinancialContent historical quotes and StockAnalysis price history, closes transcribed by row",2026-12-05,True,19,2025-10-10,2026-11-19,19,2026-11-19,0

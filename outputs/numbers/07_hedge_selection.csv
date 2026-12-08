@@ -1,0 +1,78 @@
+key,value,se,unit,fmt,description,script,source_file
+VTI.hedged.E_C,0.36626409409631466,0.0007442317684809493,USD,.3f,"VTI: E[C], undiscounted sum of trading costs, chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.hedged.E_C_disc,0.3600261859703979,0.0007255983217411338,USD,.3f,"VTI: E[discounted trading costs], chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.hedged.SD_W,2.085762754156402,0.009235524842712943,USD,.3f,"VTI: SD(W), chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.hedged.E_W,1.1631297707985429,0.004663907303230897,USD,.3f,"VTI: E[W], chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.hedged.L,-0.728089144135933,0.007872150864984225,USD,.3f,"VTI: L = P* - P, chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.hedged.Pstar,2.471910855864067,0.007872150864984225,USD,.3f,"VTI: required premium P*, chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.hedged.Pstar_payoff,1.696864721234832,0.012878898993931437,USD,.3f,"VTI: P* split: expected discounted payout, chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.hedged.Pstar_costs,0.3600261859703979,,USD,.3f,"VTI: P* split: expected discounted trading costs, chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.hedged.Pstar_risk,0.43504062666260995,,USD,.3f,"VTI: P* split: (gamma/2) Var(W), chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.hedged.E_gains_disc,0.02002067800379754,0.01138737278442786,USD,.3f,"VTI: mean discounted hedging gains (zero under the drift condition), chosen hedge (scaled_target k=1.15 w=0.1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.unhedged.E_C,0.0,0.0,USD,.3f,"VTI: E[C], unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.unhedged.SD_W,5.759618725156865,0.03646787518303107,USD,.3f,"VTI: SD(W), unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.unhedged.E_W,1.5031352787651642,0.012878898993931428,USD,.3f,"VTI: E[W], unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.unhedged.L,1.8141855071525956,0.05328247022432827,USD,.3f,"VTI: L = P* - P, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.unhedged.Pstar,5.014185507152596,0.05328247022432827,USD,.3f,"VTI: P*, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.select.dL_runner_up,0.04511459980192589,0.0033740601536327505,USD,.3f,"VTI: L of the runner-up (fixed_band w=0.08 vol=garch_avg) minus L of the chosen hedge, test paths, paired SE",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.select.dL_unhedged,2.542274651288529,0.049265840509383804,USD,.3f,"VTI: L unhedged minus L of the chosen hedge, test paths, paired SE",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.select.dL_daily_delta,1.137204161010717,0.005030802162153597,USD,.3f,"VTI: L of daily delta (current sigma) minus L of the chosen hedge, test paths, paired SE",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.select.E_C_daily_delta,1.46349647693259,0.0022019072195809206,USD,.3f,"VTI: E[C] of daily delta (current sigma), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.select.sd_cut_pct,63.78644396987241,,percent,.1f,"VTI: share of the unhedged SD(W) the chosen hedge removes, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+VTI.select.train_dL_vs_lowest,0.0,0.0,USD,.3f,"VTI: training paths: L of the chosen hedge minus the lowest L (scaled_target k=1.15 w=0.1 vol=garch_avg), paired SE",07_hedge_selection,outputs/tables/hedge_train_grid.csv
+VTI.select.n_tuned,2.0,,,.0f,VTI: tuned parameters in the chosen hedge,07_hedge_selection,outputs/tables/hedge_choice.csv
+VTI.select.k,1.15,,,.3g,VTI: chosen hedge's multiplier k,07_hedge_selection,outputs/tables/hedge_choice.csv
+VTI.select.w,0.1,,,.3g,VTI: chosen hedge's band half-width w (units of I),07_hedge_selection,outputs/tables/hedge_choice.csv
+VTI.select.clamp_pct,0.001962089874682624,,percent,.3f,"VTI: share of live test states whose volatility the lattice table clamps, at the chosen input",07_hedge_selection,outputs/tables/hedge_clamp.csv
+GLD.hedged.E_C,0.33627889259534893,0.0005493324808226501,USD,.3f,"GLD: E[C], undiscounted sum of trading costs, chosen hedge (whalley_wilmott k=1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.hedged.E_C_disc,0.3306653113428279,0.0005332881038940439,USD,.3f,"GLD: E[discounted trading costs], chosen hedge (whalley_wilmott k=1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.hedged.SD_W,2.032844336932154,0.007950063223022273,USD,.3f,"GLD: SD(W), chosen hedge (whalley_wilmott k=1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.hedged.E_W,1.005978067698917,0.004545578125055783,USD,.3f,"GLD: E[W], chosen hedge (whalley_wilmott k=1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.hedged.L,-0.5927324578792039,0.006765234687761448,USD,.3f,"GLD: L = P* - P, chosen hedge (whalley_wilmott k=1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.hedged.Pstar,2.4472675421207963,0.006765234687761448,USD,.3f,"GLD: required premium P*, chosen hedge (whalley_wilmott k=1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.hedged.Pstar_payoff,1.7100382928610145,0.010082800936222536,USD,.3f,"GLD: P* split: expected discounted payout, chosen hedge (whalley_wilmott k=1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.hedged.Pstar_costs,0.3306653113428279,,USD,.3f,"GLD: P* split: expected discounted trading costs, chosen hedge (whalley_wilmott k=1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.hedged.Pstar_risk,0.41324560981971303,,USD,.3f,"GLD: P* split: (gamma/2) Var(W), chosen hedge (whalley_wilmott k=1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.hedged.E_gains_disc,0.006681671902780966,0.009510369739140703,USD,.3f,"GLD: mean discounted hedging gains (zero under the drift condition), chosen hedge (whalley_wilmott k=1 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.unhedged.E_C,0.0,0.0,USD,.3f,"GLD: E[C], unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.unhedged.SD_W,4.50916565939842,0.019617516750714274,USD,.3f,"GLD: SD(W), unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.unhedged.E_W,1.3299617071389773,0.01008280093622253,USD,.3f,"GLD: E[W], unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.unhedged.L,0.7032957872508214,0.026725857341914946,USD,.3f,"GLD: L = P* - P, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.unhedged.Pstar,3.7432957872508217,0.026725857341914946,USD,.3f,"GLD: P*, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.select.dL_runner_up,-0.009454899013444651,0.002889115825128509,USD,.3f,"GLD: L of the runner-up (scaled_target k=0.85 w=0.08 vol=garch_avg) minus L of the chosen hedge, test paths, paired SE",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.select.dL_unhedged,1.2960282451300253,0.024434911321712757,USD,.3f,"GLD: L unhedged minus L of the chosen hedge, test paths, paired SE",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.select.dL_daily_delta,0.8799108001745122,0.0035840581694752097,USD,.3f,"GLD: L of daily delta (current sigma) minus L of the chosen hedge, test paths, paired SE",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.select.E_C_daily_delta,1.2893303482744947,0.002208197272160201,USD,.3f,"GLD: E[C] of daily delta (current sigma), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.select.sd_cut_pct,54.9175060203186,,percent,.1f,"GLD: share of the unhedged SD(W) the chosen hedge removes, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+GLD.select.train_dL_vs_lowest,0.007118047262154814,0.005539366125908754,USD,.3f,"GLD: training paths: L of the chosen hedge minus the lowest L (scaled_target k=0.85 w=0.08 vol=garch_avg), paired SE",07_hedge_selection,outputs/tables/hedge_train_grid.csv
+GLD.select.n_tuned,1.0,,,.0f,GLD: tuned parameters in the chosen hedge,07_hedge_selection,outputs/tables/hedge_choice.csv
+GLD.select.k,1.0,,,.3g,GLD: chosen hedge's multiplier k,07_hedge_selection,outputs/tables/hedge_choice.csv
+GLD.select.clamp_pct,2.5288446341077917e-05,,percent,.3f,"GLD: share of live test states whose volatility the lattice table clamps, at the chosen input",07_hedge_selection,outputs/tables/hedge_clamp.csv
+XLK.hedged.E_C,0.5620088739373286,0.0006897421556600122,USD,.3f,"XLK: E[C], undiscounted sum of trading costs, chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.hedged.E_C_disc,0.5546047826447417,0.0006687526968591399,USD,.3f,"XLK: E[discounted trading costs], chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.hedged.SD_W,3.63141147567393,0.010416920082617631,USD,.3f,"XLK: SD(W), chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.hedged.E_W,1.2364929570431582,0.008120082913879731,USD,.3f,"XLK: E[W], chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.hedged.L,0.08222197352247274,0.013940645454081652,USD,.3f,"XLK: L = P* - P, chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.hedged.Pstar,6.512221973522473,0.013940645454081652,USD,.3f,"XLK: required premium P*, chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.hedged.Pstar_payoff,4.626725381768989,0.024856892976842567,USD,.3f,"XLK: P* split: expected discounted payout, chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.hedged.Pstar_costs,0.5546047826447417,,USD,.3f,"XLK: P* split: expected discounted trading costs, chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.hedged.Pstar_risk,1.318714930565631,,USD,.3f,"XLK: P* split: (gamma/2) Var(W), chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.hedged.E_gains_disc,-0.012176878543080381,0.022858645113851907,USD,.3f,"XLK: mean discounted hedging gains (zero under the drift condition), chosen hedge (scaled_target k=1.1 w=0.08 vol=garch_avg), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.unhedged.E_C,0.0,0.0,USD,.3f,"XLK: E[C], unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.unhedged.SD_W,11.116340481131411,0.043008653697195025,USD,.3f,"XLK: SD(W), unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.unhedged.E_W,1.8032746182310047,0.024856892976842553,USD,.3f,"XLK: E[W], unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.unhedged.L,10.554027951013088,0.11766787124372209,USD,.3f,"XLK: L = P* - P, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.unhedged.Pstar,16.98402795101309,0.11766787124372209,USD,.3f,"XLK: P*, unhedged book, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.select.dL_runner_up,0.08546554704952669,0.0043990795764306135,USD,.3f,"XLK: L of the runner-up (fixed_band w=0.05 vol=garch_avg) minus L of the chosen hedge, test paths, paired SE",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.select.dL_unhedged,10.471805977490616,0.11056792321199105,USD,.3f,"XLK: L unhedged minus L of the chosen hedge, test paths, paired SE",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.select.dL_daily_delta,0.8778389049092008,0.006053195599349066,USD,.3f,"XLK: L of daily delta (current sigma) minus L of the chosen hedge, test paths, paired SE",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.select.E_C_daily_delta,1.4908758542758715,0.0021888025332603687,USD,.3f,"XLK: E[C] of daily delta (current sigma), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.select.sd_cut_pct,67.332671378339,,percent,.1f,"XLK: share of the unhedged SD(W) the chosen hedge removes, test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
+XLK.select.train_dL_vs_lowest,0.0,0.0,USD,.3f,"XLK: training paths: L of the chosen hedge minus the lowest L (scaled_target k=1.1 w=0.08 vol=garch_avg), paired SE",07_hedge_selection,outputs/tables/hedge_train_grid.csv
+XLK.select.n_tuned,2.0,,,.0f,XLK: tuned parameters in the chosen hedge,07_hedge_selection,outputs/tables/hedge_choice.csv
+XLK.select.k,1.1,,,.3g,XLK: chosen hedge's multiplier k,07_hedge_selection,outputs/tables/hedge_choice.csv
+XLK.select.w,0.08,,,.3g,XLK: chosen hedge's band half-width w (units of I),07_hedge_selection,outputs/tables/hedge_choice.csv
+XLK.select.clamp_pct,0.03515382930111734,,percent,.3f,"XLK: share of live test states whose volatility the lattice table clamps, at the chosen input",07_hedge_selection,outputs/tables/hedge_clamp.csv
+hedge.n_paths_train,50000.0,,paths,.0f,training paths per fund on which each hedge is tuned and chosen,07_hedge_selection,outputs/tables/hedge_train_grid.csv
+hedge.n_paths_test,200000.0,,paths,.0f,test paths per fund behind every reported hedge number,07_hedge_selection,outputs/tables/hedge_candidates.csv
+hedge.n_candidates,159.0,,candidates,.0f,"candidate hedges scored on the training paths, per fund",07_hedge_selection,outputs/tables/hedge_train_grid.csv

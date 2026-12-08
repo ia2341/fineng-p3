@@ -1,0 +1,176 @@
+{
+  "script": "02_lattice_grid",
+  "description": "Lattice value, delta and gamma table of the knock-out put",
+  "status": "ok",
+  "quick_mode": false,
+  "started": "2026-12-08T14:39:26.761688-05:00",
+  "seconds": 33.05,
+  "command": "02_lattice_grid.py",
+  "git": {
+    "commit": "7cebf2c",
+    "uncommitted_changes": true
+  },
+  "config_sha256": "13f3d49e40397ff4b049fa619aba4b925aa6c548d630dd3f3116ed6d2677c791",
+  "versions": {
+    "python": "3.12.4",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.0.3",
+    "matplotlib": "3.10.9"
+  },
+  "inputs": [
+    {
+      "file": "data/raw/VTI.csv",
+      "sha256": "9b55d558cc43f0fe54cbcd4458623e8a44877cd39ecb1047caa8272f7c501a8d",
+      "first_date": "2001-06-15",
+      "last_date": "2026-11-19",
+      "rows": 6396,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/VTI dividends.csv",
+      "sha256": "8accbd67b65c5101219d5c4d97a2c1ac642f6cafcec6b260be80a1ee031dd070",
+      "first_date": "2001-06-25",
+      "last_date": "2026-09-28",
+      "rows": 102,
+      "note": "0 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/GLD.csv",
+      "sha256": "abb5aec208e5a95e5f4f945ae3f5f1787ff998fd69bb96bf47ff300996ee1758",
+      "first_date": "2004-11-18",
+      "last_date": "2026-11-19",
+      "rows": 5536,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/XLK.csv",
+      "sha256": "31ac3e2d65a933940a4cc4668a3a721fd6c61dfe1c1669af975a1e5327931a8b",
+      "first_date": "1998-12-22",
+      "last_date": "2026-11-19",
+      "rows": 7021,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/XLK dividends.csv",
+      "sha256": "a7d9df860534cea08b2725bad6b1834af150f4865b3bba990cee35b527fd5a68",
+      "first_date": "1999-12-17",
+      "last_date": "2026-09-21",
+      "rows": 85,
+      "note": "0 rows after 2026-11-19 dropped"
+    }
+  ],
+  "params": {
+    "sigma_grid": [
+      0.0035,
+      0.0038719382412211144,
+      0.00428340164109441,
+      0.004738590461903635,
+      0.005242151319694372,
+      0.005799224617426384,
+      0.0064154970187554556,
+      0.007097259498102655,
+      0.007851471559592402,
+      0.008685832280413084,
+      0.009608858903818338,
+      0.010629973784054916,
+      0.011759600570760037,
+      0.013009270614688965,
+      0.014391740680973798,
+      0.015921123171542866,
+      0.017613030186025242,
+      0.019484732891729414,
+      0.0215553378295617,
+      0.02384598195563429,
+      0.026380048409568282,
+      0.02918340521207761,
+      0.03228466932848423,
+      0.03571549879375325,
+      0.03951091588109135,
+      0.04370966461304804,
+      0.048354606264631395,
+      0.05349315689577606,
+      0.05917777137954178,
+      0.06546647886705372,
+      0.07242347515526829,
+      0.08011977800451728,
+      0.08863395209538186,
+      0.09805291102533402,
+      0.10847280453201202,
+      0.12
+    ],
+    "sigma_min": 0.0035,
+    "sigma_max": 0.12,
+    "n_sigma": 36,
+    "spacing": "log",
+    "base_sigma": 0.01,
+    "n_I": 600,
+    "I_lo_frac": 0.05,
+    "nodes_per_sd": 8,
+    "width_sd": 8.0,
+    "N": 251,
+    "u_N": 1.0,
+    "q_sched_VTI": {
+      "closes": [
+        21,
+        86,
+        148,
+        212
+      ],
+      "q": [
+        0.002801424445374144,
+        0.002801424445374144,
+        0.002801424445374144,
+        0.002801424445374144
+      ]
+    },
+    "q_sched_GLD": {
+      "closes": [],
+      "q": []
+    },
+    "q_sched_XLK": {
+      "closes": [
+        21,
+        82,
+        144,
+        207
+      ],
+      "q": [
+        0.001300640969560757,
+        0.001300640969560757,
+        0.001300640969560757,
+        0.001300640969560757
+      ]
+    },
+    "build_seconds": {
+      "VTI": 5.31,
+      "GLD": 5.36,
+      "XLK": 5.34
+    },
+    "cache_mb": {
+      "VTI": 63.3,
+      "GLD": 63.3,
+      "XLK": 63.3
+    }
+  },
+  "seeds": [],
+  "outputs": [
+    "outputs/cache/02_lattice_grid_VTI.npz",
+    "outputs/cache/02_lattice_grid_GLD.npz",
+    "outputs/cache/02_lattice_grid_XLK.npz",
+    "outputs/tables/02_lattice_grid_values.csv",
+    "outputs/tables/02_lattice_grid_build.csv",
+    "outputs/numbers/02_lattice_grid.csv"
+  ],
+  "numbers": [
+    "lattice.sigma_min_ann",
+    "lattice.sigma_max_ann",
+    "lattice.n_sigma",
+    "lattice.sigma_step_pct",
+    "lattice.n_I",
+    "lattice.I_lo"
+  ],
+  "notes": [
+    "Distribution schedule: src.distributions.q_schedule(fund, contract_calendar()), as of 19 Nov 2026 (T10); all zeros for GLD."
+  ]
+}

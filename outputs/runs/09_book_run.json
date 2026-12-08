@@ -1,0 +1,326 @@
+{
+  "script": "09_book",
+  "description": "Book of three (T16): joint innovation model and joint-path check",
+  "status": "ok",
+  "quick_mode": false,
+  "started": "2026-12-08T15:29:15.998343-05:00",
+  "seconds": 396.87,
+  "command": "09_book.py",
+  "git": {
+    "commit": "7cebf2c",
+    "uncommitted_changes": true
+  },
+  "config_sha256": "13f3d49e40397ff4b049fa619aba4b925aa6c548d630dd3f3116ed6d2677c791",
+  "versions": {
+    "python": "3.12.4",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.0.3",
+    "matplotlib": "3.10.9"
+  },
+  "inputs": [
+    {
+      "file": "data/raw/VTI.csv",
+      "sha256": "9b55d558cc43f0fe54cbcd4458623e8a44877cd39ecb1047caa8272f7c501a8d",
+      "first_date": "2001-06-15",
+      "last_date": "2026-11-19",
+      "rows": 6396,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/VTI dividends.csv",
+      "sha256": "8accbd67b65c5101219d5c4d97a2c1ac642f6cafcec6b260be80a1ee031dd070",
+      "first_date": "2001-06-25",
+      "last_date": "2026-09-28",
+      "rows": 102,
+      "note": "0 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/GLD.csv",
+      "sha256": "abb5aec208e5a95e5f4f945ae3f5f1787ff998fd69bb96bf47ff300996ee1758",
+      "first_date": "2004-11-18",
+      "last_date": "2026-11-19",
+      "rows": 5536,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/XLK.csv",
+      "sha256": "31ac3e2d65a933940a4cc4668a3a721fd6c61dfe1c1669af975a1e5327931a8b",
+      "first_date": "1998-12-22",
+      "last_date": "2026-11-19",
+      "rows": 7021,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/XLK dividends.csv",
+      "sha256": "a7d9df860534cea08b2725bad6b1834af150f4865b3bba990cee35b527fd5a68",
+      "first_date": "1999-12-17",
+      "last_date": "2026-09-21",
+      "rows": 85,
+      "note": "0 rows after 2026-11-19 dropped"
+    }
+  ],
+  "params": {
+    "joint_model": "gauss_copula_t",
+    "corr_estimator": "normal_scores",
+    "corr_window": "full",
+    "recent_years": 5,
+    "tail_levels": [
+      0.01,
+      0.05
+    ],
+    "corr_n_boot": 1000,
+    "corr_block_days": 63,
+    "common_first": "2004-11-19",
+    "common_last": "2026-11-19",
+    "common_days": 5535,
+    "fit_windows": {
+      "VTI": [
+        "2001-06-18",
+        "2026-11-19",
+        6395
+      ],
+      "GLD": [
+        "2004-11-19",
+        "2026-11-19",
+        5535
+      ],
+      "XLK": [
+        "1998-12-23",
+        "2026-11-19",
+        7020
+      ]
+    },
+    "check_paths": 20000,
+    "sim_bad": {
+      "gauss_copula_t": {
+        "n_bad": {
+          "VTI": 2,
+          "GLD": 0,
+          "XLK": 9
+        },
+        "redrawn": 10
+      },
+      "common_date_bootstrap": {
+        "n_bad": {
+          "VTI": 13,
+          "GLD": 0,
+          "XLK": 77
+        },
+        "redrawn": 84
+      },
+      "empirical_copula_t": {
+        "n_bad": {
+          "VTI": 0,
+          "GLD": 0,
+          "XLK": 7
+        },
+        "redrawn": 7
+      },
+      "t_copula_t": {
+        "n_bad": {
+          "VTI": 0,
+          "GLD": 0,
+          "XLK": 5
+        },
+        "redrawn": 5
+      }
+    },
+    "book_hedge": {
+      "n_paths": 200000,
+      "n_train": 50000,
+      "batch_paths": 10000,
+      "hedge_scales": [
+        0.25,
+        0.35,
+        0.5,
+        0.7,
+        1.0,
+        1.4,
+        2.0,
+        2.8,
+        4.0
+      ],
+      "hedge_two_scale_factors": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "hedge_lams": [
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        0.9,
+        1.0
+      ],
+      "simpler_within_se": 2.0,
+      "sensitivity_models": [
+        "gauss_copula_t",
+        "common_date_bootstrap"
+      ],
+      "copula_candidates": [
+        "gauss_copula_t",
+        "t_copula_t"
+      ],
+      "hedge_joint_model": "t_copula_t"
+    },
+    "book_n_test": 200000,
+    "book_n_train": 50000,
+    "VTI_chosen_hedge": "scaled_target k=1.15 w=0.1 vol=garch_avg",
+    "GLD_chosen_hedge": "whalley_wilmott k=1 vol=garch_avg",
+    "XLK_chosen_hedge": "scaled_target k=1.1 w=0.08 vol=garch_avg",
+    "train1_redrawn_vectors": 22,
+    "train1_seconds": 86.3,
+    "train2_redrawn_vectors": 22,
+    "train2_seconds": 41.3,
+    "test_t_copula_t_redrawn_vectors": 76,
+    "test_t_copula_t_seconds": 69.1,
+    "test_gauss_copula_t_redrawn_vectors": 73,
+    "test_gauss_copula_t_seconds": 73.0,
+    "test_common_date_bootstrap_redrawn_vectors": 721,
+    "test_common_date_bootstrap_seconds": 68.0,
+    "hedge_stage_seconds": 368.8
+  },
+  "seeds": [
+    {
+      "purpose": "bootstrap",
+      "seed": 45600404,
+      "fund": null,
+      "n_paths": 1000
+    },
+    {
+      "purpose": "book",
+      "seed": 45600606,
+      "fund": null,
+      "n_paths": 20000
+    },
+    {
+      "purpose": "bootstrap",
+      "seed": 45600404,
+      "fund": null,
+      "n_paths": 200
+    },
+    {
+      "purpose": "book",
+      "seed": 45600606,
+      "fund": null,
+      "n_paths": 50000
+    },
+    {
+      "purpose": "book",
+      "seed": 45600606,
+      "fund": null,
+      "n_paths": 200000
+    }
+  ],
+  "outputs": [
+    "outputs/tables/book_joint_model.csv",
+    "outputs/tables/book_corr_by_year.csv",
+    "outputs/tables/book_joint_sim_check.csv",
+    "outputs/tables/book_copula_choice.csv",
+    "outputs/tables/book_hedge_train.csv",
+    "outputs/tables/book_results.csv",
+    "outputs/tables/book_report.csv",
+    "outputs/tables/book_stress.csv",
+    "outputs/tables/book_stress_report.csv",
+    "outputs/tables/book_checks.csv",
+    "outputs/numbers/09_book.csv"
+  ],
+  "numbers": [
+    "book.joint.n_days",
+    "book.joint.first_year",
+    "book.corr.VTI_GLD",
+    "book.corr_recent.VTI_GLD",
+    "book.coexceed.VTI_GLD.lower1_ratio",
+    "book.coexceed.VTI_GLD.lower5_ratio",
+    "book.corr.VTI_XLK",
+    "book.corr_recent.VTI_XLK",
+    "book.coexceed.VTI_XLK.lower1_ratio",
+    "book.coexceed.VTI_XLK.lower5_ratio",
+    "book.corr.GLD_XLK",
+    "book.corr_recent.GLD_XLK",
+    "book.coexceed.GLD_XLK.lower1_ratio",
+    "book.coexceed.GLD_XLK.lower5_ratio",
+    "book.copula.t_nu",
+    "book.copula.t_ll_gain",
+    "book.window_test.ll_diff_5y",
+    "book.window_test.ll_diff_10y",
+    "book.copula.holdout_ll_diff",
+    "book.copula.t_nu_mle",
+    "book.copula.t_ll_gain_mle",
+    "book.copula.taildep.VTI_XLK",
+    "book.Pstar",
+    "book.L",
+    "book.SD_W",
+    "book.E_W",
+    "book.E_C",
+    "book.sum_Pstar",
+    "book.gap",
+    "book.cov.VTI_GLD",
+    "book.corrW.VTI_GLD",
+    "book.cov.VTI_XLK",
+    "book.corrW.VTI_XLK",
+    "book.cov.GLD_XLK",
+    "book.corrW.GLD_XLK",
+    "book.unhedged.Pstar",
+    "book.unhedged.gap",
+    "book.unhedged.SD_W",
+    "book.hedge.Pstar",
+    "book.hedge.SD_W",
+    "book.hedge.E_C",
+    "book.hedge.gap",
+    "book.hedge.dL_vs_base",
+    "book.hedge_cov.dL_vs_base",
+    "book.hedge_anchored.dL_vs_base",
+    "book.hedge.lam",
+    "book.premium_minus_Pstar",
+    "book.sens.gauss.Pstar",
+    "book.sens.gauss.Pstar_hedge",
+    "book.sens.gauss.Pstar_unhedged",
+    "book.sens.gauss.sum_Pstar",
+    "book.sens.gauss.gap",
+    "book.sens.bootstrap.Pstar",
+    "book.sens.bootstrap.Pstar_hedge",
+    "book.sens.bootstrap.Pstar_unhedged",
+    "book.sens.bootstrap.sum_Pstar",
+    "book.sens.bootstrap.gap",
+    "book.n_paths_test",
+    "book.n_paths_train",
+    "book.stress.2008.mean_X",
+    "book.stress.2008.worst_X",
+    "book.stress.2008.worst_pct",
+    "book.stress.2008.mean_X_unhedged_base",
+    "book.stress.2008.worst_X_unhedged_base",
+    "book.stress.2008.exercised_share_base",
+    "book.stress.2008.mean_X_first_itm",
+    "book.stress.2008.worst_X_first_itm",
+    "book.stress.2008.mean_X_unhedged_first_itm",
+    "book.stress.2008.worst_X_unhedged_first_itm",
+    "book.stress.2008.exercised_share_first_itm",
+    "book.stress.2008.mean_X_european",
+    "book.stress.2008.worst_X_european",
+    "book.stress.2008.mean_X_unhedged_european",
+    "book.stress.2008.worst_X_unhedged_european",
+    "book.stress.2008.exercised_share_european",
+    "book.stress.2020.mean_X",
+    "book.stress.2020.worst_X",
+    "book.stress.2020.worst_pct",
+    "book.stress.2020.mean_X_unhedged_base",
+    "book.stress.2020.worst_X_unhedged_base",
+    "book.stress.2020.exercised_share_base",
+    "book.stress.2020.mean_X_first_itm",
+    "book.stress.2020.worst_X_first_itm",
+    "book.stress.2020.mean_X_unhedged_first_itm",
+    "book.stress.2020.worst_X_unhedged_first_itm",
+    "book.stress.2020.exercised_share_first_itm",
+    "book.stress.2020.mean_X_european",
+    "book.stress.2020.worst_X_european",
+    "book.stress.2020.mean_X_unhedged_european",
+    "book.stress.2020.worst_X_unhedged_european",
+    "book.stress.2020.exercised_share_european"
+  ],
+  "notes": [
+    "Holder: each window is run under three exercise rules and the same ending is used for the chosen hedges and for no hedge. frozen LSMC (base) is the rule 06_exercise_rule.py fitted on the 2026 model (data to 19 Nov 2026) and behind every other number; first in the money exercises at the first close with I_t < K while alive; European exercises only at N if in the money. Every holder is knocked out at the first close with I_t >= B. In-sample elements: the base exercise rule and the hedge parameters were fitted on the 2026 model and the delta table uses the 2026 calendar rate and distributions. Out of sample: GJR-GARCH-t refitted at the last quarter end on or before each trade date. X = W - P per contract in USD with W discounted at DTB3; contracts in a window overlap so they are close to one outcome and carry no standard error. Model share at or below worst: share of the model's X_book (hedge_joint_model base case on the test paths with the frozen LSMC rule for every holder row) at or below the worst realized X_book. X excludes the premium: the premium covered a contract when X >= -P"
+  ]
+}

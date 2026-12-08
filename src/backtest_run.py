@@ -137,14 +137,18 @@ def model_calendar(fund_name: str, R) -> ContractCalendar:
     return calendar_from_dates(d[j:j + N_LIFE + 1])
 
 
-PROJECT_TOL = 1e-8   # largest alpha + asym < 0 treated as the optimizer's constraint tolerance
+# Largest alpha + asym < 0 treated as the optimizer's constraint tolerance. SLSQP's ftol does not
+# bound how far it misses an inequality constraint. Under Python 3.13 GLD's 2007-2008 fits missed
+# by about 1e-10; in the pinned 3.12 rebuild the 2008-03-31 fit missed by 5.9e-8. A miss of
+# 1e-6 changes the next variance by at most 1e-6 * e^2, a relative change of 1e-6 * z^2.
+PROJECT_TOL = 1e-6
 
 
 def fit_params(fund_name: str, R) -> GarchFit:
     """GJR-GARCH-t fitted on every total return of the fund up to close R.
 
     SLSQP meets the constraint alpha + asym >= 0 only to its tolerance: GLD's fits to 2007 and
-    2008 sit on it with alpha + asym near -1e-10, which the simulator refuses. A shortfall
+    2008 sit on it with alpha + asym between -1e-10 and -6e-8, which the simulator refuses. A shortfall
     below PROJECT_TOL is projected onto the constraint (asym = -alpha) and flagged in
     at_bound as "asym_projected"; a larger one raises.
     """

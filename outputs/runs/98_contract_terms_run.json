@@ -1,0 +1,45 @@
+{
+  "script": "98_contract_terms",
+  "description": "Contract terms from the handout, for the report and deck",
+  "status": "ok",
+  "quick_mode": false,
+  "started": "2026-12-08T15:46:29.982324-05:00",
+  "seconds": 0.0,
+  "command": "98_contract_terms.py",
+  "git": {
+    "commit": "7cebf2c",
+    "uncommitted_changes": true
+  },
+  "config_sha256": "13f3d49e40397ff4b049fa619aba4b925aa6c548d630dd3f3116ed6d2677c791",
+  "versions": {
+    "python": "3.12.4",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.0.3",
+    "matplotlib": "3.10.9"
+  },
+  "inputs": [],
+  "params": {},
+  "seeds": [],
+  "outputs": [
+    "outputs/numbers/98_contract_terms.csv"
+  ],
+  "numbers": [
+    "contract.K",
+    "contract.r_pct",
+    "contract.c_bp",
+    "contract.gamma",
+    "contract.N",
+    "VTI.S0",
+    "VTI.B",
+    "VTI.P",
+    "GLD.S0",
+    "GLD.B",
+    "GLD.P",
+    "XLK.S0",
+    "XLK.B",
+    "XLK.P",
+    "book.premium"
+  ],
+  "notes": []
+}

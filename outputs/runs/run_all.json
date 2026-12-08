@@ -1,0 +1,14 @@
+{
+  "quick": false,
+  "seconds": {
+    "pytest": 42.4,
+    "08_backtest.py": 1658.6,
+    "09_book.py": 398.0,
+    "10_sensitivities.py": 159.1,
+    "11_lattice_checks.py": 80.8,
+    "12_cost_risk_sensitivities.py": 396.7,
+    "98_contract_terms.py": 0.4,
+    "99_collect_numbers.py": 0.3
+  },
+  "total_seconds": 2736.4
+}
