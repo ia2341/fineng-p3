@@ -1,0 +1,76 @@
+{
+  "script": "13_backtest_objective",
+  "description": "past-contract test scored by the objective L, hedged and unhedged",
+  "status": "ok",
+  "quick_mode": false,
+  "started": "2026-12-08T19:43:00.275375-05:00",
+  "seconds": 0.3,
+  "command": "13_backtest_objective.py",
+  "git": {
+    "commit": "2623cbd",
+    "uncommitted_changes": true
+  },
+  "config_sha256": "4b9969dfbff27f4e33152cd046226a27af90ffbac1d0e03712b18943493fc9ad",
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "pandas": "3.0.5",
+    "matplotlib": "3.11.2"
+  },
+  "inputs": [],
+  "params": {
+    "n_boot": 2000,
+    "boot_extra": 1300,
+    "definition": "L = -mean(X + P) + (gamma/2) Var(X); ex premia adds the mean discounted hedging gain back to the hedged L"
+  },
+  "seeds": [
+    {
+      "purpose": "backtest",
+      "seed": 45600505,
+      "fund": "VTI",
+      "n_paths": 2000
+    },
+    {
+      "purpose": "backtest",
+      "seed": 45600505,
+      "fund": "GLD",
+      "n_paths": 2000
+    },
+    {
+      "purpose": "backtest",
+      "seed": 45600505,
+      "fund": "XLK",
+      "n_paths": 2000
+    }
+  ],
+  "outputs": [
+    "outputs/tables/backtest_objective.csv",
+    "outputs/tables/backtest_objective_report.csv",
+    "outputs/numbers/13_backtest_objective.csv"
+  ],
+  "numbers": [
+    "VTI.backtest.L_real",
+    "VTI.backtest.L_real_unhedged",
+    "VTI.backtest.L_real_ex_premia",
+    "VTI.backtest.dL_real",
+    "VTI.backtest.dL_real_ex_premia",
+    "VTI.backtest.L_model_avg",
+    "VTI.backtest.L_real_minus_model",
+    "GLD.backtest.L_real",
+    "GLD.backtest.L_real_unhedged",
+    "GLD.backtest.L_real_ex_premia",
+    "GLD.backtest.dL_real",
+    "GLD.backtest.dL_real_ex_premia",
+    "GLD.backtest.L_model_avg",
+    "GLD.backtest.L_real_minus_model",
+    "XLK.backtest.L_real",
+    "XLK.backtest.L_real_unhedged",
+    "XLK.backtest.L_real_ex_premia",
+    "XLK.backtest.dL_real",
+    "XLK.backtest.dL_real_ex_premia",
+    "XLK.backtest.L_model_avg",
+    "XLK.backtest.L_real_minus_model"
+  ],
+  "notes": []
+}

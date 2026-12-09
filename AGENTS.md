@@ -4,7 +4,7 @@ Context for AI agents and team members working on 15.456 Project 3, "Hedge the P
 
 ## Status
 
-Last updated: Tue 8 Dec 2026, evening, by Claude (Opus 5.5), session 34 (steps 1 to 5 merged and every decision confirmed; run by Ishaan Agrawal).
+Last updated: Tue 8 Dec 2026, evening, by Claude (Opus 5.5), session 35 (review fixes: scripts 13 to 15 and report text, branch `review-fixes`; run by Wonjun Jo).
 
 - Team: Wonjun Jo, Shaurik Deshpande, Ishaan Agrawal. Language: Python 3.12 (DECISIONS.md, 2026-12-05).
 - Due: Wed 9 Dec 2026, 9:00 am. One Canvas upload, by any member, naming every team member. Some teams are called to present that afternoon.
@@ -45,11 +45,11 @@ Last updated: Tue 8 Dec 2026, evening, by Claude (Opus 5.5), session 34 (steps 1
 
 ### Left to do, in order
 
-Steps 1 to 5 of `TASKS.md`, "Path to submission (read this first)", are done. Every DECISIONS.md entry is confirmed. Left, in order: `python report/build.py --final` on a Mac with MacTeX; review by all three members and one rehearsal of the deck; commit the PDFs with `git add -f` and tag `submission`; upload to Canvas by Wed 9 Dec, 9:00 am, naming all three members.
+Steps 1 to 6 of `TASKS.md`, "Path to submission (read this first)", are done, and step 6b (review fixes, branch `review-fixes`) is built with rebuilt PDFs. Left, in order: confirm step 6b's four DECISIONS.md entries and merge `review-fixes`; review by all three members and one rehearsal of the deck; tag `submission`; upload to Canvas by Wed 9 Dec, 9:00 am, naming all three members.
 
 ### Waiting on the team
 
-- No decision is pending. Ishaan Agrawal confirmed the step 1, 2 and 5 entries on 8 Dec; every earlier entry was confirmed on 7 Dec (DECISIONS.md, "Team decisions on the open items").
+- Four review-fix entries dated 2026-12-08 (past contracts scored by L; variance persistence; P* under other fits; recommendation framing and hedges not tried) are proposed and need a team member's confirmation. Every earlier entry is confirmed.
 - Step 7's review: the appendix says each member read the full report and deck before submission.
 
 ### Reading

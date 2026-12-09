@@ -15,8 +15,8 @@
 \caption{\Pstar\ under the chosen hedge when one input changes (dollars per contract). The hedge,
 its lattice table and the frozen exercise rule stay as in the base case, except that both
 filtered-historical-simulation rows refit the exercise rule on their own paths. Standard errors are
-in \texttt{outputs/tables/sensitivities.csv} and \texttt{outputs/tables/cost\_risk\_sensitivities.csv};
-the text quotes paired differences from the base.}
+in \texttt{outputs/tables/sensitivities.csv}, \texttt{cost\_risk\_sensitivities.csv} and
+\texttt{param\_sensitivities.csv}; the text quotes paired differences from the base.}
 \label{tab:sensitivity}
 \begin{tabular}{l r r r}
 \toprule
@@ -33,6 +33,10 @@ Holder exercises only at $N$ & \pn{VTI.sens.Pstar_european} & \pn{GLD.sens.Pstar
 Distributions halved & \pn{VTI.sens.Pstar_dist_half} & -- & \pn{XLK.sens.Pstar_dist_half} \\
 Distributions $\times 1.5$ & \pn{VTI.sens.Pstar_dist_up} & -- & \pn{XLK.sens.Pstar_dist_up} \\
 One-day fall at close \pn{sens.gap_close} (gap stress) & \pn{VTI.sens.Pstar_gap} & \pn{GLD.sens.Pstar_gap} & \pn{XLK.sens.Pstar_gap} \\
+GJR-GARCH-$t$ fitted on the last 10 years & \pn{VTI.param.Pstar_window_10y} & \pn{GLD.param.Pstar_window_10y} & \pn{XLK.param.Pstar_window_10y} \\
+GJR-GARCH-$t$ fitted on returns from 2003 & -- & -- & \pn{XLK.param.Pstar_window_from2003} \\
+Refits on resampled history, 5\% point & \pn{VTI.param.Pstar_q05} & \pn{GLD.param.Pstar_q05} & \pn{XLK.param.Pstar_q05} \\
+Refits on resampled history, 95\% point & \pn{VTI.param.Pstar_q95} & \pn{GLD.param.Pstar_q95} & \pn{XLK.param.Pstar_q95} \\
 \midrule
 \multicolumn{4}{l}{\textit{Advice only: the handout fixes $c$ and $\gamma$}} \\
 $c = \pn{sens.c_vlow}$ & \pn{VTI.sens.Pstar_c_vlow} & \pn{GLD.sens.Pstar_c_vlow} & \pn{XLK.sens.Pstar_c_vlow} \\
@@ -61,6 +65,31 @@ of \pn{GLD.P} no longer covers \Pstar, and at the lower one XLK's premium of \pn
 premium is enough at both. The exercise rule and the hedge's delta both read the path's own
 volatility, so they react to the new level, but the hedge's multiplier and band are not retuned.
 
+\texttt{scripts/15\_param\_sensitivities.py} asks how much it matters that the model's
+parameters are estimates. Fitting GJR-GARCH-$t$ on the last 10 years instead
+of the full history changes \Pstar\ by \pv{VTI.param.dPstar_window_10y},
+\pv{GLD.param.dPstar_window_10y} and \pv{XLK.param.dPstar_window_10y}; for XLK the fit from 2003
+changes it by \pv{XLK.param.dPstar_window_from2003} (paired standard errors), to
+\pn{XLK.param.Pstar_window_from2003}, below its premium. GLD's 10-year fit has a lower long-run
+volatility, and XLK's fit from 2003 leaves out the dot-com crash. Both windows scored below full
+history on the holdout (Table~\ref{tab:holdout}): XLK's from-2003 fit by
+\pn{XLK.holdout.ll_gain_vs_from2003} points ($t = \pn{XLK.holdout.t_vs_from2003}$), GLD's 10-year
+fit by less than two standard errors. The full-history fits stay, and these rows show what the
+choice of window is worth. For estimation error, each fund's daily returns were resampled
+in one-year blocks \pn{VTI.param.n_used} times and the model refitted on each; the starting
+volatility then comes from filtering the actual returns with the refitted parameters. Across the
+refits \Pstar\ has a standard deviation of \pn{VTI.param.sd_Pstar}, \pn{GLD.param.sd_Pstar} and
+\pn{XLK.param.sd_Pstar} (5\% and 95\% points in Table~\ref{tab:sensitivity}), and the premium
+verdict turns in \pn{VTI.param.share_flip}\%, \pn{GLD.param.share_flip}\% and
+\pn{XLK.param.share_flip}\% of refits. The refits' own mean sits \pn{XLK.param.mean_shift} from
+the base for XLK and \pn{GLD.param.mean_shift} for GLD, because resampling in blocks shortens
+volatility clusters at the joins, so the range and these shares are centred on the base; before
+centring XLK's verdict turns in \pn{XLK.param.share_flip_raw}\% of refits. VTI's and GLD's verdicts
+hold against estimation error. XLK's does not: its standard deviation across refits is roughly ten
+times its shortfall of \pn{XLK.hedged.L}, so the base model finds XLK's premium thin, not clearly
+too low, and a desk that wanted to be covered against estimation error would ask for about
+\pn{XLK.param.Pstar_q95}.
+
 The return model matters through how long a volatility shock lasts more than through the shape of
 a single day's shock. Filtered historical simulation keeps the GJR filter and draws each day's
 shock from the fund's own standardized residuals instead of the Student-$t$. In the variant the
@@ -71,7 +100,11 @@ shock changes. It moves \Pstar\ by \pn{VTI.sens.dPstar_fhs} (\psu{VTI.sens.dPsta
 was, although XLK's \Pstar\ comes close to its premium. With the fitted recursion left unchanged,
 the residuals' left skew lengthens volatility shocks for VTI and XLK (Section~\ref{sec:model}), and
 \Pstar\ rises by \pn{VTI.sens.dPstar_fhs_plain} (\psu{VTI.sens.dPstar_fhs_plain}) and \pn{XLK.sens.dPstar_fhs_plain} (\psu{XLK.sens.dPstar_fhs_plain}). Both premiums
-then fall short; GLD's \Pstar\ hardly moves.
+then fall short; GLD's \Pstar\ hardly moves. The multi-day forecast test of
+Section~\ref{sec:model} (Table~\ref{tab:varh}) bears on which row to believe. VTI's holdout rejects
+the unscaled variant's long-lived shocks, so VTI's verdict stands. XLK's realized variance fell
+between the two variants' forecasts, so its \Pstar\ under the data's own persistence lies between
+the two rows, \pn{XLK.sens.Pstar_fhs} and \pn{XLK.sens.Pstar_fhs_plain}, both above its premium.
 
 The hedge trades only at closes, so a fall from one close to the next lands on the position it
 held the evening before. The gap stress forces, on every path, a one-day total return of 1.5 times

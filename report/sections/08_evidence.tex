@@ -117,6 +117,47 @@ contracts' mean $X$ sits below the unhedged contracts' (\pv{VTI.backtest.mean_X_
 \pv{GLD.backtest.mean_X_unhedged} and \pv{XLK.backtest.mean_X_unhedged}): the hedge bought a
 narrower spread of outcomes at the price of those premia.
 
+The verdicts of Section~\ref{sec:premium} are statements about $L$, so Table~\ref{tab:backtestL}
+scores the same past contracts by $L$ itself: $-$mean$(W) + \frac{\gamma}{2}$Var$(W)$ over the
+contracts, which is the realized $\Pstar - P$ (\texttt{scripts/13\_backtest\_objective.py}). It is
+negative in every fund, so in history each premium covered the realized required premium:
+\pv{VTI.backtest.L_real}, \pv{GLD.backtest.L_real} and \pv{XLK.backtest.L_real}. That includes
+XLK, whose forward premium falls short. The model, run at each past trade date with what was
+known then, predicted an average $L$ of \pn{XLK.backtest.L_model_avg} for XLK, close to the
+realized value, so the forward shortfall is a statement about the volatility of 19 November 2026,
+\pn{XLK.garch.sigma1_ann}\% a year, and not about the contract on its usual terms. VTI did worse
+than its model predicted (\pn{VTI.backtest.L_model_avg}), as its quantiles above already showed.
+
+History cannot say whether the hedge lowered $L$ against no hedge. Hedged minus unhedged, the
+realized $L$ differs by \pv{VTI.backtest.dL_real}, \pv{GLD.backtest.dL_real} and
+\pv{XLK.backtest.dL_real}. The unhedged variance rests on a few crashes, so with 18 to 24
+independent years none of these differences is more than about 1.6 standard errors from zero.
+With the realized premia removed (the mean hedging gain added back, so the gains average zero as
+the model assumes), hedged minus unhedged is \pv{VTI.backtest.dL_real_ex_premia} for VTI,
+\pv{XLK.backtest.dL_real_ex_premia} for XLK and \pv{GLD.backtest.dL_real_ex_premia} for GLD: the
+direction the model expects, but each within about 1.3 standard errors of zero, so not a test the
+hedge could fail. What history does confirm is the
+narrower spread of $X$ above and that the premiums covered the realized $L$.
+
+\begin{table}[h]
+\centering\small
+\caption{Past contracts scored by the objective $L = \Pstar - P$, hedged and unhedged, in dollars
+per contract (\texttt{outputs/tables/backtest\_objective.csv}). Block-bootstrap standard errors in
+brackets, on the blocks of Table~\ref{tab:backtest}; differences are paired. ``Without premia''
+adds the mean realized hedging gain back to the hedged $L$. Negative $L$: the premium covered it.}
+\label{tab:backtestL}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l r r r r r}
+\toprule
+Fund & Hedged & Unhedged & \shortstack[r]{Hedged minus\\unhedged} & \shortstack[r]{Hedged without\\premia} & \shortstack[r]{Model, at\\trade dates} \\
+\midrule
+VTI & \pv{VTI.backtest.L_real} & \pv{VTI.backtest.L_real_unhedged} & \pv{VTI.backtest.dL_real} & \pv{VTI.backtest.L_real_ex_premia} & \pn{VTI.backtest.L_model_avg} \\
+GLD & \pv{GLD.backtest.L_real} & \pv{GLD.backtest.L_real_unhedged} & \pv{GLD.backtest.dL_real} & \pv{GLD.backtest.L_real_ex_premia} & \pn{GLD.backtest.L_model_avg} \\
+XLK & \pv{XLK.backtest.L_real} & \pv{XLK.backtest.L_real_unhedged} & \pv{XLK.backtest.dL_real} & \pv{XLK.backtest.L_real_ex_premia} & \pn{XLK.backtest.L_model_avg} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{figure}[h]
 \centering
 \outfig{0.85\linewidth}{backtest_X.png}{realized $X$ by trade date, with the model's predicted band}

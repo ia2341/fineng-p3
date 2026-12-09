@@ -1,0 +1,140 @@
+{
+  "script": "14_variance_horizon",
+  "description": "multi-day variance forecasts on the holdout: GJR-t path against plain FHS",
+  "status": "ok",
+  "quick_mode": false,
+  "started": "2026-12-08T19:47:05.271477-05:00",
+  "seconds": 0.15,
+  "command": "14_variance_horizon.py",
+  "git": {
+    "commit": "2623cbd",
+    "uncommitted_changes": true
+  },
+  "config_sha256": "9e6203311d5878dfd0b08ac9c5620c78c8f0b0af8e91af1acdaa7d0ac483dee4",
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "pandas": "3.0.5",
+    "matplotlib": "3.11.2"
+  },
+  "inputs": [
+    {
+      "file": "data/raw/VTI.csv",
+      "sha256": "9b55d558cc43f0fe54cbcd4458623e8a44877cd39ecb1047caa8272f7c501a8d",
+      "first_date": "2001-06-15",
+      "last_date": "2026-11-19",
+      "rows": 6396,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/VTI dividends.csv",
+      "sha256": "8accbd67b65c5101219d5c4d97a2c1ac642f6cafcec6b260be80a1ee031dd070",
+      "first_date": "2001-06-25",
+      "last_date": "2026-09-28",
+      "rows": 102,
+      "note": "0 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/GLD.csv",
+      "sha256": "abb5aec208e5a95e5f4f945ae3f5f1787ff998fd69bb96bf47ff300996ee1758",
+      "first_date": "2004-11-18",
+      "last_date": "2026-11-19",
+      "rows": 5536,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/XLK.csv",
+      "sha256": "31ac3e2d65a933940a4cc4668a3a721fd6c61dfe1c1669af975a1e5327931a8b",
+      "first_date": "1998-12-22",
+      "last_date": "2026-11-19",
+      "rows": 7021,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/XLK dividends.csv",
+      "sha256": "a7d9df860534cea08b2725bad6b1834af150f4865b3bba990cee35b527fd5a68",
+      "first_date": "1999-12-17",
+      "last_date": "2026-09-21",
+      "rows": 85,
+      "note": "0 rows after 2026-11-19 dropped"
+    }
+  ],
+  "params": {
+    "horizons": [
+      21,
+      63,
+      126
+    ],
+    "nw_lags_extra": 5,
+    "loss": "QLIKE",
+    "holdout_start": "2021-11-19"
+  },
+  "seeds": [],
+  "outputs": [
+    "outputs/tables/variance_horizon.csv",
+    "outputs/tables/variance_horizon_report.csv",
+    "outputs/tables/variance_horizon_refits.csv",
+    "outputs/numbers/14_variance_horizon.csv"
+  ],
+  "numbers": [
+    "VTI.varh.h21.dqlike",
+    "VTI.varh.h21.t",
+    "VTI.varh.h21.bias_gjr",
+    "VTI.varh.h21.bias_plain",
+    "VTI.varh.h21.ratio_gjr",
+    "VTI.varh.h21.ratio_plain",
+    "VTI.varh.h63.dqlike",
+    "VTI.varh.h63.t",
+    "VTI.varh.h63.bias_gjr",
+    "VTI.varh.h63.bias_plain",
+    "VTI.varh.h63.ratio_gjr",
+    "VTI.varh.h63.ratio_plain",
+    "VTI.varh.h126.dqlike",
+    "VTI.varh.h126.t",
+    "VTI.varh.h126.bias_gjr",
+    "VTI.varh.h126.bias_plain",
+    "VTI.varh.h126.ratio_gjr",
+    "VTI.varh.h126.ratio_plain",
+    "VTI.varh.persistence_plain",
+    "GLD.varh.h21.dqlike",
+    "GLD.varh.h21.t",
+    "GLD.varh.h21.bias_gjr",
+    "GLD.varh.h21.bias_plain",
+    "GLD.varh.h21.ratio_gjr",
+    "GLD.varh.h21.ratio_plain",
+    "GLD.varh.h63.dqlike",
+    "GLD.varh.h63.t",
+    "GLD.varh.h63.bias_gjr",
+    "GLD.varh.h63.bias_plain",
+    "GLD.varh.h63.ratio_gjr",
+    "GLD.varh.h63.ratio_plain",
+    "GLD.varh.h126.dqlike",
+    "GLD.varh.h126.t",
+    "GLD.varh.h126.bias_gjr",
+    "GLD.varh.h126.bias_plain",
+    "GLD.varh.h126.ratio_gjr",
+    "GLD.varh.h126.ratio_plain",
+    "GLD.varh.persistence_plain",
+    "XLK.varh.h21.dqlike",
+    "XLK.varh.h21.t",
+    "XLK.varh.h21.bias_gjr",
+    "XLK.varh.h21.bias_plain",
+    "XLK.varh.h21.ratio_gjr",
+    "XLK.varh.h21.ratio_plain",
+    "XLK.varh.h63.dqlike",
+    "XLK.varh.h63.t",
+    "XLK.varh.h63.bias_gjr",
+    "XLK.varh.h63.bias_plain",
+    "XLK.varh.h63.ratio_gjr",
+    "XLK.varh.h63.ratio_plain",
+    "XLK.varh.h126.dqlike",
+    "XLK.varh.h126.t",
+    "XLK.varh.h126.bias_gjr",
+    "XLK.varh.h126.bias_plain",
+    "XLK.varh.h126.ratio_gjr",
+    "XLK.varh.h126.ratio_plain",
+    "XLK.varh.persistence_plain"
+  ],
+  "notes": []
+}

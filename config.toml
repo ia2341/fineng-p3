@@ -351,6 +351,39 @@ gamma_low = 0.1            # half the handout's risk aversion, per dollar
 gamma_high = 0.4           # twice
 z_max = 3.0                # Monte Carlo checks pass when |z| <= z_max (full size only)
 
+[backtest_objective]
+# Review fix 1 (8 Dec 2026): scripts/13_backtest_objective.py scores 08's past contracts by the
+# objective L, hedged and unhedged, with block-bootstrap SEs (08's block length, one life).
+n_boot = 2000             # block-bootstrap draws, from rng("backtest", fund, extra=boot_extra)
+n_boot_quick = 200
+boot_extra = 1300         # keeps these draws apart from 08's
+
+[variance_horizon]
+# Review fix 3 (8 Dec 2026): scripts/14_variance_horizon.py scores multi-day variance forecasts
+# on the 2021-2026 holdout ([returns] holdout_start, refits of 03), to test which variance
+# persistence the data support: GJR-GARCH-t's expected variance path (also the matched FHS
+# variant's) against the plain FHS variant's (the fitted recursion driven by the empirical
+# residuals, whose left skew raises persistence).
+horizons = [21, 63, 126]  # trading days ahead; origins need the whole window before the cutoff
+nw_lags_extra = 5         # Newey-West lags = horizon + this (overlapping windows)
+
+[param_sensitivity]
+# Review fix 4 (8 Dec 2026): scripts/15_param_sensitivities.py reruns the chosen hedge, frozen
+# exercise rule and lattice table, without retuning, when the GJR-GARCH-t parameters change:
+# (1) the fund's 10-year fit (and XLK's fit from 2003) on the base test paths; (2) estimation
+# error: n_fits circular block-bootstrap resamples of the fund's returns, each refitted, its
+# sigma1 from filtering the actual returns, priced on n_paths_each paths from rng("test", fund)
+# against the base on the same paths. Moving beta alone by two standard errors was tried first
+# and dropped: alpha and beta are strongly correlated, and beta + 2 SE alone pushes every
+# fund's persistence past 1.
+n_fits = 40
+n_fits_quick = 4
+n_paths_each = 50000
+n_paths_each_quick = 2000
+block_days = 250          # one trading year per block, so volatility clusters stay intact
+boot_extra = 1500         # resamples from rng("bootstrap", fund, extra=boot_extra)
+max_persistence = 0.9995  # refits at or above this are counted and left out of the spread
+
 [seeds]
 # One seed per path set. src/config.rng(purpose, fund) mixes in the fund index, so each
 # fund gets its own stream and every policy scored on a set sees the same paths.

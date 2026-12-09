@@ -42,12 +42,46 @@ GJR-GARCH-$t$ for every fund: the gain of GJR-GARCH-$t$ over it is
 \pn{XLK.holdout.ll_gain_vs_fhs_gjr_t} points ($t$-statistics \pn{VTI.holdout.t_vs_fhs_gjr_t},
 \pn{GLD.holdout.t_vs_fhs_gjr_t} and \pn{XLK.holdout.t_vs_fhs_gjr_t}), well inside two standard
 errors for VTI and GLD and borderline for XLK. It also covered the 1\% value at risk better for
-VTI and XLK. GJR-GARCH-$t$ stays the base case because the lattice, the exercise regression and
-the book's copula use its closed form, and filtered historical simulation is the model-risk
-alternative under which Section~\ref{sec:limits} reports \Pstar. Drawn independently, the skewed
-residuals would lengthen volatility shocks for VTI and XLK, so the headline variant scales the
-asymmetry to keep GJR-GARCH-$t$'s expected variance path and changes only the shape of the daily
-shock; the unscaled variant is reported beside it.
+VTI and XLK. Those scores are one day ahead, and one-day forecasts cannot tell apart two models
+that agree on tomorrow's variance but differ in how long a shock lasts. That is where the two
+differ for a one-year put. Driven by the residuals themselves, whose left tail is heavier than the
+Student-$t$'s, the fitted GJR recursion has persistence \pn{VTI.varh.persistence_plain} for VTI
+and \pn{XLK.varh.persistence_plain} for XLK, against \pn{VTI.garch.persistence} and
+\pn{XLK.garch.persistence} under GJR-GARCH-$t$; XLK's is above one, so its variance would not
+revert at all. We tested which path the data support with forecasts of the summed variance over
+the next 21, 63 and 126 trading days from every close of the same holdout
+(\texttt{scripts/14\_variance\_horizon.py}, Table~\ref{tab:varh}). Over 126 days the plain
+variant over-forecasts VTI's variance: realized over forecast, minus one, averages
+\pv{VTI.varh.h126.bias_plain}, against \pv{VTI.varh.h126.bias_gjr} for GJR-GARCH-$t$
+(Newey--West standard errors). For XLK the truth lies between the two: GJR-GARCH-$t$ under-forecasts
+by \pv{XLK.varh.h126.bias_gjr} and the plain variant over-forecasts by
+\pv{XLK.varh.h126.bias_plain}. The QLIKE loss separates neither fund's pair by two standard errors
+at any horizon, and GLD's two paths nearly coincide. GJR-GARCH-$t$ therefore stays the base case,
+and the headline filtered-historical-simulation variant scales the asymmetry to keep its expected
+variance path, changing only the shape of the daily shock. The unscaled variant is reported beside
+it in Section~\ref{sec:limits} as an upper end of the model risk for VTI and XLK, one the VTI data
+reject. GJR-GARCH-$t$ also gives the lattice, the exercise regression and the book's copula the
+closed form they use.
+
+\begin{table}[h]
+\centering\small
+\caption{Multi-day variance forecasts on the holdout, 22 November 2021 to 19 November 2026, from
+03's refits (\texttt{outputs/tables/variance\_horizon.csv}). Bias is the mean of realized over
+forecast variance, minus one (zero if unbiased); QLIKE difference is plain FHS minus GJR-GARCH-$t$
+(positive: GJR-GARCH-$t$ forecast better). Newey--West standard errors in brackets.}
+\label{tab:varh}
+\begin{tabular}{l r r r r}
+\toprule
+Fund, horizon & Bias, GJR-GARCH-$t$ & Bias, plain FHS & QLIKE difference & $t$ \\
+\midrule
+VTI, 21 days & \pv{VTI.varh.h21.bias_gjr} & \pv{VTI.varh.h21.bias_plain} & \pv{VTI.varh.h21.dqlike} & \pn{VTI.varh.h21.t} \\
+VTI, 126 days & \pv{VTI.varh.h126.bias_gjr} & \pv{VTI.varh.h126.bias_plain} & \pv{VTI.varh.h126.dqlike} & \pn{VTI.varh.h126.t} \\
+GLD, 126 days & \pv{GLD.varh.h126.bias_gjr} & \pv{GLD.varh.h126.bias_plain} & \pv{GLD.varh.h126.dqlike} & \pn{GLD.varh.h126.t} \\
+XLK, 21 days & \pv{XLK.varh.h21.bias_gjr} & \pv{XLK.varh.h21.bias_plain} & \pv{XLK.varh.h21.dqlike} & \pn{XLK.varh.h21.t} \\
+XLK, 126 days & \pv{XLK.varh.h126.bias_gjr} & \pv{XLK.varh.h126.bias_plain} & \pv{XLK.varh.h126.dqlike} & \pn{XLK.varh.h126.t} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[h]
 \centering

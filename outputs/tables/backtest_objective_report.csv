@@ -1,0 +1,4 @@
+Fund,Realized L hedged,Realized L unhedged,Hedged minus unhedged,Hedged without premia,Without premia minus unhedged,Model L at trade dates
+VTI,-0.39 (0.36),0.26 (2.50),-0.65 (2.25),-1.46 (0.91),-1.72 (1.59),-1.04
+GLD,-1.43 (0.35),-2.26 (0.61),+0.83 (0.53),-2.21 (0.38),+0.05 (0.26),-1.03
+XLK,-2.51 (0.37),-2.58 (2.17),+0.07 (1.97),-4.45 (0.78),-1.87 (1.40),-2.39
