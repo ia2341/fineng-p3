@@ -8,7 +8,7 @@ Written 8 Dec 2026, 00:00, by Claude for Wonjun Jo, at the end of his session. D
 
 ### Where things stand
 
-Updated Tue 8 Dec 2026, evening, after pull request #32.
+Updated Tue 8 Dec 2026, evening, after pull request #35.
 
 - Steps 1 to 5 are done and merged on `main` (pull requests #21 to #32). Every `\todo` in the report and the deck is filled except the two `run report/build.py` notes, which the build fills, and `report/generated/missing_keys.txt` is empty.
 - The reported numbers come from step 5's clean rebuild in the pinned Python 3.12 environment on Ishaan Agrawal's Mac. 455 tests pass and every script check passes. Against the earlier Python 3.13 numbers, no key moved by more than 0.089 SE.
@@ -18,7 +18,8 @@ Updated Tue 8 Dec 2026, evening, after pull request #32.
   - XLK: P* 6.51 against 6.43; short by 0.08, 5.9 SE.
   - Book: P*_book 12.41 against $12.67; enough.
 - Every DECISIONS.md entry is confirmed by a named team member. Ishaan Agrawal confirmed the last three (steps 1, 2 and 5) on 8 Dec.
-- What remains: steps 6 to 9 (final build, review, freeze, upload).
+- Step 6 is done: the final PDFs are on `main` (pull request #35).
+- What remains: steps 7 to 9 (review, freeze, upload), then step 10 if the team is called to present.
 
 ### Steps
 
@@ -67,6 +68,7 @@ Updated Tue 8 Dec 2026, evening, after pull request #32.
 6. Tue 8 Dec, evening. Build the PDFs: `python report/build.py --final` (needs MacTeX with `latexmk`).
    - It refuses any missing number, figure, table or `\todo`.
    - Done when: `report/report.pdf` and `slides/deck.pdf` build with no error.
+   - Status (8 Dec): done, merged in pull request #35. Ishaan Agrawal built both PDFs with `report/build.py --final` on `main` at `1dc24fe` and committed them with `git add -f`, since `.gitignore` excludes PDFs. The report has 88 pages and the deck a title slide plus six; neither has a missing number or an unfilled `\todo`, and all three members are named in both. If step 7 changes any text, rebuild with `--final` and commit both PDFs again before step 8.
 7. Tue 8 Dec, evening. Review.
    - Each member reads the report and the deck in full and checks that:
      - every verdict sentence still holds with the rebuilt numbers;
