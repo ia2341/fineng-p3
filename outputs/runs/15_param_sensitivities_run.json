@@ -3,11 +3,11 @@
   "description": "P* under other GJR-GARCH-t fits: estimation window and estimation error",
   "status": "ok",
   "quick_mode": false,
-  "started": "2026-12-08T19:50:40.377819-05:00",
-  "seconds": 259.08,
+  "started": "2026-12-08T20:14:24.831144-05:00",
+  "seconds": 232.92,
   "command": "15_param_sensitivities.py",
   "git": {
-    "commit": "2623cbd",
+    "commit": "73745e4",
     "uncommitted_changes": true
   },
   "config_sha256": "9e6203311d5878dfd0b08ac9c5620c78c8f0b0af8e91af1acdaa7d0ac483dee4",

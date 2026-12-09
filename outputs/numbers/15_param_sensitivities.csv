@@ -4,8 +4,8 @@ VTI.param.dPstar_window_10y,-0.08270825488099887,0.011509711139249097,USD,.3f,P*
 VTI.param.sd_Pstar,0.3484709917019646,,USD,.3f,SD of P* across block-bootstrap refits of GJR-GARCH-t (40 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
 VTI.param.Pstar_q05,1.9835988172447756,,USD,.2f,"5% point of P* across refits, centred on the base (40 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
 VTI.param.Pstar_q95,2.9830732555902477,,USD,.2f,"95% point of P* across refits, centred on the base (40 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
-VTI.param.share_flip,2.5,,%,.0f,"share of refits, centred on the base, under which the premium verdict flips (40 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
-VTI.param.share_flip_raw,5.0,,%,.0f,the same share before centring (40 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
+VTI.param.share_flip,2.5,,%,.1f,"share of refits, centred on the base, under which the premium verdict flips (40 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
+VTI.param.share_flip_raw,5.0,,%,.1f,the same share before centring (40 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
 VTI.param.mean_shift,0.05209554566951624,,USD,+.2f,mean P* across refits minus the base on the same paths (40 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
 VTI.param.persistence_median,0.9797123467430917,,,.4f,median persistence across refits,15_param_sensitivities,outputs/tables/param_sensitivities.csv
 VTI.param.n_used,40.0,,,.0f,"block-bootstrap refits used (converged, persistence below the cap)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
@@ -16,8 +16,8 @@ GLD.param.dPstar_window_10y,-0.46303579185088195,0.00884183763170389,USD,.3f,P* 
 GLD.param.sd_Pstar,0.350699274741609,,USD,.3f,SD of P* across block-bootstrap refits of GJR-GARCH-t (40 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
 GLD.param.Pstar_q05,1.8574388613323076,,USD,.2f,"5% point of P* across refits, centred on the base (40 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
 GLD.param.Pstar_q95,2.9487896630364365,,USD,.2f,"95% point of P* across refits, centred on the base (40 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
-GLD.param.share_flip,5.0,,%,.0f,"share of refits, centred on the base, under which the premium verdict flips (40 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
-GLD.param.share_flip_raw,2.5,,%,.0f,the same share before centring (40 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
+GLD.param.share_flip,5.0,,%,.1f,"share of refits, centred on the base, under which the premium verdict flips (40 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
+GLD.param.share_flip_raw,2.5,,%,.1f,the same share before centring (40 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
 GLD.param.mean_shift,-0.2065134513658351,,USD,+.2f,mean P* across refits minus the base on the same paths (40 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
 GLD.param.persistence_median,0.9928269070285065,,,.4f,median persistence across refits,15_param_sensitivities,outputs/tables/param_sensitivities.csv
 GLD.param.n_used,40.0,,,.0f,"block-bootstrap refits used (converged, persistence below the cap)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
@@ -30,8 +30,8 @@ XLK.param.dPstar_window_from2003,-1.2691121703595474,0.01833829486459144,USD,.3f
 XLK.param.sd_Pstar,0.802906921545101,,USD,.3f,SD of P* across block-bootstrap refits of GJR-GARCH-t (39 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
 XLK.param.Pstar_q05,5.195375987462559,,USD,.2f,"5% point of P* across refits, centred on the base (39 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
 XLK.param.Pstar_q95,7.647145601041802,,USD,.2f,"95% point of P* across refits, centred on the base (39 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
-XLK.param.share_flip,41.02564102564102,,%,.0f,"share of refits, centred on the base, under which the premium verdict flips (39 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
-XLK.param.share_flip_raw,74.35897435897436,,%,.0f,the same share before centring (39 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
+XLK.param.share_flip,41.02564102564102,,%,.1f,"share of refits, centred on the base, under which the premium verdict flips (39 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
+XLK.param.share_flip_raw,74.35897435897436,,%,.1f,the same share before centring (39 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
 XLK.param.mean_shift,-0.5923265008309215,,USD,+.2f,mean P* across refits minus the base on the same paths (39 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
 XLK.param.persistence_median,0.992299145707256,,,.4f,median persistence across refits,15_param_sensitivities,outputs/tables/param_sensitivities.csv
 XLK.param.n_used,39.0,,,.0f,"block-bootstrap refits used (converged, persistence below the cap)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
