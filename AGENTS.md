@@ -45,11 +45,11 @@ Last updated: Tue 8 Dec 2026, evening, by Claude (Opus 5.5), session 35 (review 
 
 ### Left to do, in order
 
-Steps 1 to 6 of `TASKS.md`, "Path to submission (read this first)", are done, and step 6b (review fixes, branch `review-fixes`) is built with rebuilt PDFs. Left, in order: confirm step 6b's four DECISIONS.md entries and merge `review-fixes`; review by all three members and one rehearsal of the deck; tag `submission`; upload to Canvas by Wed 9 Dec, 9:00 am, naming all three members.
+Steps 1 to 6 of `TASKS.md`, "Path to submission (read this first)", are done, and step 6b (review fixes, branch `review-fixes`) is built with rebuilt PDFs. Step 6b is merged (pull request #37) and its four DECISIONS.md entries are confirmed. Left, in order: review by all three members and one rehearsal of the deck; tag `submission`; upload to Canvas by Wed 9 Dec, 9:00 am, naming all three members.
 
 ### Waiting on the team
 
-- Four review-fix entries dated 2026-12-08 (past contracts scored by L; variance persistence; P* under other fits; recommendation framing and hedges not tried) are proposed and need a team member's confirmation. Every earlier entry is confirmed.
+- No decision is pending. Wonjun Jo confirmed the four review-fix entries dated 2026-12-08 on 8 Dec; every earlier entry was already confirmed.
 - Step 7's review: the appendix says each member read the full report and deck before submission.
 
 ### Reading
