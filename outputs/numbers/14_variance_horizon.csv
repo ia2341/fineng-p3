@@ -1,0 +1,58 @@
+key,value,se,unit,fmt,description,script,source_file
+VTI.varh.h21.dqlike,-0.0047158704657012974,0.009767229517250184,,.3f,"mean QLIKE of plain FHS minus GJR-GARCH-t, 21-day variance forecasts on the 2021-26 holdout (positive: GJR-t better)",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h21.t,-0.48282580616872606,,,.1f,"Newey-West t-statistic of that difference, 21 days",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h21.bias_gjr,0.10839843596459744,0.08556006316078926,,.2f,"mean of realized/forecast - 1, 21-day variance, gjr_t, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h21.bias_plain,-0.020345752473847213,0.07565752549333551,,.2f,"mean of realized/forecast - 1, 21-day variance, plain_fhs, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h21.ratio_gjr,0.9965201830162359,,,.2f,"mean realized over mean forecast 21-day variance, GJR-t",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h21.ratio_plain,0.8753287789704602,,,.2f,"mean realized over mean forecast 21-day variance, plain FHS",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h63.dqlike,0.025744803333151677,0.03761097508218922,,.3f,"mean QLIKE of plain FHS minus GJR-GARCH-t, 63-day variance forecasts on the 2021-26 holdout (positive: GJR-t better)",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h63.t,0.6845024165657221,,,.1f,"Newey-West t-statistic of that difference, 63 days",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h63.bias_gjr,0.086082083024967,0.13925187391792004,,.2f,"mean of realized/forecast - 1, 63-day variance, gjr_t, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h63.bias_plain,-0.21940032761710584,0.09976471098989342,,.2f,"mean of realized/forecast - 1, 63-day variance, plain_fhs, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h63.ratio_gjr,1.0065571626231011,,,.2f,"mean realized over mean forecast 63-day variance, GJR-t",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h63.ratio_plain,0.7108473002941859,,,.2f,"mean realized over mean forecast 63-day variance, plain FHS",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h126.dqlike,0.11057822001025017,0.06815375150925994,,.3f,"mean QLIKE of plain FHS minus GJR-GARCH-t, 126-day variance forecasts on the 2021-26 holdout (positive: GJR-t better)",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h126.t,1.6224817792345017,,,.1f,"Newey-West t-statistic of that difference, 126 days",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h126.bias_gjr,0.056185844473309765,0.16505096170844943,,.2f,"mean of realized/forecast - 1, 126-day variance, gjr_t, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h126.bias_plain,-0.3985713418298007,0.09325236750927772,,.2f,"mean of realized/forecast - 1, 126-day variance, plain_fhs, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h126.ratio_gjr,1.013592942533803,,,.2f,"mean realized over mean forecast 126-day variance, GJR-t",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.h126.ratio_plain,0.5631164593709754,,,.2f,"mean realized over mean forecast 126-day variance, plain FHS",14_variance_horizon,outputs/tables/variance_horizon.csv
+VTI.varh.persistence_plain,0.9957497076981294,,,.4f,"persistence of the forward fit (to 19 Nov 2026) driven by the empirical residuals, the plain FHS variant (src.simulate.fhs_vol)",14_variance_horizon,"src/simulate.py, fhs_vol(match_persistence=False)"
+GLD.varh.h21.dqlike,0.0005957113427437578,0.0007825548751308819,,.3f,"mean QLIKE of plain FHS minus GJR-GARCH-t, 21-day variance forecasts on the 2021-26 holdout (positive: GJR-t better)",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h21.t,0.761239066645806,,,.1f,"Newey-West t-statistic of that difference, 21 days",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h21.bias_gjr,0.06764779884094894,0.09769652568476042,,.2f,"mean of realized/forecast - 1, 21-day variance, gjr_t, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h21.bias_plain,0.07594952590727436,0.09848730602628157,,.2f,"mean of realized/forecast - 1, 21-day variance, plain_fhs, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h21.ratio_gjr,1.012453934580861,,,.2f,"mean realized over mean forecast 21-day variance, GJR-t",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h21.ratio_plain,1.0204963207018058,,,.2f,"mean realized over mean forecast 21-day variance, plain FHS",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h63.dqlike,0.0019219617849575892,0.002746287923018205,,.3f,"mean QLIKE of plain FHS minus GJR-GARCH-t, 63-day variance forecasts on the 2021-26 holdout (positive: GJR-t better)",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h63.t,0.6998398707027518,,,.1f,"Newey-West t-statistic of that difference, 63 days",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h63.bias_gjr,0.07331972120062352,0.11717992575889762,,.2f,"mean of realized/forecast - 1, 63-day variance, gjr_t, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h63.bias_plain,0.09740803704949674,0.11995093207166144,,.2f,"mean of realized/forecast - 1, 63-day variance, plain_fhs, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h63.ratio_gjr,1.0102231581566254,,,.2f,"mean realized over mean forecast 63-day variance, GJR-t",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h63.ratio_plain,1.0335680640897222,,,.2f,"mean realized over mean forecast 63-day variance, plain FHS",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h126.dqlike,0.0020725253058055796,0.006621984129035655,,.3f,"mean QLIKE of plain FHS minus GJR-GARCH-t, 126-day variance forecasts on the 2021-26 holdout (positive: GJR-t better)",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h126.t,0.3129764833953773,,,.1f,"Newey-West t-statistic of that difference, 126 days",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h126.bias_gjr,0.042907437604273624,0.1626760491435616,,.2f,"mean of realized/forecast - 1, 126-day variance, gjr_t, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h126.bias_plain,0.08534563483035588,0.16922652457008563,,.2f,"mean of realized/forecast - 1, 126-day variance, plain_fhs, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h126.ratio_gjr,0.9974593343303879,,,.2f,"mean realized over mean forecast 126-day variance, GJR-t",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.h126.ratio_plain,1.0398213493139103,,,.2f,"mean realized over mean forecast 126-day variance, plain FHS",14_variance_horizon,outputs/tables/variance_horizon.csv
+GLD.varh.persistence_plain,0.9956408736250841,,,.4f,"persistence of the forward fit (to 19 Nov 2026) driven by the empirical residuals, the plain FHS variant (src.simulate.fhs_vol)",14_variance_horizon,"src/simulate.py, fhs_vol(match_persistence=False)"
+XLK.varh.h21.dqlike,-0.009044572403679925,0.004725085334977415,,.3f,"mean QLIKE of plain FHS minus GJR-GARCH-t, 21-day variance forecasts on the 2021-26 holdout (positive: GJR-t better)",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h21.t,-1.914160647370225,,,.1f,"Newey-West t-statistic of that difference, 21 days",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h21.bias_gjr,0.19446532925837443,0.08524967450999581,,.2f,"mean of realized/forecast - 1, 21-day variance, gjr_t, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h21.bias_plain,0.12731703439453118,0.08054876222263176,,.2f,"mean of realized/forecast - 1, 21-day variance, plain_fhs, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h21.ratio_gjr,1.0233167239625736,,,.2f,"mean realized over mean forecast 21-day variance, GJR-t",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h21.ratio_plain,0.9643202846795181,,,.2f,"mean realized over mean forecast 21-day variance, plain FHS",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h63.dqlike,-0.012375999056637301,0.015466819384835625,,.3f,"mean QLIKE of plain FHS minus GJR-GARCH-t, 63-day variance forecasts on the 2021-26 holdout (positive: GJR-t better)",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h63.t,-0.8001644519603879,,,.1f,"Newey-West t-statistic of that difference, 63 days",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h63.bias_gjr,0.17657438631786515,0.10289539276058143,,.2f,"mean of realized/forecast - 1, 63-day variance, gjr_t, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h63.bias_plain,-0.0030351778784849692,0.08748686050569732,,.2f,"mean of realized/forecast - 1, 63-day variance, plain_fhs, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h63.ratio_gjr,1.0079005620399872,,,.2f,"mean realized over mean forecast 63-day variance, GJR-t",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h63.ratio_plain,0.848269290838975,,,.2f,"mean realized over mean forecast 63-day variance, plain FHS",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h126.dqlike,0.007311075831761159,0.02902857473856656,,.3f,"mean QLIKE of plain FHS minus GJR-GARCH-t, 126-day variance forecasts on the 2021-26 holdout (positive: GJR-t better)",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h126.t,0.2518578985570334,,,.1f,"Newey-West t-statistic of that difference, 126 days",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h126.bias_gjr,0.1470153441173211,0.11061946047785556,,.2f,"mean of realized/forecast - 1, 126-day variance, gjr_t, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h126.bias_plain,-0.15275028652730283,0.08246210454230918,,.2f,"mean of realized/forecast - 1, 126-day variance, plain_fhs, Newey-West SE (0: unbiased)",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h126.ratio_gjr,1.019428582954869,,,.2f,"mean realized over mean forecast 126-day variance, GJR-t",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.h126.ratio_plain,0.7423801926556491,,,.2f,"mean realized over mean forecast 126-day variance, plain FHS",14_variance_horizon,outputs/tables/variance_horizon.csv
+XLK.varh.persistence_plain,1.0001274561651319,,,.4f,"persistence of the forward fit (to 19 Nov 2026) driven by the empirical residuals, the plain FHS variant (src.simulate.fhs_vol)",14_variance_horizon,"src/simulate.py, fhs_vol(match_persistence=False)"

@@ -1,0 +1,193 @@
+{
+  "script": "15_param_sensitivities",
+  "description": "P* under other GJR-GARCH-t fits: estimation window and estimation error",
+  "status": "ok",
+  "quick_mode": false,
+  "started": "2026-12-08T19:50:40.377819-05:00",
+  "seconds": 259.08,
+  "command": "15_param_sensitivities.py",
+  "git": {
+    "commit": "2623cbd",
+    "uncommitted_changes": true
+  },
+  "config_sha256": "9e6203311d5878dfd0b08ac9c5620c78c8f0b0af8e91af1acdaa7d0ac483dee4",
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "pandas": "3.0.5",
+    "matplotlib": "3.11.2"
+  },
+  "inputs": [
+    {
+      "file": "data/raw/VTI.csv",
+      "sha256": "9b55d558cc43f0fe54cbcd4458623e8a44877cd39ecb1047caa8272f7c501a8d",
+      "first_date": "2001-06-15",
+      "last_date": "2026-11-19",
+      "rows": 6396,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/VTI dividends.csv",
+      "sha256": "8accbd67b65c5101219d5c4d97a2c1ac642f6cafcec6b260be80a1ee031dd070",
+      "first_date": "2001-06-25",
+      "last_date": "2026-09-28",
+      "rows": 102,
+      "note": "0 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/GLD.csv",
+      "sha256": "abb5aec208e5a95e5f4f945ae3f5f1787ff998fd69bb96bf47ff300996ee1758",
+      "first_date": "2004-11-18",
+      "last_date": "2026-11-19",
+      "rows": 5536,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/XLK.csv",
+      "sha256": "31ac3e2d65a933940a4cc4668a3a721fd6c61dfe1c1669af975a1e5327931a8b",
+      "first_date": "1998-12-22",
+      "last_date": "2026-11-19",
+      "rows": 7021,
+      "note": "10 rows after 2026-11-19 dropped"
+    },
+    {
+      "file": "data/raw/XLK dividends.csv",
+      "sha256": "a7d9df860534cea08b2725bad6b1834af150f4865b3bba990cee35b527fd5a68",
+      "first_date": "1999-12-17",
+      "last_date": "2026-09-21",
+      "rows": 85,
+      "note": "0 rows after 2026-11-19 dropped"
+    }
+  ],
+  "params": {
+    "n_paths_window": 200000,
+    "n_paths_each": 50000,
+    "n_fits": 40,
+    "block_days": 250,
+    "max_persistence": 0.9995,
+    "boot_extra": 1500,
+    "held_fixed": "chosen hedge (07), frozen exercise rule (06), lattice table (02)"
+  },
+  "seeds": [
+    {
+      "purpose": "test",
+      "seed": 45600303,
+      "fund": "VTI",
+      "n_paths": 200000
+    },
+    {
+      "purpose": "test",
+      "seed": 45600303,
+      "fund": "VTI",
+      "n_paths": 200000
+    },
+    {
+      "purpose": "bootstrap",
+      "seed": 45600404,
+      "fund": "VTI",
+      "n_paths": 40
+    },
+    {
+      "purpose": "test",
+      "seed": 45600303,
+      "fund": "VTI",
+      "n_paths": 2050000
+    },
+    {
+      "purpose": "test",
+      "seed": 45600303,
+      "fund": "GLD",
+      "n_paths": 200000
+    },
+    {
+      "purpose": "test",
+      "seed": 45600303,
+      "fund": "GLD",
+      "n_paths": 200000
+    },
+    {
+      "purpose": "bootstrap",
+      "seed": 45600404,
+      "fund": "GLD",
+      "n_paths": 40
+    },
+    {
+      "purpose": "test",
+      "seed": 45600303,
+      "fund": "GLD",
+      "n_paths": 2050000
+    },
+    {
+      "purpose": "test",
+      "seed": 45600303,
+      "fund": "XLK",
+      "n_paths": 200000
+    },
+    {
+      "purpose": "test",
+      "seed": 45600303,
+      "fund": "XLK",
+      "n_paths": 400000
+    },
+    {
+      "purpose": "bootstrap",
+      "seed": 45600404,
+      "fund": "XLK",
+      "n_paths": 40
+    },
+    {
+      "purpose": "test",
+      "seed": 45600303,
+      "fund": "XLK",
+      "n_paths": 2050000
+    }
+  ],
+  "outputs": [
+    "outputs/tables/param_sensitivities.csv",
+    "outputs/tables/param_sensitivities_draws.csv",
+    "outputs/tables/param_sensitivities_report.csv",
+    "outputs/numbers/15_param_sensitivities.csv"
+  ],
+  "numbers": [
+    "VTI.param.Pstar_window_10y",
+    "VTI.param.dPstar_window_10y",
+    "VTI.param.sd_Pstar",
+    "VTI.param.Pstar_q05",
+    "VTI.param.Pstar_q95",
+    "VTI.param.share_flip",
+    "VTI.param.share_flip_raw",
+    "VTI.param.mean_shift",
+    "VTI.param.persistence_median",
+    "VTI.param.n_used",
+    "VTI.param.persistence_q05",
+    "VTI.param.persistence_q95",
+    "GLD.param.Pstar_window_10y",
+    "GLD.param.dPstar_window_10y",
+    "GLD.param.sd_Pstar",
+    "GLD.param.Pstar_q05",
+    "GLD.param.Pstar_q95",
+    "GLD.param.share_flip",
+    "GLD.param.share_flip_raw",
+    "GLD.param.mean_shift",
+    "GLD.param.persistence_median",
+    "GLD.param.n_used",
+    "GLD.param.persistence_q05",
+    "GLD.param.persistence_q95",
+    "XLK.param.Pstar_window_10y",
+    "XLK.param.dPstar_window_10y",
+    "XLK.param.Pstar_window_from2003",
+    "XLK.param.dPstar_window_from2003",
+    "XLK.param.sd_Pstar",
+    "XLK.param.Pstar_q05",
+    "XLK.param.Pstar_q95",
+    "XLK.param.share_flip",
+    "XLK.param.share_flip_raw",
+    "XLK.param.mean_shift",
+    "XLK.param.persistence_median",
+    "XLK.param.n_used",
+    "XLK.param.persistence_q05",
+    "XLK.param.persistence_q95"
+  ],
+  "notes": []
+}

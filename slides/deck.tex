@@ -53,8 +53,9 @@ Book & Each fund keeps its own hedge. & \pn{book.SD_W} & & \pn{book.premium} & \
 
 \smallskip
 Dollars per contract, Monte Carlo standard errors in brackets; the premium is enough when
-$\Pstar \le P$. XLK is short by \pv{XLK.hedged.L}, \pn{XLK.sens.L_z} standard errors. In the book,
-VTI's and GLD's margins cover it and the \pn{book.gap} that correlation adds.
+$\Pstar \le P$. Monte Carlo error cannot flip a verdict; inputs can: GLD's turns at 25\% higher
+starting volatility, XLK's at 25\% lower. VTI's and GLD's margins cover XLK's shortfall and the
+\pn{book.gap} that correlation adds.
 \end{frame}
 
 % 2. Data and model
@@ -150,11 +151,12 @@ XLK & \pv{XLK.backtest.mean_X} & \pn{XLK.backtest.sd_X} & \pn{XLK.backtest.sd_X_
 
 \medskip
 \begin{itemize}
-\item Mean $X$ is above $-P$ in every fund; block-bootstrap standard errors, with
-  \pn{GLD.backtest.n_blocks} to \pn{XLK.backtest.n_blocks} one-life blocks per fund.
-\item Realized SD of $X$ is close to the model's for VTI and GLD and below it for XLK.
-\item Hedging gains were negative in every fund: the short hedge paid the realized equity and gold
-  premia, which the model leaves out.
+\item Each premium covered the realized required premium ($L$ of \pn{VTI.backtest.L_real},
+  \pn{GLD.backtest.L_real}, \pn{XLK.backtest.L_real}; \pn{GLD.backtest.n_blocks} to
+  \pn{XLK.backtest.n_blocks} one-life blocks). XLK's matches the model's \pn{XLK.backtest.L_model_avg}:
+  its forward shortfall is today's volatility.
+\item Hedging gains were negative: the short hedge paid the realized equity and gold premia,
+  which the model leaves out.
 \end{itemize}
 \column{0.48\linewidth}
 \outfig{\linewidth}{backtest_X.png}{realized $X$ by trade date}
@@ -168,8 +170,10 @@ XLK & \pv{XLK.backtest.mean_X} & \pn{XLK.backtest.sd_X} & \pn{XLK.backtest.sd_X_
 \item Starting volatility moves \Pstar\ most. At $+25\%$ it changes by
   \pn{VTI.sens.dPstar_vol_up}, \pn{GLD.sens.dPstar_vol_up} and \pn{XLK.sens.dPstar_vol_up}, and GLD's
   premium falls short; at $-25\%$ XLK's premium is enough. Plain filtered historical simulation
-  moves VTI's \Pstar\ by \pn{VTI.sens.dPstar_fhs_plain} and XLK's by \pn{XLK.sens.dPstar_fhs_plain}.
-  Monte Carlo error cannot flip a verdict.
+  moves VTI's \Pstar\ by \pn{VTI.sens.dPstar_fhs_plain} and XLK's by \pn{XLK.sens.dPstar_fhs_plain};
+  VTI's own multi-day variance rejects that variant. Refits on resampled history move \Pstar\ with
+  SD \pn{VTI.param.sd_Pstar}, \pn{GLD.param.sd_Pstar} and \pn{XLK.param.sd_Pstar}. Monte Carlo
+  error cannot flip a verdict.
 \item Do not rely on the hedge across a gap, or once volatility moves a quarter or more from the
   forecast. If a one-day fall of 1.5 times the worst day on record were certain, \Pstar\ would be
   \pn{VTI.sens.Pstar_gap}, \pn{GLD.sens.Pstar_gap} and \pn{XLK.sens.Pstar_gap}.

@@ -38,6 +38,22 @@ one-year forecast average (Section~\ref{sec:model}), so a delta read at $\sigma_
 early in the contract. Each table shows, on the test paths, the best candidate of each family at
 each volatility input.
 
+Two hedges we did not build would aim at the same target more directly. One replaces the lattice
+delta by the minimum-variance hedge ratio of hedged Monte Carlo (Potters, Bouchaud and Sestovic,
+2001, \emph{Physica A} 289), a regression on simulated paths that lets volatility move with the
+price. The other trains a neural-network policy on $L$ itself (Buehler et al., 2019, ``Deep
+hedging'', \emph{Quantitative Finance} 19(8); 1123 Lecture, ``Policy training: a pathwise
+(differentiable-simulator) gradient''). We kept the lattice delta for three reasons. Its bias
+under GJR-GARCH-t is the one the scaled delta's $k$ corrects. Every candidate is scored on the
+same simulation, so a biased target costs only $L$, which the tables measure. A trained network
+needs an automatic-differentiation package outside the pinned environment. No hedge can lower the
+expected payout, which the holder's rule fixes, so a better hedge could save at most the costs and
+the risk charge in Table~\ref{tab:premium}: \pn{XLK.hedged.Pstar_costs} and
+\pn{XLK.hedged.Pstar_risk} for XLK. XLK's shortfall, \pv{XLK.hedged.L}, is about the size of the
+scaled delta's gain over the next-best family, \pv{XLK.select.dL_runner_up}. A better hedge than
+ours could therefore close it. That is a limit of our search, and it is one reason the XLK verdict
+in Section~\ref{sec:premium} is a narrow one.
+
 \subsection{VTI}
 For VTI the hedge follows $\pn{VTI.select.k}\,\Delta_t$ inside a band of half-width
 $w = \pn{VTI.select.w}$, with the delta read at the forecast average volatility. It had the lowest

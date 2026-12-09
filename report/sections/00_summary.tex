@@ -3,28 +3,40 @@
 
 Each put is hedged with its own fund and cash by a short position that follows the lattice delta,
 read at the forecast average volatility, inside a no-trade band: a scaled delta for VTI and XLK and
-a Whalley--Wilmott band for GLD (Section~\ref{sec:hedge}). The premiums received cover the required
-premium \Pstar\ for VTI and GLD by many Monte Carlo standard errors, and fall short for XLK by
-\pv{XLK.hedged.L}, so we would write the VTI and GLD puts again on the same terms but not the XLK
-put at \pn{XLK.P} (Section~\ref{sec:premium}). Priced as one book, with each fund keeping its own
+a Whalley--Wilmott band for GLD (Section~\ref{sec:hedge}). Under the base model the premiums
+received cover the required premium \Pstar\ for VTI and GLD and fall short for XLK by
+\pv{XLK.hedged.L} (Section~\ref{sec:premium}). Monte Carlo error cannot change these verdicts;
+model inputs can, and the last column of Table~\ref{tab:recommendation} names the inputs that
+would (Section~\ref{sec:limits}). Refitting the model on resampled history moves \Pstar\ with a
+standard deviation of \pn{VTI.param.sd_Pstar}, \pn{GLD.param.sd_Pstar} and \pn{XLK.param.sd_Pstar}
+and turns the verdict in \pn{VTI.param.share_flip}\%, \pn{GLD.param.share_flip}\% and
+\pn{XLK.param.share_flip}\% of refits. We would write the VTI and GLD puts again on the same terms.
+We would not write the XLK put at \pn{XLK.P}: it needs at least \pn{XLK.hedged.Pstar} under the
+base model, and \pn{XLK.sens.Pstar_vol_up} to stay covered if its volatility runs 25\% above
+today's forecast, or about \pn{XLK.param.Pstar_q95} to be covered against estimation error.
+XLK's shortfall is narrow: it is small next to the estimation error, and on past contracts, written
+at the volatility of their own day, XLK's premium did cover the realized required premium
+(Section~\ref{sec:evidence}), so the shortfall belongs to today's high volatility. Priced as one book, with each fund keeping its own
 hedge, the three cost \pv{book.Pstar} against \pn{book.premium}, so we would write them together
 again at the handout's $\gamma = \pn{contract.gamma}$; that verdict turns at
 $\gamma = \pv{book.sens.gamma_breakeven}$, and GLD's and XLK's each turn with a 25\% change in
 starting volatility (Sections~\ref{sec:limits} and~\ref{sec:book}).
 
 \begin{table}[h]
-\centering\small
-\caption{Recommendation per fund. Dollars per contract; Monte Carlo standard errors in brackets.}
+\centering\footnotesize
+\caption{Recommendation per fund. Dollars per contract; Monte Carlo standard errors in brackets.
+The last column lists the inputs in Table~\ref{tab:sensitivity} under which the verdict turns, and the share of refits on resampled history (Section~\ref{sec:limits}) under which it turns.}
 \label{tab:recommendation}
-\begin{tabularx}{\linewidth}{l X r r r l}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}X r r r >{\raggedright\arraybackslash}p{0.09\linewidth} >{\raggedright\arraybackslash}p{0.24\linewidth}}
 \toprule
-Fund & Hedge & $P$ & \Pstar & $L = \Pstar - P$ & Write again? \\
+Fund & Hedge & $P$ & \Pstar & $L = \Pstar - P$ & Write again? & Verdict turns if \\
 \midrule
-VTI & Follow \pn{VTI.select.k} times the lattice delta inside a band of half-width \pn{VTI.select.w}. & \pn{VTI.P} & \pv{VTI.hedged.Pstar} & \pv{VTI.hedged.L} & Yes \\
-GLD & Whalley--Wilmott band around the lattice delta, $k = \pn{GLD.select.k}$. & \pn{GLD.P} & \pv{GLD.hedged.Pstar} & \pv{GLD.hedged.L} & Yes \\
-XLK & Follow \pn{XLK.select.k} times the lattice delta inside a band of half-width \pn{XLK.select.w}. & \pn{XLK.P} & \pv{XLK.hedged.Pstar} & \pv{XLK.hedged.L} & No, not at \pn{XLK.P} \\
+VTI & Follow \pn{VTI.select.k} times the lattice delta inside a band of half-width \pn{VTI.select.w}. & \pn{VTI.P} & \pv{VTI.hedged.Pstar} & \pv{VTI.hedged.L} & Yes & volatility shocks as long-lived as unscaled filtered historical simulation (VTI's data reject it); a gap; \pn{VTI.param.share_flip}\% of refits \\
+GLD & Whalley--Wilmott band around the lattice delta, $k = \pn{GLD.select.k}$. & \pn{GLD.P} & \pv{GLD.hedged.Pstar} & \pv{GLD.hedged.L} & Yes & starting volatility 25\% higher; a gap; \pn{GLD.param.share_flip}\% of refits \\
+XLK & Follow \pn{XLK.select.k} times the lattice delta inside a band of half-width \pn{XLK.select.w}. & \pn{XLK.P} & \pv{XLK.hedged.Pstar} & \pv{XLK.hedged.L} & No, not at \pn{XLK.P} & starting volatility 25\% lower; holder exercises only at $N$; lower $c$ or $\gamma$; a fit that leaves out 1999 to 2002; \pn{XLK.param.share_flip}\% of refits \\
 \midrule
-Book & Each fund keeps its own hedge. & \pn{book.premium} & \pv{book.Pstar} & \pv{book.L} & Yes \\
+Book & Each fund keeps its own hedge. & \pn{book.premium} & \pv{book.Pstar} & \pv{book.L} & Yes & $\gamma$ above \pn{book.sens.gamma_breakeven}; any one 25\% volatility rise \\
 \bottomrule
 \end{tabularx}
 \end{table}

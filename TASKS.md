@@ -19,7 +19,8 @@ Updated Tue 8 Dec 2026, evening, after pull request #35.
   - Book: P*_book 12.41 against $12.67; enough.
 - Every DECISIONS.md entry is confirmed by a named team member. Ishaan Agrawal confirmed the last three (steps 1, 2 and 5) on 8 Dec.
 - Step 6 is done: the final PDFs are on `main` (pull request #35).
-- What remains: steps 7 to 9 (review, freeze, upload), then step 10 if the team is called to present.
+- Review fixes, 8 Dec evening (branch `review-fixes`): Wonjun Jo asked Claude to grade the draft against the handout's rubric and to fix what it found. New scripts 13 to 15 and text changes in the report and deck; the PDFs are rebuilt with `--final` on that branch. Four new DECISIONS.md entries (dated 2026-12-08, "review fix") are proposed and need a team member to confirm them in step 7.
+- What remains: step 7 (review, now including the four review-fix entries), steps 8 and 9 (freeze, upload), then step 10 if the team is called to present.
 
 ### Steps
 
@@ -69,6 +70,14 @@ Updated Tue 8 Dec 2026, evening, after pull request #35.
    - It refuses any missing number, figure, table or `\todo`.
    - Done when: `report/report.pdf` and `slides/deck.pdf` build with no error.
    - Status (8 Dec): done, merged in pull request #35. Ishaan Agrawal built both PDFs with `report/build.py --final` on `main` at `1dc24fe` and committed them with `git add -f`, since `.gitignore` excludes PDFs. The report has 88 pages and the deck a title slide plus six; neither has a missing number or an unfilled `\todo`, and all three members are named in both. If step 7 changes any text, rebuild with `--final` and commit both PDFs again before step 8.
+6b. Tue 8 Dec, evening. Review fixes (branch `review-fixes`, after a mock grading by Claude at Wonjun Jo's request).
+   - Fix 1, `scripts/13_backtest_objective.py`: the past-contract test scored by L, hedged and unhedged (new table in Section 9). Every premium covered its realized required premium; XLK's realized L matches the model's at those dates, so its forward shortfall is today's volatility. History cannot tell whether the hedge lowers L.
+   - Fix 2: the recommendation leads with the inputs that turn each verdict (new column in Table 1, deck slide 2), not Monte Carlo error.
+   - Fix 3, `scripts/14_variance_horizon.py`: multi-day variance forecasts on the holdout (new table in Section 4). VTI's data reject the plain FHS variant's long-lived shocks; XLK's lie between the two variants.
+   - Fix 4, `scripts/15_param_sensitivities.py`: P* under the 10-year (and XLK from-2003) fits and under 40 block-bootstrap refits per fund (new rows in Table 11). XLK's estimation error (SD 0.80) is about ten times its shortfall, so the report now calls XLK's premium thin, not clearly too low.
+   - Fix 5: Section 6 names the hedges not built (minimum-variance, deep hedging) and bounds what a better hedge could save.
+   - Status (8 Dec): built and checked in Claude's workspace with caches regenerated from `main` (02 and 06 reproduce the rebuild's numbers to 1e-13); 466 tests pass; `report/build.py --final` builds with no missing key, no `\todo` and no overfull slide. To merge: review the four DECISIONS.md entries, then merge `review-fixes` before step 8.
+
 7. Tue 8 Dec, evening. Review.
    - Each member reads the report and the deck in full and checks that:
      - every verdict sentence still holds with the rebuilt numbers;
@@ -98,7 +107,7 @@ Pull requests #21 and #22 were both merged before step 5, so the clean rebuild i
 - Until the distribution model (T10) lands, use a zero distribution schedule. Until the lattice (T2) lands, tests may use a Black-Scholes put delta as a stand-in target.
 - Before pushing: `python -m pytest -q` and `python run_all.py --quick` pass in the Python 3.12 environment from `requirements.txt`.
 - Each decision that shapes a result gets a dated `DECISIONS.md` entry. Each AI session gets a file in `ai_notebook/`.
-- Reserved script numbers, so two branches never create the same one: 01 T3, 02 T2, 03 T4, 04 T10, 05 T11, 06 T13, 07 T14, 08 T15, 09 T16, 10 T17, 11 T2 follow-up (lattice checks), 98 T8.
+- Reserved script numbers, so two branches never create the same one: 01 T3, 02 T2, 03 T4, 04 T10, 05 T11, 06 T13, 07 T14, 08 T15, 09 T16, 10 T17, 11 T2 follow-up (lattice checks), 12 cost and risk sensitivities, 13 to 15 review fixes, 98 T8.
 
 ## Wave 1: can start now
 
