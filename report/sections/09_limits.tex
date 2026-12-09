@@ -49,8 +49,9 @@ $\gamma = \pn{sens.gamma_high}$ & \pn{VTI.sens.Pstar_gamma_high} & \pn{GLD.sens.
 \end{table}
 
 Each row of Table~\ref{tab:sensitivity} reruns the hedge chosen in Section~\ref{sec:hedge}, without
-retuning it, on \pn{sens.n_paths} paths per fund (\texttt{scripts/10\_sensitivities.py} and
-\texttt{scripts/12\_cost\_risk\_sensitivities.py}). Apart from the filtered-historical-simulation
+retuning it, on \pn{sens.n_paths} paths per fund (\texttt{scripts/10\_sensitivities.py},
+\texttt{scripts/12\_cost\_risk\_sensitivities.py} and \texttt{scripts/15\_param\_sensitivities.py};
+the rows for refits on resampled history use fewer paths per refit, described below). Apart from the filtered-historical-simulation
 rows, every run shares its innovations with the base case, so its difference from the base carries
 a paired standard error. Monte Carlo error is not one of the limits: $L$ divided by its standard
 error is \pn{VTI.sens.L_z} for VTI, \pn{GLD.sens.L_z} for GLD and \pn{XLK.sens.L_z} for XLK
@@ -68,8 +69,10 @@ volatility, so they react to the new level, but the hedge's multiplier and band 
 \texttt{scripts/15\_param\_sensitivities.py} asks how much it matters that the model's
 parameters are estimates. Fitting GJR-GARCH-$t$ on the last 10 years instead
 of the full history changes \Pstar\ by \pv{VTI.param.dPstar_window_10y},
-\pv{GLD.param.dPstar_window_10y} and \pv{XLK.param.dPstar_window_10y}; for XLK the fit from 2003
-changes it by \pv{XLK.param.dPstar_window_from2003} (paired standard errors), to
+\pv{GLD.param.dPstar_window_10y} and \pv{XLK.param.dPstar_window_10y} (paired standard errors).
+The last puts XLK's \Pstar\ at \pv{XLK.param.Pstar_window_10y}, level with its premium of \pn{XLK.P} within Monte Carlo error.
+For XLK the fit from 2003
+changes it by \pv{XLK.param.dPstar_window_from2003}, to
 \pn{XLK.param.Pstar_window_from2003}, below its premium. GLD's 10-year fit has a lower long-run
 volatility, and XLK's fit from 2003 leaves out the dot-com crash. Both windows scored below full
 history on the holdout (Table~\ref{tab:holdout}): XLK's from-2003 fit by

@@ -134,8 +134,8 @@ GLD.param.persistence_median,0.9928269070285064,,,.4f,median persistence across 
 GLD.param.persistence_q05,0.9867002329589428,,,.4f,5% point of persistence across refits,15_param_sensitivities,outputs/tables/param_sensitivities.csv
 GLD.param.persistence_q95,0.996774324349822,,,.4f,95% point of persistence across refits,15_param_sensitivities,outputs/tables/param_sensitivities.csv
 GLD.param.sd_Pstar,0.350699274741609,,USD,.3f,SD of P* across block-bootstrap refits of GJR-GARCH-t (40 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
-GLD.param.share_flip,5.0,,%,.0f,"share of refits, centred on the base, under which the premium verdict flips (40 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
-GLD.param.share_flip_raw,2.5,,%,.0f,the same share before centring (40 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
+GLD.param.share_flip,5.0,,%,.1f,"share of refits, centred on the base, under which the premium verdict flips (40 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
+GLD.param.share_flip_raw,2.5,,%,.1f,the same share before centring (40 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
 GLD.realized_vol_20d_ann,29.005881370528723,,percent,.1f,"GLD: SD of the last 20 daily total returns to 19 Nov 2026, annualized",03_fit_returns,outputs/tables/garch_fits.csv
 GLD.select.E_C_daily_delta,1.2893303482744949,0.0022081972721602,USD,.3f,"GLD: E[C] of daily delta (current sigma), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 GLD.select.clamp_pct,2.528844634107792e-05,,percent,.3f,"GLD: share of live test states whose volatility the lattice table clamps, at the chosen input",07_hedge_selection,outputs/tables/hedge_clamp.csv
@@ -420,8 +420,8 @@ VTI.param.persistence_median,0.9797123467430916,,,.4f,median persistence across 
 VTI.param.persistence_q05,0.9691315658156922,,,.4f,5% point of persistence across refits,15_param_sensitivities,outputs/tables/param_sensitivities.csv
 VTI.param.persistence_q95,0.9883276961177268,,,.4f,95% point of persistence across refits,15_param_sensitivities,outputs/tables/param_sensitivities.csv
 VTI.param.sd_Pstar,0.3484709917019646,,USD,.3f,SD of P* across block-bootstrap refits of GJR-GARCH-t (40 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
-VTI.param.share_flip,2.5,,%,.0f,"share of refits, centred on the base, under which the premium verdict flips (40 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
-VTI.param.share_flip_raw,5.0,,%,.0f,the same share before centring (40 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
+VTI.param.share_flip,2.5,,%,.1f,"share of refits, centred on the base, under which the premium verdict flips (40 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
+VTI.param.share_flip_raw,5.0,,%,.1f,the same share before centring (40 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
 VTI.realized_vol_20d_ann,23.36045510097269,,percent,.1f,"VTI: SD of the last 20 daily total returns to 19 Nov 2026, annualized",03_fit_returns,outputs/tables/garch_fits.csv
 VTI.select.E_C_daily_delta,1.46349647693259,0.0022019072195809,USD,.3f,"VTI: E[C] of daily delta (current sigma), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 VTI.select.clamp_pct,0.0019620898746826,,percent,.3f,"VTI: share of live test states whose volatility the lattice table clamps, at the chosen input",07_hedge_selection,outputs/tables/hedge_clamp.csv
@@ -720,8 +720,8 @@ XLK.param.persistence_median,0.992299145707256,,,.4f,median persistence across r
 XLK.param.persistence_q05,0.980071620140238,,,.4f,5% point of persistence across refits,15_param_sensitivities,outputs/tables/param_sensitivities.csv
 XLK.param.persistence_q95,0.9970461655979062,,,.4f,95% point of persistence across refits,15_param_sensitivities,outputs/tables/param_sensitivities.csv
 XLK.param.sd_Pstar,0.802906921545101,,USD,.3f,SD of P* across block-bootstrap refits of GJR-GARCH-t (39 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
-XLK.param.share_flip,41.02564102564102,,%,.0f,"share of refits, centred on the base, under which the premium verdict flips (39 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
-XLK.param.share_flip_raw,74.35897435897436,,%,.0f,the same share before centring (39 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
+XLK.param.share_flip,41.02564102564102,,%,.1f,"share of refits, centred on the base, under which the premium verdict flips (39 refits on 50000 paths each)",15_param_sensitivities,outputs/tables/param_sensitivities.csv
+XLK.param.share_flip_raw,74.35897435897436,,%,.1f,the same share before centring (39 refits on 50000 paths each),15_param_sensitivities,outputs/tables/param_sensitivities.csv
 XLK.realized_vol_20d_ann,44.04796653300615,,percent,.1f,"XLK: SD of the last 20 daily total returns to 19 Nov 2026, annualized",03_fit_returns,outputs/tables/garch_fits.csv
 XLK.select.E_C_daily_delta,1.4908758542758715,0.0021888025332603,USD,.3f,"XLK: E[C] of daily delta (current sigma), test paths",07_hedge_selection,outputs/tables/hedge_candidates.csv
 XLK.select.clamp_pct,0.0351538293011173,,percent,.3f,"XLK: share of live test states whose volatility the lattice table clamps, at the chosen input",07_hedge_selection,outputs/tables/hedge_clamp.csv

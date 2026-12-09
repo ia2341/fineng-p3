@@ -180,10 +180,10 @@ def main() -> None:
                        desc=f"5% point of P* across refits, centred on the base ({nb})", source=src)
             run.number(f"{f}.param.Pstar_q95", summ["Pstar_q95"], unit="USD", fmt=".2f",
                        desc=f"95% point of P* across refits, centred on the base ({nb})", source=src)
-            run.number(f"{f}.param.share_flip", 100 * summ["share_flip"], unit="%", fmt=".0f",
+            run.number(f"{f}.param.share_flip", 100 * summ["share_flip"], unit="%", fmt=".1f",
                        desc=f"share of refits, centred on the base, under which the premium verdict "
                             f"flips ({nb})", source=src)
-            run.number(f"{f}.param.share_flip_raw", 100 * summ["share_flip_raw"], unit="%", fmt=".0f",
+            run.number(f"{f}.param.share_flip_raw", 100 * summ["share_flip_raw"], unit="%", fmt=".1f",
                        desc=f"the same share before centring ({nb})", source=src)
             run.number(f"{f}.param.mean_shift", summ["mean_shift"], unit="USD", fmt="+.2f",
                        desc=f"mean P* across refits minus the base on the same paths ({nb})", source=src)
