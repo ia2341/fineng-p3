@@ -47,7 +47,7 @@ VTI & Hold \pn{VTI.select.k} times the lattice delta, trading only when the posi
 GLD & Hold the lattice delta inside a Whalley--Wilmott band, $k = \pn{GLD.select.k}$. & \pn{GLD.hedged.SD_W} / \pn{GLD.unhedged.SD_W} & \pn{GLD.hedged.E_C} & \pn{GLD.P} & \pv{GLD.hedged.Pstar} & Yes \\
 XLK & Hold \pn{XLK.select.k} times the lattice delta, trading only when the position drifts more than \pn{XLK.select.w} from it. & \pn{XLK.hedged.SD_W} / \pn{XLK.unhedged.SD_W} & \pn{XLK.hedged.E_C} & \pn{XLK.P} & \pv{XLK.hedged.Pstar} & No, not at \pn{XLK.P} \\
 \midrule
-Book & Each fund keeps its own hedge. & \pn{book.SD_W} & & \pn{book.premium} & \pv{book.Pstar} & Yes \\
+Book & Each fund keeps its own hedge. & \pn{book.SD_W} / \pn{book.unhedged.SD_W} & \pn{book.E_C} & \pn{book.premium} & \pv{book.Pstar} & Yes \\
 \bottomrule
 \end{tabularx}
 
