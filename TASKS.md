@@ -19,8 +19,8 @@ Updated Tue 8 Dec 2026, evening, after pull request #35.
   - Book: P*_book 12.41 against $12.67; enough.
 - Every DECISIONS.md entry is confirmed by a named team member. Ishaan Agrawal confirmed the last three (steps 1, 2 and 5) on 8 Dec.
 - Step 6 is done: the final PDFs are on `main` (pull request #35).
-- Review fixes, 8 Dec evening (branch `review-fixes`): Wonjun Jo asked Claude to grade the draft against the handout's rubric and to fix what it found. New scripts 13 to 15 and text changes in the report and deck; the PDFs are rebuilt with `--final` on that branch. Four new DECISIONS.md entries (dated 2026-12-08, "review fix") are proposed and need a team member to confirm them in step 7.
-- What remains: step 7 (review, now including the four review-fix entries), steps 8 and 9 (freeze, upload), then step 10 if the team is called to present.
+- Review fixes, 8 Dec evening (branch `review-fixes`): Wonjun Jo asked Claude to grade the draft against the handout's rubric and to fix what it found. New scripts 13 to 15 and text changes in the report and deck; the PDFs are rebuilt with `--final` on that branch. Merged in pull request #37; its four DECISIONS.md entries (dated 2026-12-08, "review fix") were confirmed by Wonjun Jo on 8 Dec.
+- What remains: step 7 (review by all three members), steps 8 and 9 (freeze, upload), then step 10 if the team is called to present.
 
 ### Steps
 
@@ -76,7 +76,7 @@ Updated Tue 8 Dec 2026, evening, after pull request #35.
    - Fix 3, `scripts/14_variance_horizon.py`: multi-day variance forecasts on the holdout (new table in Section 4). VTI's data reject the plain FHS variant's long-lived shocks; XLK's lie between the two variants.
    - Fix 4, `scripts/15_param_sensitivities.py`: P* under the 10-year (and XLK from-2003) fits and under 40 block-bootstrap refits per fund (new rows in Table 11). XLK's estimation error (SD 0.80) is about ten times its shortfall, so the report now calls XLK's premium thin, not clearly too low.
    - Fix 5: Section 6 names the hedges not built (minimum-variance, deep hedging) and bounds what a better hedge could save.
-   - Status (8 Dec): built and checked in Claude's workspace with caches regenerated from `main` (02 and 06 reproduce the rebuild's numbers to 1e-13); 466 tests pass; `report/build.py --final` builds with no missing key, no `\todo` and no overfull slide. To merge: review the four DECISIONS.md entries, then merge `review-fixes` before step 8.
+   - Status (8 Dec): built and checked in Claude's workspace with caches regenerated from `main` (02 and 06 reproduce the rebuild's numbers to 1e-13); 466 tests pass; `report/build.py --final` builds with no missing key, no `\todo` and no overfull slide. Merged in pull request #37; the four DECISIONS.md entries were confirmed by Wonjun Jo on 8 Dec.
 
 7. Tue 8 Dec, evening. Review.
    - Each member reads the report and the deck in full and checks that:
